@@ -1,0 +1,178 @@
+/* ==========================================================================
+   SPLICE ACADEMY (SPAC) — TACTILE STUDIO DESIGN SYSTEM
+   Warm dark cutting-mat desk + archival cardstock + bold brand accents
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --color-desk: #141318;           /* Warm off-black cutting mat */
+  --color-desk-deep: #0E0D12;      /* Deep studio shadow */
+  --color-card-dark: #1C1B22;      /* Matte hardware card */
+  --color-card-raised: #24232C;    /* Interactive hover surface */
+  --color-paper: #F4EFE6;          /* Warm archival storyboard paper */
+  --color-paper-tint: #EAE3D5;     /* Folded paper / secondary cardstock */
+  --color-ink-dark: #18171D;       /* Crisp ink on paper */
+  --color-ink-dark-muted: #575461; /* Secondary ink on paper */
+
+  /* Borders & Hairlines */
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.2);
+  --color-paper-border: rgba(24, 23, 29, 0.14);
+
+  /* Text on Dark */
+  --color-text-primary: #F5F3EE;
+  --color-text-secondary: #B5B3BD;
+  --color-text-muted: #7F7C8A;
+
+  /* Official Brand Palette (Brand Guidelines p.12) */
+  --color-violet: #491578;         /* Deep Violet · Pantone 2607 C */
+  --color-berry: #AE347B;          /* Berry · Pantone 2063 C */
+  --color-salmon: #EE5B5E;         /* Salmon · Pantone 4058 C */
+  --color-cool-gray: #B4BEC8;      /* Cool Gray · Pantone 537 C */
+  --color-pure-white: #FFFFFF;
+  --color-off-black: #1A191E;
+
+  /* Frosted Studio Glass (Navbar) */
+  --glass-bg: rgba(24, 23, 29, 0.78);
+  --glass-bg-collapsed: rgba(20, 19, 24, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow-collapsed:
+    0 18px 42px -10px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  /* Tactile Spring Physics */
+  --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-desk);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-desk);
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle tactile paper/cutting-mat grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-salmon);
+  color: var(--color-off-black);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-salmon);
+  outline-offset: 2px;
+}
+
+/* Main Container */
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 28px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Typography Helpers */
+.font-mono { font-family: var(--font-mono); }
+.font-hand { font-family: var(--font-hand); }
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Reusable Semi-Translucent Gaffer / Splice Tape Piece */
+.tape-strip {
+  position: absolute;
+  height: 24px;
+  width: 92px;
+  background: rgba(244, 239, 230, 0.22);
+  backdrop-filter: blur(2px);
+  border-left: 1px dashed rgba(255, 255, 255, 0.18);
+  border-right: 1px dashed rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tape-strip--salmon {
+  background: rgba(238, 91, 94, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.tape-strip--berry {
+  background: rgba(174, 52, 123, 0.75);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tape-strip--violet {
+  background: rgba(98, 42, 152, 0.78);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tape-strip--gray {
+  background: rgba(180, 190, 200, 0.58);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.tape-strip--cream {
+  background: rgba(244, 239, 230, 0.65);
+  border-color: rgba(24, 23, 29, 0.12);
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

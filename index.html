@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splice Academy — Frames, Frequencies, Frontend</title>
+  <meta name="description" content="Splice Academy is an open, tactile studio hub for video editing, sound design, workflows, and creative frontend code by EZ Studio.">
+
+  <!-- Fonts: Inter + Geist Mono (Brand Guidelines) + Caveat (Grease-Pencil Studio Notes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="navbar.css">
+
+  <style>
+    /* ======================================================================
+       PULL-ME CORNER TAPE TAB (Inspired by physical peel tabs)
+       ====================================================================== */
+    .pull-tab-wrap {
+      position: fixed;
+      right: 0;
+      top: 132px;
+      z-index: 850;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .pull-tab-btn {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: var(--color-salmon);
+      color: var(--color-off-black);
+      border: none;
+      padding: 16px 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: padding-right 0.25s var(--ease-spring), background-color 0.18s ease;
+    }
+
+    .pull-tab-btn:hover {
+      padding-right: 16px;
+      background: #F47073;
+    }
+
+    .pull-tip-drawer {
+      position: fixed;
+      right: 46px;
+      top: 132px;
+      width: 280px;
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--color-ink-dark);
+      z-index: 849;
+      transform: translateX(30px) rotate(2deg) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s var(--ease-spring), opacity 0.2s ease;
+    }
+
+    .pull-tip-drawer.is-open {
+      transform: translateX(0) rotate(-1deg) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .pull-tip-drawer__tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-berry);
+      margin-bottom: 8px;
+    }
+
+    .pull-tip-drawer__text {
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 500;
+      color: var(--color-ink-dark);
+      margin-bottom: 14px;
+    }
+
+    .pull-tip-drawer__actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed rgba(24, 23, 29, 0.2);
+      padding-top: 10px;
+    }
+
+    .tip-mini-btn {
+      background: transparent;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-ink-dark);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .tip-mini-btn:hover {
+      color: var(--color-berry);
+    }
+
+    /* ======================================================================
+       HERO — THE EDITING BENCH / CUTTING MAT
+       ====================================================================== */
+    .hero-desk {
+      padding-top: 120px;
+      padding-bottom: 72px;
+      position: relative;
+    }
+
+    /* Cutting-mat corner registration marks */
+    .hero-desk__frame {
+      position: relative;
+      padding: 36px 0 18px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .desk-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-cool-gray);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px dashed rgba(180, 190, 200, 0.3);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .hand-callout {
+      font-family: var(--font-hand);
+      font-size: 22px;
+      color: var(--color-salmon);
+      transform: rotate(-2deg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    /* Hero Main Headline */
+    .hero-headline-wrap {
+      position: relative;
+      margin-bottom: 34px;
+    }
+
+    .hero-title {
+      font-size: clamp(46px, 7.2vw, 88px);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--color-pure-white);
+      max-width: 900px;
+    }
+
+    .hero-title .tape-word {
+      display: inline-block;
+      background: var(--color-berry);
+      color: var(--color-pure-white);
+      padding: 2px 14px 6px;
+      border-radius: 8px;
+      transform: rotate(-1.5deg);
+      box-shadow: 4px 5px 0 var(--color-violet);
+      margin-top: 6px;
+    }
+
+    .hero-sub-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    .hero-lead {
+      max-width: 540px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+    }
+
+    .hero-lead strong {
+      color: var(--color-pure-white);
+      font-weight: 600;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-chunky {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--color-paper);
+      color: var(--color-off-black);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1.5px solid var(--color-paper);
+      box-shadow: 0 4px 0 #9D968B;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), box-shadow 0.15s ease;
+    }
+
+    .btn-chunky:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #9D968B;
+    }
+
+    .btn-chunky:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9D968B;
+    }
+
+    .btn-chunky--ghost {
+      background: var(--color-card-dark);
+      color: var(--color-pure-white);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 0 #0B0A0F;
+    }
+
+    .btn-chunky--ghost:hover {
+      box-shadow: 0 6px 0 #0B0A0F;
+    }
+
+    /* Draggable Physical Studio Stickers */
+    .studio-sticker {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      z-index: 15;
+      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(var(--tilt, 0deg));
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.2s ease;
+    }
+
+    .studio-sticker:hover {
+      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(calc(var(--tilt, 0deg) * 0.4)) scale(1.06);
+    }
+
+    .studio-sticker.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(0deg) scale(1.1);
+      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    .sticker-varsity {
+      top: 14px;
+      right: 12px;
+      --tilt: 6deg;
+      background: var(--color-paper);
+      color: var(--color-off-black);
+      border: 3px solid var(--color-off-black);
+      outline: 2px solid var(--color-paper);
+      border-radius: 9999px;
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .sticker-varsity__top {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .sticker-varsity__ribbon {
+      margin-top: 3px;
+      background: var(--color-berry);
+      color: var(--color-pure-white);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .sticker-fps {
+      top: 122px;
+      right: 130px;
+      --tilt: -7deg;
+      background: var(--color-salmon);
+      color: var(--color-off-black);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 2px solid var(--color-off-black);
+      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .sticker-lufs {
+      top: 108px;
+      right: 0px;
+      --tilt: 4deg;
+      background: var(--color-violet);
+      color: var(--color-pure-white);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ======================================================================
+       INTERACTIVE EDIT-BENCH SANDBOX (PLAYABLE SCRUBBER + MONITOR)
+       ====================================================================== */
+    .edit-bench {
+      margin-top: 42px;
+      background: var(--color-card-dark);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .edit-bench__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .stage-jumps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-jump-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .stage-jump-btn:hover {
+      color: var(--color-pure-white);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .stage-jump-btn.is-active {
+      background: var(--color-paper);
+      color: var(--color-off-black);
+      border-color: var(--color-paper);
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Live Interactive Preview Monitor */
+    .bench-monitor {
+      position: relative;
+      border-radius: 12px;
+      min-height: 220px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .bench-monitor.monitor--raw {
+      background: linear-gradient(145deg, #2C2D31, #222327);
+    }
+
+    .bench-monitor.monitor--grade {
+      background: linear-gradient(135deg, #3B125E 0%, #7F245A 55%, #B84249 100%);
+    }
+
+    .bench-monitor.monitor--audio {
+      background: linear-gradient(145deg, #17161E, #242130);
+      border-color: rgba(180, 190, 200, 0.35);
+    }
+
+    .bench-monitor.monitor--ship {
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-color: var(--color-paper);
+    }
+
+    .bench-monitor.is-cutting {
+      animation: cut-flash 260ms ease;
+    }
+
+    @keyframes cut-flash {
+      0% { filter: brightness(1.9); transform: scale(0.992); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+
+    .monitor-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .monitor-center {
+      margin: 18px 0;
+    }
+
+    .monitor-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .monitor-caption {
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.84;
+      max-width: 44ch;
+    }
+
+    /* Animated Waveform Bars (visible during Audio Sync stage) */
+    .monitor-waves {
+      display: none;
+      align-items: flex-end;
+      gap: 4px;
+      height: 36px;
+      margin-top: 14px;
+    }
+
+    .bench-monitor.monitor--audio .monitor-waves {
+      display: flex;
+    }
+
+    .monitor-waves span {
+      width: 5px;
+      border-radius: 3px;
+      background: var(--color-salmon);
+      animation: eq-bounce 1s ease-in-out infinite alternate;
+    }
+
+    .monitor-waves span:nth-child(2n) { background: var(--color-cool-gray); animation-duration: 0.72s; }
+    .monitor-waves span:nth-child(3n) { background: var(--color-berry); animation-duration: 0.88s; }
+
+    @keyframes eq-bounce {
+      0% { height: 6px; }
+      100% { height: 34px; }
+    }
+
+    .monitor-code-strip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bench-monitor.monitor--ship .monitor-code-strip {
+      background: rgba(24, 23, 29, 0.08);
+      color: var(--color-ink-dark);
+    }
+
+    /* Right Panel: Scrubbable Multi-Track Timeline */
+    .bench-timeline-panel {
+      background: #100F15;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .timeline-stage {
+      position: relative;
+      padding-top: 16px;
+      padding-bottom: 6px;
+    }
+
+    .timeline-ruler {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--color-text-muted);
+      margin-bottom: 8px;
+      padding-left: 34px;
+    }
+
+    .tracks-canvas {
+      position: relative;
+      margin-left: 34px;
+    }
+
+    .bench-playhead {
+      position: absolute;
+      top: -6px;
+      bottom: -4px;
+      left: 34%;
+      width: 2px;
+      background: var(--color-salmon);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .bench-playhead::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      width: 12px;
+      height: 8px;
+      background: var(--color-salmon);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .splice-marks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .splice-cut-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--color-paper) 0 4px,
+        transparent 4px 7px
+      );
+      opacity: 0.85;
+    }
+
+    .mini-track {
+      position: relative;
+      height: 28px;
+      margin-bottom: 7px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-track:last-child {
+      margin-bottom: 0;
+    }
+
+    .mini-track__lbl {
+      position: absolute;
+      left: -34px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--color-text-muted);
+    }
+
+    .t-clip {
+      height: 100%;
+      border-radius: 5px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .t-clip--raw { background: #2A2A32; color: #D4D4DC; flex: 1; }
+    .t-clip--grade { background: var(--color-berry); color: #FFF; flex: 1; }
+    .t-clip--audio { background: rgba(180, 190, 200, 0.22); border: 1px solid rgba(180, 190, 200, 0.35); color: #E4EAF0; flex: 1; }
+    .t-clip--ship { background: var(--color-salmon); color: var(--color-off-black); flex: 1; }
+
+    /* Custom Scrubber Slider */
+    .scrubber-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: ew-resize;
+    }
+
+    .timeline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-salmon);
+      border: 3px solid var(--color-paper);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+    }
+
+    .scrubber-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-splice-cut {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-berry);
+      color: var(--color-pure-white);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--color-violet);
+      transition: transform 0.16s var(--ease-spring), box-shadow 0.15s ease;
+    }
+
+    .btn-splice-cut:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--color-violet);
+    }
+
+    .btn-splice-cut:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--color-violet);
+    }
+
+    /* ======================================================================
+       KINETIC SPLICED GAFFER-TAPE MARQUEE RIBBON
+       ====================================================================== */
+    .tape-marquee-band {
+      position: relative;
+      margin: 20px 0 84px;
+      background: var(--color-salmon);
+      color: var(--color-off-black);
+      transform: rotate(-1.1deg) scale(1.03);
+      border-top: 2px dashed rgba(26, 25, 30, 0.35);
+      border-bottom: 2px dashed rgba(26, 25, 30, 0.35);
+      padding: 13px 0;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .tape-marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 36px;
+      animation: tape-scroll 26s linear infinite;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .tape-marquee-band:hover .tape-marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes tape-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ======================================================================
+       PINNED STORYBOARD NOTES ARCHIVE (Tactile Cards + Peeling Corners)
+       ====================================================================== */
+    .archive-section {
+      margin-bottom: 100px;
+    }
+
+    .archive-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .section-title-big {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--color-pure-white);
+      margin-top: 6px;
+    }
+
+    /* Tactile Keycap Filter Buttons */
+    .filter-keycaps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+
+    .filter-keycap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--color-card-dark);
+      color: var(--color-text-secondary);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 3px 0 #0B0A0F;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), box-shadow 0.15s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .filter-keycap:hover {
+      color: var(--color-pure-white);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #0B0A0F;
+    }
+
+    .filter-keycap.is-active {
+      background: var(--color-paper);
+      color: var(--color-off-black);
+      border-color: var(--color-paper);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8F897D;
+    }
+
+    .pillar-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch-video { background: var(--color-salmon); }
+    .swatch-coding { background: var(--color-berry); }
+    .swatch-audio { background: var(--color-cool-gray); }
+    .swatch-workflow { background: #8B57C8; }
+
+    /* Pinboard Grid */
+    .pinboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px 26px;
+    }
+
+    .pinned-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 30px 24px 24px;
+      border-radius: 14px;
+      background: var(--color-card-dark);
+      border: 1.5px solid rgba(255, 255, 255, 0.11);
+      color: var(--color-text-primary);
+      text-decoration: none;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      transform: rotate(var(--card-tilt, 0deg));
+      transition:
+        transform 0.34s var(--ease-spring),
+        box-shadow 0.3s ease,
+        border-color 0.2s ease;
+    }
+
+    .pinned-card[hidden] {
+      display: none;
+    }
+
+    /* Warm Paper Feature Card Variation */
+    .pinned-card--paper {
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-color: var(--color-paper);
+    }
+
+    .pinned-card--paper .pinned-card__summary,
+    .pinned-card--paper .pinned-card__meta,
+    .pinned-card--paper .card-id {
+      color: var(--color-ink-dark-muted);
+    }
+
+    .pinned-card--paper .pinned-card__title {
+      color: var(--color-ink-dark);
+    }
+
+    .pinned-card--paper .pinned-card__meta {
+      border-top-color: rgba(24, 23, 29, 0.14);
+    }
+
+    /* Berry Accent Card Variation */
+    .pinned-card--berry {
+      background: var(--color-berry);
+      color: var(--color-pure-white);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .pinned-card--berry .pinned-card__summary,
+    .pinned-card--berry .pinned-card__meta,
+    .pinned-card--berry .card-id {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .pinned-card--berry .pinned-card__meta {
+      border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Organic tilt per card */
+    .pinned-card:nth-child(6n+1) { --card-tilt: -0.9deg; }
+    .pinned-card:nth-child(6n+2) { --card-tilt: 0.7deg; }
+    .pinned-card:nth-child(6n+3) { --card-tilt: -0.6deg; }
+    .pinned-card:nth-child(6n+4) { --card-tilt: 0.8deg; }
+    .pinned-card:nth-child(6n+5) { --card-tilt: -0.7deg; }
+    .pinned-card:nth-child(6n+6) { --card-tilt: 0.5deg; }
+
+    /* Tape Piece Pinned to Top Center */
+    .pinned-card .tape-strip {
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    /* Peeling Dog-Ear Bottom-Right Corner */
+    .pinned-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 0 18px 18px;
+      border-color: transparent transparent var(--color-desk) rgba(255, 255, 255, 0.16);
+      border-radius: 0 0 12px 0;
+      transition: border-width 0.28s var(--ease-spring);
+    }
+
+    .pinned-card--paper::after {
+      border-color: transparent transparent var(--color-desk) rgba(24, 23, 29, 0.2);
+    }
+
+    .pinned-card:hover {
+      transform: translateY(-7px) rotate(0deg);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      border-color: rgba(255, 255, 255, 0.28);
+      z-index: 4;
+    }
+
+    .pinned-card:hover::after {
+      border-width: 0 0 30px 30px;
+    }
+
+    .pinned-card:hover .tape-strip {
+      transform: translateX(-50%) rotate(1deg) scale(1.03);
+    }
+
+    .pinned-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-pillar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+
+    .pinned-card__title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--color-pure-white);
+      margin-bottom: 10px;
+    }
+
+    .pinned-card__summary {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+    }
+
+    .pinned-card__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+    }
+
+    .card-open-cue {
+      font-weight: 700;
+      color: inherit;
+    }
+
+    /* ======================================================================
+       WARM ARCHIVAL PAPER ZINE SPREAD — MANIFESTO & ETHOS
+       ====================================================================== */
+    .zine-section {
+      margin-bottom: 92px;
+    }
+
+    .zine-sheet {
+      position: relative;
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-radius: 20px;
+      padding: 52px 48px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
+      border: 2px solid var(--color-paper);
+    }
+
+    .zine-sheet .tape-strip--tl {
+      top: -12px;
+      left: 34px;
+      transform: rotate(-14deg);
+    }
+
+    .zine-sheet .tape-strip--tr {
+      top: -10px;
+      right: 40px;
+      transform: rotate(12deg);
+    }
+
+    .zine-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 32px;
+      padding-bottom: 34px;
+      border-bottom: 1.5px dashed rgba(24, 23, 29, 0.2);
+      margin-bottom: 34px;
+      align-items: end;
+    }
+
+    .zine-title {
+      font-size: clamp(30px, 4.2vw, 48px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--color-ink-dark);
+      margin-top: 8px;
+    }
+
+    .zine-highlight {
+      background: linear-gradient(180deg, transparent 58%, rgba(238, 91, 94, 0.42) 58%);
+      padding: 0 4px;
+    }
+
+    .zine-intro {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--color-ink-dark-muted);
+    }
+
+    .zine-values {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 36px;
+    }
+
+    .zine-value {
+      padding-left: 16px;
+      border-left: 3px solid var(--color-berry);
+    }
+
+    .zine-value:nth-child(2) { border-left-color: var(--color-salmon); }
+    .zine-value:nth-child(3) { border-left-color: var(--color-violet); }
+    .zine-value:nth-child(4) { border-left-color: var(--color-ink-dark); }
+
+    .zine-value__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-berry);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .zine-value__title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .zine-value__desc {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--color-ink-dark-muted);
+    }
+
+    /* ======================================================================
+       BIG STUDIO FOOTER STAMP
+       ====================================================================== */
+    .site-footer {
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      padding: 44px 0 56px;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      font-size: 13.5px;
+      color: var(--color-text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--color-salmon);
+    }
+
+    .footer-giant-wordmark {
+      font-size: clamp(46px, 11.4vw, 136px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.08);
+      user-select: none;
+      text-align: center;
+    }
+
+    /* ======================================================================
+       MODALS (SEARCH PALETTE + INTERACTIVE NOTE READER)
+       ====================================================================== */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 14, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10vh 16px 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .overlay-modal.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-palette__card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--color-card-dark);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      transform: translateY(-10px) scale(0.98);
+      transition: transform 0.26s var(--ease-spring);
+    }
+
+    .overlay-modal.is-active .search-palette__card {
+      transform: translateY(0) scale(1);
+    }
+
+    .search-palette__input-wrap {
+      display: flex;
+      align-items: center;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--color-border);
+      gap: 12px;
+    }
+
+    .search-palette__input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--color-pure-white);
+      font-family: var(--font-sans);
+      font-size: 15px;
+    }
+
+    .search-palette__list {
+      padding: 8px;
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .search-palette__item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .search-palette__item[hidden] { display: none; }
+
+    .search-palette__item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--color-pure-white);
+    }
+
+    .search-empty {
+      padding: 24px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    /* Note Reader Sheet */
+    .reader-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-radius: 18px;
+      padding: 32px 34px;
+      border: 2px solid var(--color-ink-dark);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.82);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .overlay-modal.is-active .reader-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .reader-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px dashed rgba(24, 23, 29, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .reader-close-btn {
+      background: var(--color-ink-dark);
+      color: var(--color-paper);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reader-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    .reader-intro {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--color-ink-dark-muted);
+      margin-bottom: 22px;
+    }
+
+    .reader-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .reader-steps li {
+      font-size: 14px;
+      line-height: 1.55;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--color-paper-tint);
+      border-left: 3px solid var(--color-berry);
+    }
+
+    .reader-code-wrap {
+      background: var(--color-off-black);
+      color: var(--color-paper);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .reader-code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-cool-gray);
+    }
+
+    .reader-copy-btn {
+      background: var(--color-salmon);
+      color: var(--color-off-black);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reader-code-pre {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    /* ======================================================================
+       RESPONSIVE
+       ====================================================================== */
+    @media (max-width: 980px) {
+      .pinboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bench-grid,
+      .zine-header {
+        grid-template-columns: 1fr;
+      }
+
+      .studio-sticker {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-desk {
+        padding-top: 96px;
+      }
+
+      .pinboard-grid,
+      .zine-values {
+        grid-template-columns: 1fr;
+      }
+
+      .zine-sheet {
+        padding: 32px 22px;
+      }
+
+      .pull-tab-wrap,
+      .pull-tip-drawer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       FLOATING FROSTED STUDIO NAVBAR (Collapses to Pill on Scroll)
+       ====================================================================== -->
+  <header class="nav-wrapper" id="nav-wrapper">
+    <nav class="liquid-glass-nav" id="liquid-glass-nav" aria-label="Main Navigation">
+
+      <a href="#top" class="nav-brand" id="nav-brand-link">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="brand-mark-svg" viewBox="0 0 32 32" fill="none">
+            <line x1="5" y1="27" x2="10.2" y2="21.8" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="21.8" y1="10.2" x2="27" y2="5" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="9.5" stroke="#FFFFFF" stroke-width="1.9"/>
+            <circle cx="16" cy="16" r="7.1" stroke="#AE347B" stroke-width="1.3"/>
+            <polyline points="13.2 13.5 10.6 16 13.2 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="18.8 13.5 21.4 16 18.8 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.1" y1="12.5" x2="14.9" y2="19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="brand-wordmark">
+          <span class="brand-name-bold">SPLICE</span>
+          <span class="brand-name-sub">ACADEMY</span>
+        </div>
+
+        <span class="brand-collapsed-monogram">SPAC</span>
+      </a>
+
+      <div class="nav-links-container" id="nav-links">
+        <a href="#archive" class="nav-link-item is-active" data-pillar="all">Notes</a>
+        <a href="#archive" class="nav-link-item" data-pillar="video">Video</a>
+        <a href="#archive" class="nav-link-item" data-pillar="coding">Frontend</a>
+        <a href="#archive" class="nav-link-item" data-pillar="audio">Audio</a>
+        <a href="#archive" class="nav-link-item" data-pillar="workflow">Workflows</a>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Live Scroll-Driven 24fps Timecode -->
+        <div class="nav-timecode" title="Scroll reel timecode (24fps)">
+          <span class="nav-timecode__rec" aria-hidden="true"></span>
+          <span id="nav-timecode-value">00:00:00:00</span>
+        </div>
+
+        <button type="button" class="nav-search-btn" id="nav-search-btn" aria-label="Search archive (Command K)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="nav-search-label">Find</span>
+          <span class="kbd-shortcut">⌘K</span>
+        </button>
+
+        <a href="login.html" class="nav-login-btn" id="nav-login-btn">Log In</a>
+
+        <div class="nav-user-menu" id="nav-user-menu" hidden>
+          <button type="button" class="nav-user-toggle" id="nav-user-toggle" aria-label="Account menu" aria-expanded="false">
+            <span id="nav-user-avatar">U</span>
+          </button>
+          <div class="nav-user-dropdown" id="nav-user-dropdown" role="menu">
+            <div class="nav-user-email" id="nav-user-email">Signed in</div>
+            <a href="studio.html" class="nav-user-item" role="menuitem">Studio Workspace ↗</a>
+            <button type="button" class="nav-user-item nav-user-item--danger" id="nav-signout-btn" role="menuitem">Sign Out</button>
+          </div>
+        </div>
+
+        <a href="studio.html" class="nav-studio-btn">
+          <span>Studio</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+
+        <button type="button" class="nav-hamburger-btn" id="nav-hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-scroll-progress" aria-hidden="true">
+        <div class="nav-scroll-progress__bar" id="nav-scroll-progress-bar"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Sheet -->
+  <div class="mobile-glass-sheet" id="mobile-glass-sheet" role="navigation" aria-label="Mobile Navigation">
+    <a href="#archive" class="mobile-glass-link is-active" data-pillar="all">All Notes <span class="mono-label">06</span></a>
+    <a href="#archive" class="mobile-glass-link" data-pillar="video">Video &amp; Motion <span class="mono-label">02</span></a>
+    <a href="#archive" class="mobile-glass-link" data-pillar="coding">Frontend <span class="mono-label">02</span></a>
+    <a href="#archive" class="mobile-glass-link" data-pillar="audio">Audio Sync <span class="mono-label">01</span></a>
+    <a href="#archive" class="mobile-glass-link" data-pillar="workflow">Workflows <span class="mono-label">01</span></a>
+    <a href="#manifesto" class="mobile-glass-link">Studio Manifesto <span class="mono-label">↗</span></a>
+    <a href="login.html" class="mobile-glass-link" id="mobile-auth-link">Log In <span class="mono-label">→</span></a>
+  </div>
+
+  <!-- ======================================================================
+       "PULL ME" INTERACTIVE STUDIO TIP TAB
+       ====================================================================== -->
+  <div class="pull-tab-wrap">
+    <button type="button" class="pull-tab-btn" id="pull-tab-btn" aria-expanded="false" aria-controls="pull-tip-drawer">
+      Pull me ✂
+    </button>
+  </div>
+  <aside class="pull-tip-drawer" id="pull-tip-drawer" aria-label="Studio Craft Tip">
+    <div class="pull-tip-drawer__tag" id="pull-tip-tag">EDITING · MATCH CUT</div>
+    <p class="pull-tip-drawer__text" id="pull-tip-text">
+      Cut 2 frames early on motion—your eye finishes the trajectory before your brain notices the splice.
+    </p>
+    <div class="pull-tip-drawer__actions">
+      <button type="button" class="tip-mini-btn" id="pull-tip-next">Next tip →</button>
+      <button type="button" class="tip-mini-btn" id="pull-tip-close">Stick back ×</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       HERO: THE CUTTING-ROOM DESK
+       ====================================================================== -->
+  <main id="top">
+    <section class="hero-desk container">
+      <div class="hero-desk__frame">
+
+        <!-- Draggable Physical Studio Stickers -->
+        <div class="studio-sticker sticker-varsity" title="Drag me around the desk!">
+          <span class="sticker-varsity__top">SPLICE</span>
+          <span class="sticker-varsity__ribbon">ACADEMY</span>
+        </div>
+        <div class="studio-sticker sticker-fps" title="Drag me around the desk!">24 FPS · CUT</div>
+        <div class="studio-sticker sticker-lufs" title="Drag me around the desk!">-14 LUFS · SYNC</div>
+
+        <div class="hero-top-row">
+          <span class="desk-stamp">EZ STUDIO · OPEN EDIT BENCH</span>
+          <span class="hand-callout">psst — drag the stickers or scrub the cut below ↓</span>
+        </div>
+
+        <div class="hero-headline-wrap">
+          <h1 class="hero-title">
+            Frames,<br>
+            Frequencies,<br>
+            <span class="tape-word">Frontend.</span>
+          </h1>
+
+          <div class="hero-sub-row">
+            <p class="hero-lead">
+              A creative workbench for editors, sound nerds, and frontend builders. <strong>No paywalled fluff</strong>—just real timelines, audio fixes, and copy-ready code recipes you can actually poke at.
+            </p>
+            <div class="hero-cta-group">
+              <a href="#archive" class="btn-chunky">Dig into the notes ↓</a>
+              <button type="button" class="btn-chunky btn-chunky--ghost" id="hero-search-trigger">
+                <span>Quick find</span>
+                <span class="kbd-shortcut">⌘K</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLAYABLE MINI EDIT BENCH (Scrubbable Timeline + Live Monitor + Splice Button) -->
+        <div class="edit-bench" aria-label="Interactive Splice Academy workflow sandbox">
+          <div class="edit-bench__top">
+            <div class="stage-jumps" role="group" aria-label="Jump to workflow stage">
+              <button type="button" class="stage-jump-btn" data-stage="raw" data-pct="12">01 Raw Log</button>
+              <button type="button" class="stage-jump-btn is-active" data-stage="grade" data-pct="38">02 Grade</button>
+              <button type="button" class="stage-jump-btn" data-stage="audio" data-pct="64">03 Audio</button>
+              <button type="button" class="stage-jump-btn" data-stage="ship" data-pct="88">04 Web Ship</button>
+            </div>
+            <span class="mono-label" id="splice-cut-status">Scrub playhead or drop a splice cut</span>
+          </div>
+
+          <div class="bench-grid">
+            <!-- Left: Live Monitor -->
+            <div class="bench-monitor monitor--grade" id="bench-monitor">
+              <div class="monitor-hud">
+                <span id="bench-stage-badge">STAGE 02 · COLOR GRADE</span>
+                <span id="bench-timecode">00:00:24:04</span>
+              </div>
+
+              <div class="monitor-center">
+                <h2 class="monitor-title" id="bench-stage-title">DaVinci Resolve · ACEScct → Rec.709</h2>
+                <p class="monitor-caption" id="bench-stage-caption">
+                  Rich shadows, balanced skin tones, and subtle halation locked to the brand palette.
+                </p>
+                <div class="monitor-waves" aria-hidden="true">
+                  <span style="animation-delay:0.05s"></span>
+                  <span style="animation-delay:0.15s"></span>
+                  <span style="animation-delay:0.25s"></span>
+                  <span style="animation-delay:0.1s"></span>
+                  <span style="animation-delay:0.35s"></span>
+                  <span style="animation-delay:0.2s"></span>
+                  <span style="animation-delay:0.4s"></span>
+                  <span style="animation-delay:0.12s"></span>
+                  <span style="animation-delay:0.3s"></span>
+                  <span style="animation-delay:0.08s"></span>
+                  <span style="animation-delay:0.22s"></span>
+                  <span style="animation-delay:0.18s"></span>
+                </div>
+              </div>
+
+              <div class="monitor-code-strip" id="bench-stage-code">
+                node_04: CST(S-Gamut3 -&gt; ACEScct) -&gt; SplitTone(Berry/Salmon)
+              </div>
+            </div>
+
+            <!-- Right: Scrubbable Multi-Track Timeline -->
+            <div class="bench-timeline-panel">
+              <div class="timeline-stage">
+                <div class="timeline-ruler" aria-hidden="true">
+                  <span>00:00</span>
+                  <span>00:20</span>
+                  <span>00:40</span>
+                  <span>01:00</span>
+                </div>
+
+                <div class="tracks-canvas">
+                  <div class="bench-playhead" id="bench-playhead"></div>
+                  <div class="splice-marks-layer" id="splice-marks-layer"></div>
+
+                  <div class="mini-track">
+                    <span class="mini-track__lbl">V1</span>
+                    <div class="t-clip t-clip--raw">S-Log3_Raw</div>
+                    <div class="t-clip t-clip--grade">ACES_Grade</div>
+                  </div>
+                  <div class="mini-track">
+                    <span class="mini-track__lbl">A1</span>
+                    <div class="t-clip t-clip--audio">Lav + Boom Sync (-14 LUFS)</div>
+                  </div>
+                  <div class="mini-track">
+                    <span class="mini-track__lbl">DOM</span>
+                    <div class="t-clip t-clip--raw" style="flex: 0.9;">AV1 Encode</div>
+                    <div class="t-clip t-clip--ship" style="flex: 1.1;">&lt;video /&gt; + Scroll</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="scrubber-controls">
+                <input
+                  type="range"
+                  id="timeline-scrubber"
+                  class="timeline-range"
+                  min="0"
+                  max="100"
+                  value="38"
+                  aria-label="Scrub workflow timeline"
+                >
+                <div class="scrubber-bottom-bar">
+                  <button type="button" class="btn-splice-cut" id="btn-splice-cut">✂ Drop splice cut</button>
+                  <span class="mono-label">Drag slider to scrub</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         KINETIC GAFFER-TAPE RIBBON
+         ==================================================================== -->
+    <div class="tape-marquee-band" aria-hidden="true">
+      <div class="tape-marquee-track">
+        <span>FRAMES · FREQUENCIES · FRONTEND</span>
+        <span>✂</span>
+        <span>REAL TIMELINES, ZERO FLUFF</span>
+        <span>✂</span>
+        <span>DAVINCI RESOLVE · WEB AUDIO · GSAP · SANITY</span>
+        <span>✂</span>
+        <span>MIT CODE RECIPES</span>
+        <span>✂</span>
+        <span>FRAMES · FREQUENCIES · FRONTEND</span>
+        <span>✂</span>
+        <span>REAL TIMELINES, ZERO FLUFF</span>
+        <span>✂</span>
+        <span>DAVINCI RESOLVE · WEB AUDIO · GSAP · SANITY</span>
+        <span>✂</span>
+        <span>MIT CODE RECIPES</span>
+        <span>✂</span>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PINNED NOTES PINBOARD (TACTILE CARDS + PEELING CORNERS)
+         ==================================================================== -->
+    <section class="archive-section container" id="archive">
+      <div class="archive-header">
+        <div>
+          <span class="mono-label">01 / Studio Pinboard</span>
+          <h2 class="section-title-big">Pinned Field Notes</h2>
+        </div>
+        <span class="mono-label" id="archive-count">06 NOTES</span>
+      </div>
+
+      <div class="filter-keycaps" role="group" aria-label="Filter notes by discipline">
+        <button type="button" class="filter-keycap is-active" data-pillar="all" aria-pressed="true">All Notes</button>
+        <button type="button" class="filter-keycap" data-pillar="video" aria-pressed="false">
+          <span class="pillar-swatch swatch-video"></span>Video &amp; Motion
+        </button>
+        <button type="button" class="filter-keycap" data-pillar="coding" aria-pressed="false">
+          <span class="pillar-swatch swatch-coding"></span>Frontend
+        </button>
+        <button type="button" class="filter-keycap" data-pillar="audio" aria-pressed="false">
+          <span class="pillar-swatch swatch-audio"></span>Audio Sync
+        </button>
+        <button type="button" class="filter-keycap" data-pillar="workflow" aria-pressed="false">
+          <span class="pillar-swatch swatch-workflow"></span>Workflows
+        </button>
+      </div>
+
+      <div class="pinboard-grid">
+        <!-- Card 1 (Warm Paper Hero Card) -->
+        <a href="#entry-camera-log" class="pinned-card pinned-card--paper" data-pillar="video" data-note-id="entry-camera-log">
+          <span class="tape-strip tape-strip--salmon" style="--tape-tilt: -3deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch swatch-video"></span>Video &amp; Motion</span>
+              <span class="card-id">SPAC-014</span>
+            </div>
+            <h3 class="pinned-card__title">From Camera Log to Web-Ready Video Component</h3>
+            <p class="pinned-card__summary">
+              DaVinci Resolve ACES color transforms, clean AV1 &amp; H.264 ladders, and zero-shift HTML5 playback.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>12 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="#entry-audio-cuts" class="pinned-card" data-pillar="coding" data-note-id="entry-audio-cuts">
+          <span class="tape-strip tape-strip--berry" style="--tape-tilt: 2deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch swatch-coding"></span>Frontend</span>
+              <span class="card-id">SPAC-013</span>
+            </div>
+            <h3 class="pinned-card__title">Matching Audio Cuts with Interactive Scroll Timelines</h3>
+            <p class="pinned-card__summary">
+              Borrow edit-bay timing: sync beat markers from your NLE straight to GSAP ScrollTrigger pins at 60fps.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>8 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="#entry-dialogue-norm" class="pinned-card" data-pillar="audio" data-note-id="entry-dialogue-norm">
+          <span class="tape-strip tape-strip--gray" style="--tape-tilt: -2deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch swatch-audio"></span>Audio Sync</span>
+              <span class="card-id">SPAC-012</span>
+            </div>
+            <h3 class="pinned-card__title">Dialogue Normalization &amp; Multi-Mic Phase Alignment</h3>
+            <p class="pinned-card__summary">
+              Stop hollow boom-plus-lav recordings in 3 minutes flat and hit clean -14 LUFS web loudness.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>15 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+
+        <!-- Card 4 -->
+        <a href="#entry-sanity-r2" class="pinned-card" data-pillar="workflow" data-note-id="entry-sanity-r2">
+          <span class="tape-strip tape-strip--violet" style="--tape-tilt: 3deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch swatch-workflow"></span>Workflows</span>
+              <span class="card-id">SPAC-011</span>
+            </div>
+            <h3 class="pinned-card__title">Zero-Egress Media Pipelines with Sanity &amp; Cloudflare R2</h3>
+            <p class="pinned-card__summary">
+              Serve heavy studio video clips for pennies with R2 buckets, Sanity TypeGen, and instant webhooks.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>6 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+
+        <!-- Card 5 (Berry Pop Card) -->
+        <a href="#entry-shiki-code" class="pinned-card pinned-card--berry" data-pillar="coding" data-note-id="entry-shiki-code">
+          <span class="tape-strip tape-strip--cream" style="--tape-tilt: -2.5deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch" style="background: var(--color-paper);"></span>Frontend</span>
+              <span class="card-id">SPAC-010</span>
+            </div>
+            <h3 class="pinned-card__title">Zero-JS Syntax Highlighting with Shiki &amp; Portable Text</h3>
+            <p class="pinned-card__summary">
+              Render crisp TextMate-accurate code snippets on the server with tactile one-click copy controls.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>9 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+
+        <!-- Card 6 -->
+        <a href="#entry-match-cutting" class="pinned-card" data-pillar="video" data-note-id="entry-match-cutting">
+          <span class="tape-strip tape-strip--salmon" style="--tape-tilt: 1.5deg;" aria-hidden="true"></span>
+          <div>
+            <div class="pinned-card__head">
+              <span class="card-pillar"><span class="pillar-swatch swatch-video"></span>Video &amp; Motion</span>
+              <span class="card-id">SPAC-009</span>
+            </div>
+            <h3 class="pinned-card__title">Visual Cadence, Eye-Trace, and Match Cutting Mechanics</h3>
+            <p class="pinned-card__summary">
+              Why a great jump cut and a great UI spring feel identical—and how to design motion people feel.
+            </p>
+          </div>
+          <div class="pinned-card__meta">
+            <span>14 min read</span>
+            <span class="card-open-cue">Open note ↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WARM PAPER ZINE SPREAD — MANIFESTO
+         ==================================================================== -->
+    <section class="zine-section container" id="manifesto">
+      <div class="zine-sheet">
+        <span class="tape-strip tape-strip--salmon tape-strip--tl" aria-hidden="true"></span>
+        <span class="tape-strip tape-strip--berry tape-strip--tr" aria-hidden="true"></span>
+
+        <div class="zine-header">
+          <div>
+            <span class="mono-label" style="color: var(--color-berry);">02 / Studio Zine · EZ Studio</span>
+            <h2 class="zine-title">
+              Built like an edit bay, <span class="zine-highlight">not a textbook.</span>
+            </h2>
+          </div>
+          <p class="zine-intro">
+            Most creative tutorials live scattered across noisy playlists, paywalled courses, and stale forum threads. Splice Academy gathers the real stuff—footage, sound, and code—onto one open desk you actually want to hang out on.
+          </p>
+        </div>
+
+        <div class="zine-values">
+          <div class="zine-value">
+            <span class="zine-value__num">01 // CRAFT</span>
+            <h3 class="zine-value__title">Dual Craftsmanship</h3>
+            <p class="zine-value__desc">A great cut on a timeline and a clean component in your editor obey the same laws: rhythm, spacing, and feel.</p>
+          </div>
+
+          <div class="zine-value">
+            <span class="zine-value__num">02 // HONESTY</span>
+            <h3 class="zine-value__title">Utilitarian Transparency</h3>
+            <p class="zine-value__desc">Real project notes, honest workarounds, and working code snippets instead of watered-down theory.</p>
+          </div>
+
+          <div class="zine-value">
+            <span class="zine-value__num">03 // LIVING ARCHIVE</span>
+            <h3 class="zine-value__title">Continuous Iteration</h3>
+            <p class="zine-value__desc">Notes stay alive and get updated as cameras, codecs, and web APIs evolve—never frozen in 2021.</p>
+          </div>
+
+          <div class="zine-value">
+            <span class="zine-value__num">04 // OPEN</span>
+            <h3 class="zine-value__title">Zero Clutter, MIT Code</h3>
+            <p class="zine-value__desc">No pop-up course funnels or banner ads. Grab any code recipe under the MIT License and ship it today.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FOOTER
+         ==================================================================== -->
+    <footer class="site-footer container">
+      <div class="footer-top">
+        <div>
+          <strong style="color: var(--color-pure-white);">Splice Academy (SPAC)</strong> · Made at EZ Studio · © 2026
+        </div>
+        <div class="footer-links">
+          <a href="#archive">Field Notes</a>
+          <a href="#manifesto">Manifesto</a>
+          <a href="#top">Rewind to top ↑</a>
+        </div>
+      </div>
+      <div class="footer-giant-wordmark" aria-hidden="true">SPLICE ACADEMY</div>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       COMMAND SEARCH MODAL (⌘K)
+       ====================================================================== -->
+  <div class="overlay-modal" id="search-palette-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Search Archive">
+    <div class="search-palette__card">
+      <div class="search-palette__input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-salmon); flex-shrink: 0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="search-palette__input" id="search-palette-input" placeholder="Search field notes, codecs, audio, or code..." autocomplete="off">
+        <button type="button" class="kbd-shortcut" id="close-modal-btn" style="cursor: pointer;">ESC</button>
+      </div>
+
+      <ul class="search-palette__list">
+        <li class="search-palette__item" data-target="entry-camera-log">
+          <span>From Camera Log to Web-Ready Video Component</span>
+          <span class="mono-label">Video</span>
+        </li>
+        <li class="search-palette__item" data-target="entry-audio-cuts">
+          <span>Matching Audio Cuts with Interactive Scroll Timelines</span>
+          <span class="mono-label">Frontend</span>
+        </li>
+        <li class="search-palette__item" data-target="entry-dialogue-norm">
+          <span>Dialogue Normalization &amp; Multi-Mic Phase Alignment</span>
+          <span class="mono-label">Audio</span>
+        </li>
+        <li class="search-palette__item" data-target="entry-sanity-r2">
+          <span>Zero-Egress Media Pipelines with Sanity &amp; Cloudflare R2</span>
+          <span class="mono-label">Workflow</span>
+        </li>
+        <li class="search-palette__item" data-target="entry-shiki-code">
+          <span>Zero-JS Syntax Highlighting with Shiki &amp; Portable Text</span>
+          <span class="mono-label">Frontend</span>
+        </li>
+        <li class="search-palette__item" data-target="entry-match-cutting">
+          <span>Visual Cadence, Eye-Trace, and Match Cutting Mechanics</span>
+          <span class="mono-label">Video</span>
+        </li>
+      </ul>
+      <div class="search-empty" id="search-empty-state" hidden>Nothing on the desk matches that yet.</div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       INTERACTIVE NOTE READER SHEET (Opens when clicking any pinned card)
+       ====================================================================== -->
+  <div class="overlay-modal" id="note-reader-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Note Preview">
+    <article class="reader-sheet">
+      <div class="reader-top">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="card-pillar"><span class="pillar-swatch swatch-video" id="reader-swatch"></span><span id="reader-pillar">Video &amp; Motion</span></span>
+          <span class="mono-label" id="reader-note-id" style="color: var(--color-ink-dark-muted);">SPAC-014</span>
+          <span class="mono-label" id="reader-meta" style="color: var(--color-ink-dark-muted);">05 Sep 2026 · 12 min read</span>
+        </div>
+        <button type="button" class="reader-close-btn" id="reader-close-btn">CLOSE ×</button>
+      </div>
+
+      <h2 class="reader-title" id="reader-title">Note Title</h2>
+      <p class="reader-intro" id="reader-intro"></p>
+
+      <ul class="reader-steps" id="reader-steps"></ul>
+
+      <div class="reader-code-wrap">
+        <div class="reader-code-head">
+          <span id="reader-code-lang">snippet</span>
+          <button type="button" class="reader-copy-btn" id="reader-copy-btn">Copy snippet</button>
+        </div>
+        <pre class="reader-code-pre"><code id="reader-code-block"></code></pre>
+      </div>
+    </article>
+  </div>
+
+  <script src="navbar.js"></script>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

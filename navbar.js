@@ -1,0 +1,677 @@
+/**
+ * SPLICE ACADEMY (SPAC) — STUDIO INTERACTION ENGINE
+ * - Collapsing glass navbar + scroll-driven SMPTE timecode
+ * - Draggable physical studio stickers on the hero cutting mat
+ * - Interactive scrubbable edit-bench timeline & "Splice Cut" toy
+ * - Peelable "Pull Me" studio tip corner tab
+ * - Discipline filtering, live ⌘K search, and interactive Note Reader modal
+ */
+
+const STUDIO_TIPS = [
+  {
+    tag: 'EDITING · MATCH CUT',
+    text: 'Cut 2 frames early on motion—your eye finishes the trajectory before your brain notices the splice.'
+  },
+  {
+    tag: 'AUDIO · DIALOGUE',
+    text: 'High-pass lav mics gently around 80Hz and nudge boom phase by samples before reaching for EQ.'
+  },
+  {
+    tag: 'FRONTEND · SPRING MOTION',
+    text: 'Use cubic-bezier(0.22, 1.25, 0.36, 1) for playful pickups, and plain ease-out when setting things down.'
+  },
+  {
+    tag: 'WORKFLOW · MEDIA',
+    text: 'Export AV1 with an H.264 fallback and set explicit aspect-ratio on your video wrapper for zero shift.'
+  }
+];
+
+const TIMELINE_STAGES = [
+  {
+    id: 'raw',
+    range: [0, 25],
+    badge: 'STAGE 01 · RAW LOG',
+    timecode: '00:00:08:12',
+    title: 'Sony S-Log3 · Flat Camera Original',
+    caption: 'Low contrast, wide dynamic range, ungraded 10-bit footage straight off the card.',
+    code: 'input: A004_C019_SLOG3.mov · 4K 24fps · 10-bit 4:2:2',
+    modeClass: 'monitor--raw'
+  },
+  {
+    id: 'grade',
+    range: [25, 50],
+    badge: 'STAGE 02 · COLOR GRADE',
+    timecode: '00:00:24:04',
+    title: 'DaVinci Resolve · ACEScct → Rec.709',
+    caption: 'Rich shadows, balanced skin tones, and subtle halation locked to the brand palette.',
+    code: 'node_04: CST(S-Gamut3 -> ACEScct) -> SplitTone(Berry/Salmon)',
+    modeClass: 'monitor--grade'
+  },
+  {
+    id: 'audio',
+    range: [50, 75],
+    badge: 'STAGE 03 · AUDIO SYNC',
+    timecode: '00:00:41:19',
+    title: 'Phase-Aligned Dialogue · -14 LUFS',
+    caption: 'Transient beats lined up to frame edges so every cut lands right on the snare.',
+    code: 'mix_bus: Loudness(-14 LUFS) · TruePeak(-1.0 dBTP) · Phase(0ms)',
+    modeClass: 'monitor--audio'
+  },
+  {
+    id: 'ship',
+    range: [75, 101],
+    badge: 'STAGE 04 · WEB SHIP',
+    timecode: '00:01:02:00',
+    title: 'Interactive Web Component · 60fps',
+    caption: 'Zero-egress Cloudflare R2 stream wrapped in responsive HTML5 + ScrollTrigger.',
+    code: '<video playsinline muted preload="metadata" poster="frame.avif" />',
+    modeClass: 'monitor--ship'
+  }
+];
+
+const NOTES_CONTENT = {
+  'entry-camera-log': {
+    id: 'SPAC-014',
+    pillar: 'Video & Motion',
+    swatch: 'swatch-video',
+    readTime: '12 min read',
+    date: '05 Sep 2026',
+    title: 'From Camera Log to Web-Ready Video Component',
+    intro: 'A complete walkthrough for taking flat 10-bit camera log footage, grading cleanly in DaVinci Resolve ACES, and shipping a crisp, fast-loading HTML5 video component with zero layout shift.',
+    steps: [
+      '00:00 — Project color management: set Color Science to ACEScct and tag clips accurately on ingest.',
+      '03:40 — Export mezzanine ProRes 422 HQ, then transcode AV1 + H.264 fallback ladders via FFmpeg.',
+      '08:15 — Wrap the player in an explicit aspect-ratio container with an AVIF first-frame poster.'
+    ],
+    codeLang: 'bash · ffmpeg web ladder',
+    code: `ffmpeg -i master_prores.mov \\
+  -c:v libsvtav1 -crf 30 -preset 6 -pix_fmt yuv420p10le \\
+  -movflags +faststart -an \\
+  splice_hero_av1.mp4`
+  },
+  'entry-audio-cuts': {
+    id: 'SPAC-013',
+    pillar: 'Frontend',
+    swatch: 'swatch-coding',
+    readTime: '8 min read',
+    date: '01 Sep 2026',
+    title: 'Matching Audio Cuts with Interactive Scroll Timelines',
+    intro: 'Borrow pacing rules from your NLE timeline and bring them into the browser—mapping beat markers onto smooth scroll-linked animations without jank.',
+    steps: [
+      '00:00 — Export timeline marker timestamps from DaVinci Resolve or Premiere as a lightweight JSON array.',
+      '02:50 — Normalize timestamps into 0..1 scroll progress stops for GSAP ScrollTrigger or native rAF.',
+      '05:30 — Pair springy micro-overshoot curves on enter with crisp eased settles on rest.'
+    ],
+    codeLang: 'js · frame-locked cue map',
+    code: `const cues = [0.0, 0.24, 0.52, 0.78]; // normalized beat markers
+function activeCue(progress) {
+  return cues.reduce((idx, stop, i) => (progress >= stop ? i : idx), 0);
+}`
+  },
+  'entry-dialogue-norm': {
+    id: 'SPAC-012',
+    pillar: 'Audio Sync',
+    swatch: 'swatch-audio',
+    readTime: '15 min read',
+    date: '28 Aug 2026',
+    title: 'Dialogue Normalization & Multi-Mic Phase Alignment',
+    intro: 'Why two mics on one speaker can suddenly sound hollow—and the fast sample-nudge workflow to make boom + lavalier tracks lock together like velvet.',
+    steps: [
+      '00:00 — Zoom into a sharp plosive consonant ("P" or "T") to inspect waveform polarity and arrival delay.',
+      '04:20 — Slip the lavalier track by 1–4 milliseconds until the first positive peaks stack identically.',
+      '10:05 — Run a gentle 80Hz high-pass filter and target -14 LUFS integrated loudness for web playback.'
+    ],
+    codeLang: 'spec · loudness targets',
+    code: `Target Integrated : -14.0 LUFS
+True Peak Ceiling :  -1.0 dBTP
+Dialogue Floor    : -24.0 to -18.0 LUFS
+High-Pass Roll-off:  80 Hz @ 12 dB/oct`
+  },
+  'entry-sanity-r2': {
+    id: 'SPAC-011',
+    pillar: 'Workflows',
+    swatch: 'swatch-workflow',
+    readTime: '6 min read',
+    date: '22 Aug 2026',
+    title: 'Zero-Egress Media Pipelines with Sanity & Cloudflare R2',
+    intro: 'Keep video hosting costs at zero while editing notes in real time: connect Sanity Studio documents to Cloudflare R2 buckets and webhook-driven static revalidation.',
+    steps: [
+      '00:00 — Register the modular "note" schema in Sanity with slug, category enum, readTime, and videoUrl.',
+      '02:15 — Upload encoded MP4/AV1 clips directly to an R2 public bucket fronted by a custom cache domain.',
+      '04:30 — Trigger a Sanity webhook on publish to revalidate only the changed /notes/[slug] route.'
+    ],
+    codeLang: 'groq · latest archive notes',
+    code: `*[_type == "note"] | order(publishedAt desc) {
+  title,
+  "slug": slug.current,
+  category,
+  readTime,
+  summary,
+  videoUrl
+}`
+  },
+  'entry-shiki-code': {
+    id: 'SPAC-010',
+    pillar: 'Frontend',
+    swatch: 'swatch-coding',
+    readTime: '9 min read',
+    date: '19 Aug 2026',
+    title: 'Zero-JS Syntax Highlighting with Shiki & Portable Text',
+    intro: 'Ship razor-sharp code recipes with zero client-side highlighting JS by pre-rendering TextMate tokens at build time inside Portable Text blocks.',
+    steps: [
+      '00:00 — Configure Shiki once in a server helper using a high-contrast darkroom theme.',
+      '03:10 — Map custom Sanity code blocks inside PortableText components with optional filename headers.',
+      '06:45 — Attach a tiny 12-line copy-to-clipboard button with tactile confirmation feedback.'
+    ],
+    codeLang: 'ts · server highlighter',
+    code: `import { codeToHtml } from 'shiki';
+
+export async function renderSnippet(code: string, lang = 'ts') {
+  return codeToHtml(code, { lang, theme: 'vesper' });
+}`
+  },
+  'entry-match-cutting': {
+    id: 'SPAC-009',
+    pillar: 'Video & Motion',
+    swatch: 'swatch-video',
+    readTime: '14 min read',
+    date: '15 Aug 2026',
+    title: 'Visual Cadence, Eye-Trace, and Match Cutting Mechanics',
+    intro: 'Screen storytelling lives in the invisible space between frames. Learn how eye-trace continuity guides attention across cuts—and across page transitions.',
+    steps: [
+      '00:00 — Track where the viewer looks in the last 6 frames before a cut, then place the next focal anchor there.',
+      '05:15 — Use deliberate stillness right before a kinetic move so motion feels intentional instead of noisy.',
+      '10:30 — Translate cut rhythm into UI choreography: fast departures, unhurried arrivals.'
+    ],
+    codeLang: 'css · editorial motion curves',
+    code: `:root {
+  --ease-pickup: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}`
+  }
+};
+
+class SpliceStudioApp {
+  constructor() {
+    this.nav = document.querySelector('#liquid-glass-nav');
+    this.progressBar = document.querySelector('#nav-scroll-progress-bar');
+    this.timecodeEl = document.querySelector('#nav-timecode-value');
+    this.isCollapsed = false;
+    this.ticking = false;
+    this.tipIndex = 0;
+    this.spliceCount = 0;
+    this.topZ = 20;
+
+    this.init();
+  }
+
+  init() {
+    this.setupScrollSystem();
+    this.setupDraggableStickers();
+    this.setupInteractiveTimeline();
+    this.setupPullTab();
+    this.setupPillarFiltering();
+    this.setupSearchPalette();
+    this.setupNoteReader();
+    this.setupMobileMenu();
+  }
+
+  /* ------------------------------------------------------------------------
+     1. COLLAPSING GLASS NAVBAR + SCROLL-DRIVEN SMPTE TIMECODE
+     ------------------------------------------------------------------------ */
+  setupScrollSystem() {
+    const update = () => {
+      const scrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+      // Progress bar
+      if (this.progressBar) {
+        this.progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+      }
+
+      // Live 24fps SMPTE timecode tied to page scroll (00:00:00:00 -> 00:01:30:00)
+      if (this.timecodeEl) {
+        const totalFrames = Math.round(ratio * (90 * 24));
+        const frames = totalFrames % 24;
+        const totalSec = Math.floor(totalFrames / 24);
+        const secs = totalSec % 60;
+        const mins = Math.floor(totalSec / 60);
+        const pad = (n) => String(n).padStart(2, '0');
+        this.timecodeEl.textContent = `00:${pad(mins)}:${pad(secs)}:${pad(frames)}`;
+      }
+
+      // Collapse hysteresis
+      if (this.nav) {
+        if (!this.isCollapsed && scrollY > 88) {
+          this.isCollapsed = true;
+          this.nav.classList.add('is-collapsed');
+        } else if (this.isCollapsed && scrollY < 56) {
+          this.isCollapsed = false;
+          this.nav.classList.remove('is-collapsed');
+        }
+      }
+
+      this.ticking = false;
+    };
+
+    const requestTick = () => {
+      if (!this.ticking) {
+        window.requestAnimationFrame(update);
+        this.ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', requestTick, { passive: true });
+    window.addEventListener('resize', requestTick, { passive: true });
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
+     2. DRAGGABLE PHYSICAL STUDIO STICKERS (Sweet Tape Tactile Spirit)
+     ------------------------------------------------------------------------ */
+  setupDraggableStickers() {
+    const stickers = document.querySelectorAll('.studio-sticker');
+    if (!stickers.length) return;
+
+    stickers.forEach((sticker) => {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      const onPointerDown = (e) => {
+        dragging = true;
+        this.topZ += 1;
+        sticker.style.zIndex = String(this.topZ);
+        sticker.classList.add('is-dragging');
+        sticker.setPointerCapture(e.pointerId);
+
+        startX = e.clientX - offsetX;
+        startY = e.clientY - offsetY;
+      };
+
+      const onPointerMove = (e) => {
+        if (!dragging) return;
+        offsetX = e.clientX - startX;
+        offsetY = e.clientY - startY;
+        sticker.style.setProperty('--drag-x', `${offsetX}px`);
+        sticker.style.setProperty('--drag-y', `${offsetY}px`);
+      };
+
+      const onPointerUp = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        sticker.classList.remove('is-dragging');
+        if (sticker.hasPointerCapture(e.pointerId)) {
+          sticker.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      sticker.addEventListener('pointerdown', onPointerDown);
+      sticker.addEventListener('pointermove', onPointerMove);
+      sticker.addEventListener('pointerup', onPointerUp);
+      sticker.addEventListener('pointercancel', onPointerUp);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. INTERACTIVE SCRUBBABLE EDIT-BENCH TIMELINE IN HERO
+     ------------------------------------------------------------------------ */
+  setupInteractiveTimeline() {
+    const rangeInput = document.getElementById('timeline-scrubber');
+    const playhead = document.getElementById('bench-playhead');
+    const monitor = document.getElementById('bench-monitor');
+    const stageBadge = document.getElementById('bench-stage-badge');
+    const stageTime = document.getElementById('bench-timecode');
+    const stageTitle = document.getElementById('bench-stage-title');
+    const stageCaption = document.getElementById('bench-stage-caption');
+    const stageCode = document.getElementById('bench-stage-code');
+    const spliceBtn = document.getElementById('btn-splice-cut');
+    const spliceStatus = document.getElementById('splice-cut-status');
+    const spliceMarksLayer = document.getElementById('splice-marks-layer');
+    const stagePills = document.querySelectorAll('.stage-jump-btn');
+
+    if (!rangeInput || !playhead || !monitor) return;
+
+    const renderAtPercent = (pct) => {
+      const clamped = Math.min(100, Math.max(0, Number(pct)));
+      playhead.style.left = `${clamped}%`;
+
+      const stage = TIMELINE_STAGES.find(
+        (s) => clamped >= s.range[0] && clamped < s.range[1]
+      ) || TIMELINE_STAGES[TIMELINE_STAGES.length - 1];
+
+      monitor.classList.remove('monitor--raw', 'monitor--grade', 'monitor--audio', 'monitor--ship');
+      monitor.classList.add(stage.modeClass);
+
+      if (stageBadge) stageBadge.textContent = stage.badge;
+      if (stageTime) stageTime.textContent = stage.timecode;
+      if (stageTitle) stageTitle.textContent = stage.title;
+      if (stageCaption) stageCaption.textContent = stage.caption;
+      if (stageCode) stageCode.textContent = stage.code;
+
+      stagePills.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.stage === stage.id);
+      });
+    };
+
+    rangeInput.addEventListener('input', (e) => {
+      renderAtPercent(e.target.value);
+    });
+
+    stagePills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetPct = btn.dataset.pct;
+        rangeInput.value = targetPct;
+        renderAtPercent(targetPct);
+      });
+    });
+
+    if (spliceBtn && spliceMarksLayer) {
+      spliceBtn.addEventListener('click', () => {
+        const pos = Number(rangeInput.value);
+        this.spliceCount += 1;
+
+        // Drop a crisp physical splice cut line onto the timeline
+        const mark = document.createElement('span');
+        mark.className = 'splice-cut-mark';
+        mark.style.left = `${pos}%`;
+        spliceMarksLayer.appendChild(mark);
+
+        // Keep at most 6 splice marks so it stays tidy
+        while (spliceMarksLayer.children.length > 6) {
+          spliceMarksLayer.removeChild(spliceMarksLayer.firstChild);
+        }
+
+        // Flash monitor like an NLE razor cut
+        monitor.classList.remove('is-cutting');
+        void monitor.offsetWidth;
+        monitor.classList.add('is-cutting');
+
+        if (spliceStatus) {
+          spliceStatus.textContent = `Cut #${String(this.spliceCount).padStart(2, '0')} dropped @ ${Math.round(pos)}%`;
+        }
+      });
+    }
+
+    renderAtPercent(rangeInput.value);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. "PULL ME" TAPE CORNER TAB (Cycles Real Studio Craft Tips)
+     ------------------------------------------------------------------------ */
+  setupPullTab() {
+    const pullBtn = document.getElementById('pull-tab-btn');
+    const tipDrawer = document.getElementById('pull-tip-drawer');
+    const tipTag = document.getElementById('pull-tip-tag');
+    const tipText = document.getElementById('pull-tip-text');
+    const nextTipBtn = document.getElementById('pull-tip-next');
+    const closeTipBtn = document.getElementById('pull-tip-close');
+
+    if (!pullBtn || !tipDrawer) return;
+
+    const showTip = (idx) => {
+      const tip = STUDIO_TIPS[idx % STUDIO_TIPS.length];
+      if (tipTag) tipTag.textContent = tip.tag;
+      if (tipText) tipText.textContent = tip.text;
+    };
+
+    pullBtn.addEventListener('click', () => {
+      const isOpen = tipDrawer.classList.toggle('is-open');
+      pullBtn.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        showTip(this.tipIndex);
+      }
+    });
+
+    if (nextTipBtn) {
+      nextTipBtn.addEventListener('click', () => {
+        this.tipIndex = (this.tipIndex + 1) % STUDIO_TIPS.length;
+        showTip(this.tipIndex);
+      });
+    }
+
+    if (closeTipBtn) {
+      closeTipBtn.addEventListener('click', () => {
+        tipDrawer.classList.remove('is-open');
+        pullBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. DISCIPLINE FILTERING
+     ------------------------------------------------------------------------ */
+  setupPillarFiltering() {
+    const navLinks = document.querySelectorAll('.nav-link-item[data-pillar], .mobile-glass-link[data-pillar]');
+    const filterButtons = document.querySelectorAll('.filter-keycap[data-pillar]');
+    const cards = document.querySelectorAll('.pinned-card[data-pillar]');
+    const countLabel = document.getElementById('archive-count');
+    const sheet = document.getElementById('mobile-glass-sheet');
+
+    const applyFilter = (pillar, shouldScroll = false) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.pillar === pillar);
+      });
+
+      filterButtons.forEach((btn) => {
+        const active = btn.dataset.pillar === pillar;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = pillar === 'all' || card.dataset.pillar === pillar;
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+
+      if (countLabel) {
+        countLabel.textContent = `${String(visible).padStart(2, '0')} ${visible === 1 ? 'NOTE' : 'NOTES'}`;
+      }
+
+      if (shouldScroll) {
+        const archive = document.getElementById('archive');
+        if (archive) {
+          const top = archive.getBoundingClientRect().top + window.scrollY - 84;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      }
+
+      if (sheet && sheet.classList.contains('is-open')) {
+        sheet.classList.remove('is-open');
+      }
+    };
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        applyFilter(link.dataset.pillar, true);
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.dataset.pillar, false);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. INTERACTIVE NOTE READER MODAL (With Working Copy-Code Button)
+     ------------------------------------------------------------------------ */
+  setupNoteReader() {
+    const modal = document.getElementById('note-reader-modal');
+    const closeBtn = document.getElementById('reader-close-btn');
+    const copyBtn = document.getElementById('reader-copy-btn');
+    const cards = document.querySelectorAll('.pinned-card[data-note-id]');
+
+    if (!modal) return;
+
+    const idEl = document.getElementById('reader-note-id');
+    const pillarEl = document.getElementById('reader-pillar');
+    const swatchEl = document.getElementById('reader-swatch');
+    const metaEl = document.getElementById('reader-meta');
+    const titleEl = document.getElementById('reader-title');
+    const introEl = document.getElementById('reader-intro');
+    const stepsEl = document.getElementById('reader-steps');
+    const langEl = document.getElementById('reader-code-lang');
+    const codeEl = document.getElementById('reader-code-block');
+
+    let currentCode = '';
+
+    const openNote = (noteId) => {
+      const data = NOTES_CONTENT[noteId];
+      if (!data) return;
+
+      idEl.textContent = data.id;
+      pillarEl.textContent = data.pillar;
+      swatchEl.className = `pillar-swatch ${data.swatch}`;
+      metaEl.textContent = `${data.date} · ${data.readTime}`;
+      titleEl.textContent = data.title;
+      introEl.textContent = data.intro;
+      langEl.textContent = data.codeLang;
+      codeEl.textContent = data.code;
+      currentCode = data.code;
+
+      stepsEl.innerHTML = '';
+      data.steps.forEach((step) => {
+        const li = document.createElement('li');
+        li.textContent = step;
+        stepsEl.appendChild(li);
+      });
+
+      if (copyBtn) copyBtn.textContent = 'Copy snippet';
+      modal.classList.add('is-active');
+      modal.setAttribute('aria-hidden', 'false');
+    };
+
+    const closeNote = () => {
+      modal.classList.remove('is-active');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    this.openNoteById = openNote;
+
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        openNote(card.dataset.noteId);
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeNote);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeNote();
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(currentCode);
+          copyBtn.textContent = 'Copied ✓';
+          setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1600);
+        } catch {
+          copyBtn.textContent = 'Select & Copy';
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-active')) {
+        closeNote();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. COMMAND SEARCH PALETTE (⌘K)
+     ------------------------------------------------------------------------ */
+  setupSearchPalette() {
+    const modal = document.getElementById('search-palette-modal');
+    const input = document.getElementById('search-palette-input');
+    const closeBtn = document.getElementById('close-modal-btn');
+    const triggers = document.querySelectorAll('#nav-search-btn, #hero-search-trigger');
+    const items = modal ? modal.querySelectorAll('.search-palette__item') : [];
+    const empty = document.getElementById('search-empty-state');
+
+    if (!modal || !input) return;
+
+    const filterItems = (q) => {
+      const term = q.trim().toLowerCase();
+      let count = 0;
+      items.forEach((item) => {
+        const ok = !term || item.textContent.toLowerCase().includes(term);
+        item.hidden = !ok;
+        if (ok) count += 1;
+      });
+      if (empty) empty.hidden = count > 0;
+    };
+
+    const open = () => {
+      modal.classList.add('is-active');
+      modal.setAttribute('aria-hidden', 'false');
+      input.value = '';
+      filterItems('');
+      setTimeout(() => input.focus(), 40);
+    };
+
+    const close = () => {
+      modal.classList.remove('is-active');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    triggers.forEach((t) => t.addEventListener('click', open));
+    input.addEventListener('input', (e) => filterItems(e.target.value));
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+    items.forEach((item) => {
+      item.addEventListener('click', () => {
+        const noteId = item.dataset.target;
+        close();
+        if (noteId && typeof this.openNoteById === 'function') {
+          this.openNoteById(noteId);
+        }
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('is-active')) close();
+        else open();
+      } else if (e.key === 'Escape' && modal.classList.contains('is-active')) {
+        close();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     8. MOBILE DRAWER
+     ------------------------------------------------------------------------ */
+  setupMobileMenu() {
+    const btn = this.nav ? this.nav.querySelector('.nav-hamburger-btn') : null;
+    const sheet = document.getElementById('mobile-glass-sheet');
+    if (!btn || !sheet) return;
+
+    btn.addEventListener('click', () => {
+      const open = sheet.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!sheet.contains(e.target) && !btn.contains(e.target) && sheet.classList.contains('is-open')) {
+        sheet.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.spacApp = new SpliceStudioApp();
+});

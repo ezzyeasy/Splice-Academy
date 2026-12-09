@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — Splice Academy</title>
+  <meta name="description" content="Sign in to Splice Academy Studio using Supabase Auth.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-layout">
+
+    <!-- ====================================================================
+         LEFT HALF: BLANK CANVAS RESERVED FOR FUTURE VIDEO
+         Drop your <video autoplay muted loop playsinline src="..."> here later.
+         ==================================================================== -->
+    <section class="login-media-pane" id="login-video-slot" aria-label="Media canvas">
+      <!--
+      <video autoplay muted loop playsinline poster="assets/login-poster.jpg">
+        <source src="assets/login-reel.mp4" type="video/mp4">
+      </video>
+      -->
+    </section>
+
+    <!-- ====================================================================
+         RIGHT HALF: SUPABASE AUTH LOGIN / SIGN UP / PASSWORD RESET
+         ==================================================================== -->
+    <main class="login-form-pane">
+      <header class="login-topbar">
+        <a href="index.html" class="login-brand">
+          <div class="login-brand__mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 32 32" fill="none">
+              <line x1="5" y1="27" x2="10.2" y2="21.8" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="21.8" y1="10.2" x2="27" y2="5" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="9.5" stroke="#FFFFFF" stroke-width="1.9"/>
+              <circle cx="16" cy="16" r="7.1" stroke="#AE347B" stroke-width="1.3"/>
+              <polyline points="13.2 13.5 10.6 16 13.2 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="18.8 13.5 21.4 16 18.8 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="17.1" y1="12.5" x2="14.9" y2="19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span>
+            <span class="login-brand__name">SPLICE</span>
+            <span class="login-brand__sub">ACADEMY</span>
+          </span>
+        </a>
+
+        <a href="index.html" class="login-back-link">← Back to bench</a>
+      </header>
+
+      <div class="login-center">
+        <section class="auth-card" aria-labelledby="auth-heading">
+          <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
+
+          <div class="auth-header">
+            <span class="auth-eyebrow" id="auth-eyebrow">Studio Access</span>
+            <h1 class="auth-title" id="auth-heading">Welcome back.</h1>
+            <p class="auth-subtitle" id="auth-subtitle">
+              Sign in with your email and password to unlock your Splice Academy studio desk.
+            </p>
+          </div>
+
+          <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="auth-tab is-active" id="tab-signin" role="tab" aria-selected="true" data-mode="signin">
+              Log In
+            </button>
+            <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false" data-mode="signup">
+              Create Account
+            </button>
+          </div>
+
+          <form class="auth-form" id="auth-form" novalidate>
+            <!-- Display Name (Sign Up only) -->
+            <div class="field-group" id="field-name-wrap" hidden>
+              <label class="field-label" for="auth-name">Display Name</label>
+              <input
+                type="text"
+                id="auth-name"
+                name="display_name"
+                class="auth-input"
+                placeholder="e.g. Kail @ EZ Studio"
+                autocomplete="name"
+              >
+            </div>
+
+            <!-- Email -->
+            <div class="field-group" id="field-email-wrap">
+              <label class="field-label" for="auth-email">Email</label>
+              <input
+                type="email"
+                id="auth-email"
+                name="email"
+                class="auth-input"
+                placeholder="you@studio.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <!-- Password -->
+            <div class="field-group" id="field-password-wrap">
+              <div class="field-label-row">
+                <label class="field-label" for="auth-password" id="password-label">Password</label>
+                <button type="button" class="field-link" id="btn-forgot-mode">Forgot password?</button>
+              </div>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="auth-password"
+                  name="password"
+                  class="auth-input auth-input--with-toggle"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  minlength="6"
+                  required
+                >
+                <button type="button" class="password-toggle" id="btn-toggle-password" aria-label="Show password">
+                  SHOW
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" id="auth-submit-btn">
+              Log In →
+            </button>
+          </form>
+
+          <!-- Feedback / Setup Notice -->
+          <div class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></div>
+
+          <div class="auth-secondary-row" id="auth-secondary-row">
+            <span id="auth-secondary-hint">Powered by Supabase Auth</span>
+            <button type="button" class="field-link" id="btn-back-to-signin" hidden>Back to Log In</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="auth-footer">
+        <span>SPAC // EZ STUDIO</span>
+        <span>PROTECTED WORKSPACE READY</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { supabase, isSupabaseConfigured } from './supabase-config.js';
+    import { getVerifiedAuth, sanitizeNextUrl } from './auth.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = sanitizeNextUrl(params.get('next'), 'studio.html');
+
+    const form = document.getElementById('auth-form');
+    const tabsWrap = document.getElementById('auth-tabs');
+    const tabSignIn = document.getElementById('tab-signin');
+    const tabSignUp = document.getElementById('tab-signup');
+    const eyebrowEl = document.getElementById('auth-eyebrow');
+    const headingEl = document.getElementById('auth-heading');
+    const subtitleEl = document.getElementById('auth-subtitle');
+    const nameWrap = document.getElementById('field-name-wrap');
+    const emailWrap = document.getElementById('field-email-wrap');
+    const passwordWrap = document.getElementById('field-password-wrap');
+    const passwordLabel = document.getElementById('password-label');
+    const forgotBtn = document.getElementById('btn-forgot-mode');
+    const backToSignInBtn = document.getElementById('btn-back-to-signin');
+    const nameInput = document.getElementById('auth-name');
+    const emailInput = document.getElementById('auth-email');
+    const passwordInput = document.getElementById('auth-password');
+    const togglePasswordBtn = document.getElementById('btn-toggle-password');
+    const submitBtn = document.getElementById('auth-submit-btn');
+    const statusBox = document.getElementById('auth-status');
+
+    let mode = 'signin'; // 'signin' | 'signup' | 'reset' | 'update_password'
+
+    function showStatus(type, htmlMessage) {
+      statusBox.className = `auth-status auth-status--${type}`;
+      statusBox.innerHTML = htmlMessage;
+      statusBox.hidden = false;
+    }
+
+    function clearStatus() {
+      statusBox.hidden = true;
+      statusBox.textContent = '';
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      if (loading) {
+        submitBtn.textContent = 'Working...';
+      } else {
+        const labels = {
+          signin: 'Log In →',
+          signup: 'Create Account →',
+          reset: 'Send Reset Link →',
+          update_password: 'Save New Password →'
+        };
+        submitBtn.textContent = labels[mode];
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      clearStatus();
+
+      const isSignIn = mode === 'signin';
+      const isSignUp = mode === 'signup';
+      const isReset = mode === 'reset';
+      const isUpdate = mode === 'update_password';
+
+      tabsWrap.hidden = isReset || isUpdate;
+      tabSignIn.classList.toggle('is-active', isSignIn);
+      tabSignIn.setAttribute('aria-selected', String(isSignIn));
+      tabSignUp.classList.toggle('is-active', isSignUp);
+      tabSignUp.setAttribute('aria-selected', String(isSignUp));
+
+      nameWrap.hidden = !isSignUp;
+      emailWrap.hidden = isUpdate;
+      passwordWrap.hidden = isReset;
+      forgotBtn.hidden = !isSignIn;
+      backToSignInBtn.hidden = !(isReset || isUpdate);
+
+      emailInput.required = !isUpdate;
+      passwordInput.required = !isReset;
+      passwordInput.autocomplete = isSignIn ? 'current-password' : 'new-password';
+      passwordLabel.textContent = isUpdate ? 'New Password' : 'Password';
+
+      if (isSignIn) {
+        eyebrowEl.textContent = 'Studio Access';
+        headingEl.textContent = 'Welcome back.';
+        subtitleEl.textContent = 'Sign in with your email and password to unlock your Splice Academy studio desk.';
+      } else if (isSignUp) {
+        eyebrowEl.textContent = 'New Member';
+        headingEl.textContent = 'Join the bench.';
+        subtitleEl.textContent = 'Create your Splice Academy account to save notes and access studio tools.';
+      } else if (isReset) {
+        eyebrowEl.textContent = 'Password Reset';
+        headingEl.textContent = 'Reset your password.';
+        subtitleEl.textContent = 'Enter your email and Supabase will send you a secure recovery link.';
+      } else if (isUpdate) {
+        eyebrowEl.textContent = 'Recovery Verified';
+        headingEl.textContent = 'Set a new password.';
+        subtitleEl.textContent = 'Choose a new password (at least 6 characters) for your account.';
+      }
+
+      setLoading(false);
+    }
+
+    tabSignIn.addEventListener('click', () => setMode('signin'));
+    tabSignUp.addEventListener('click', () => setMode('signup'));
+    forgotBtn.addEventListener('click', () => setMode('reset'));
+    backToSignInBtn.addEventListener('click', () => setMode('signin'));
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      togglePasswordBtn.textContent = showing ? 'SHOW' : 'HIDE';
+      togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+
+    // Show clear setup instructions if Supabase keys aren't filled in yet
+    if (!isSupabaseConfigured()) {
+      showStatus(
+        'info',
+        'Supabase keys not connected yet. Add your <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> inside <code>supabase-config.js</code> to activate live sign-in.'
+      );
+    } else {
+      // Handle recovery links or already-authenticated visitors
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          setMode('update_password');
+        }
+      });
+
+      const { user } = await getVerifiedAuth();
+      const isRecoveryHash = window.location.hash.includes('type=recovery');
+      if (user && !isRecoveryHash) {
+        window.location.replace(nextUrl);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      if (!isSupabaseConfigured() || !supabase) {
+        showStatus(
+          'error',
+          'Missing Supabase credentials. Paste your Project URL and Publishable Key into <code>supabase-config.js</code> first.'
+        );
+        return;
+      }
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const displayName = nameInput.value.trim();
+
+      if (mode !== 'update_password' && !email) {
+        showStatus('error', 'Please enter your email address.');
+        emailInput.focus();
+        return;
+      }
+
+      if (mode !== 'reset' && password.length < 6) {
+        showStatus('error', 'Password must be at least 6 characters long.');
+        passwordInput.focus();
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        if (mode === 'signin') {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showStatus('success', 'Signed in — opening your workspace...');
+          window.location.href = nextUrl;
+          return;
+        }
+
+        if (mode === 'signup') {
+          const redirectUrl = new URL(nextUrl, window.location.href).href;
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: redirectUrl,
+              data: displayName ? { display_name: displayName } : undefined
+            }
+          });
+          if (error) throw error;
+
+          if (data.session) {
+            showStatus('success', 'Account created — entering workspace...');
+            window.location.href = nextUrl;
+            return;
+          }
+
+          setMode('signin');
+          showStatus(
+            'success',
+            'Account created! Check your inbox for the confirmation link, then sign in.'
+          );
+          return;
+        }
+
+        if (mode === 'reset') {
+          const loginUrl = new URL('login.html', window.location.href).href;
+          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: loginUrl
+          });
+          if (error) throw error;
+          showStatus('success', 'Password reset email sent. Check your inbox for the recovery link.');
+          return;
+        }
+
+        if (mode === 'update_password') {
+          const { error } = await supabase.auth.updateUser({ password });
+          if (error) throw error;
+          showStatus('success', 'Password updated! Redirecting to your workspace...');
+          setTimeout(() => {
+            window.location.href = nextUrl;
+          }, 900);
+          return;
+        }
+      } catch (err) {
+        showStatus('error', err?.message || 'Authentication failed. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

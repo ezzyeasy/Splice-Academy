@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Workspace — Splice Academy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Keep protected view hidden until Supabase verifies the session */
+    body[data-auth-state="checking"] .studio-shell {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .studio-gate {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-desk);
+      z-index: 100;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--color-text-secondary);
+    }
+
+    body[data-auth-state="ready"] .studio-gate,
+    body[data-auth-state="unconfigured"] .studio-gate {
+      display: none;
+    }
+
+    .studio-shell {
+      min-height: 100vh;
+      padding: 40px 28px 64px;
+      max-width: 960px;
+      margin: 0 auto;
+      transition: opacity 0.25s ease;
+    }
+
+    .studio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+      margin-bottom: 40px;
+    }
+
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .studio-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: var(--color-card-dark);
+      color: var(--color-pure-white);
+    }
+
+    .studio-btn--salmon {
+      background: var(--color-salmon);
+      color: var(--color-off-black);
+      border-color: var(--color-salmon);
+    }
+
+    .studio-panel {
+      position: relative;
+      background: var(--color-paper);
+      color: var(--color-ink-dark);
+      border-radius: 18px;
+      padding: 36px 34px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .studio-panel .tape-strip {
+      top: -11px;
+      left: 36px;
+      transform: rotate(-8deg);
+    }
+
+    .studio-panel h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 8px 0 14px;
+    }
+
+    .studio-panel p {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--color-ink-dark-muted);
+      max-width: 60ch;
+    }
+
+    .session-meta {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1.5px dashed rgba(24, 23, 29, 0.18);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .meta-chip {
+      background: var(--color-paper-tint);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .meta-chip__lbl {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-berry);
+      margin-bottom: 4px;
+    }
+
+    .meta-chip__val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink-dark);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body data-auth-state="checking">
+  <div class="studio-gate" id="studio-gate">VERIFYING SUPABASE SESSION...</div>
+
+  <main class="studio-shell">
+    <header class="studio-top">
+      <div>
+        <span class="mono-label" style="color: var(--color-salmon);">Protected Route</span>
+        <div style="font-weight: 900; font-size: 18px; margin-top: 2px;">SPLICE ACADEMY // STUDIO</div>
+      </div>
+
+      <div class="studio-actions">
+        <a href="index.html" class="studio-btn">← Back to bench</a>
+        <button type="button" class="studio-btn studio-btn--salmon" id="studio-signout-btn" hidden>Sign Out</button>
+        <a href="login.html" class="studio-btn studio-btn--salmon" id="studio-login-link" hidden>Go to Log In →</a>
+      </div>
+    </header>
+
+    <section class="studio-panel" id="studio-panel">
+      <span class="tape-strip tape-strip--salmon" aria-hidden="true"></span>
+      <span class="mono-label" style="color: var(--color-berry);" id="studio-status-tag">AUTHENTICATED SESSION</span>
+      <h1 id="studio-heading">Welcome to your studio desk.</h1>
+      <p id="studio-description">
+        This page is protected by Supabase Auth. Unauthenticated visitors are automatically redirected to the login screen and returned here once verified.
+      </p>
+
+      <div class="session-meta" id="session-meta">
+        <div class="meta-chip">
+          <span class="meta-chip__lbl">Signed-In Email</span>
+          <span class="meta-chip__val" id="meta-email">—</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip__lbl">User ID</span>
+          <span class="meta-chip__val" id="meta-uid">—</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip__lbl">Auth Provider</span>
+          <span class="meta-chip__val" id="meta-provider">—</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requireAuth, signOutAndRedirect } from './auth.js';
+
+    const signOutBtn = document.getElementById('studio-signout-btn');
+    const loginLink = document.getElementById('studio-login-link');
+    const statusTag = document.getElementById('studio-status-tag');
+    const heading = document.getElementById('studio-heading');
+    const desc = document.getElementById('studio-description');
+    const sessionMeta = document.getElementById('session-meta');
+
+    const result = await requireAuth({ loginPath: 'login.html' });
+
+    if (!result.configured) {
+      document.body.dataset.authState = 'unconfigured';
+      statusTag.textContent = 'SETUP REQUIRED';
+      heading.textContent = 'Connect Supabase to protect this route.';
+      desc.textContent =
+        'Add your SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in supabase-config.js. Once configured, this page will require a verified Supabase Auth session.';
+      sessionMeta.hidden = true;
+      loginLink.hidden = false;
+    } else if (result.authenticated && result.user) {
+      const user = result.user;
+      const displayName = user.user_metadata?.display_name;
+
+      document.getElementById('meta-email').textContent = user.email || '—';
+      document.getElementById('meta-uid').textContent = user.id;
+      document.getElementById('meta-provider').textContent = user.app_metadata?.provider || 'email';
+
+      if (displayName) {
+        heading.textContent = `Welcome back, ${displayName}.`;
+      }
+
+      signOutBtn.hidden = false;
+      signOutBtn.addEventListener('click', () => signOutAndRedirect('index.html'));
+      document.body.dataset.authState = 'ready';
+    }
+  </script>
+</body>
+</html>
