@@ -44,38 +44,22 @@
     </header>
 
     <!-- ====================================================================
-         ADMIN NOTES CMS WORKSPACE (Unlocked when public.profiles.role = 'admin')
+         ADMIN MODULAR BLOCK CMS (Unlocked when public.profiles.role = 'admin')
          ==================================================================== -->
     <section class="cms-workspace" id="cms-workspace" hidden>
       <div class="cms-banner" id="cms-banner" role="status" aria-live="polite" hidden></div>
-
-      <!-- Quick Stats -->
-      <div class="cms-stats">
-        <div class="cms-stat-card">
-          <span class="mono-label">Total Notes</span>
-          <span class="cms-stat-card__num" id="stat-total">00</span>
-        </div>
-        <div class="cms-stat-card">
-          <span class="mono-label">Published Live</span>
-          <span class="cms-stat-card__num" id="stat-published" style="color: #9EEBBF;">00</span>
-        </div>
-        <div class="cms-stat-card">
-          <span class="mono-label">Private Drafts</span>
-          <span class="cms-stat-card__num" id="stat-drafts" style="color: var(--color-cool-gray);">00</span>
-        </div>
-      </div>
 
       <div class="cms-grid">
         <!-- Left Sidebar: Notes Index -->
         <aside class="cms-sidebar" aria-label="Field Notes Library">
           <div class="cms-sidebar__top">
-            <span class="mono-label">Field Notes</span>
+            <span class="mono-label" id="sidebar-counts">Field Notes</span>
             <button type="button" class="studio-btn studio-btn--paper" id="btn-new-note" style="height: 30px; padding: 0 11px; font-size: 12px;">
               + New Note
             </button>
           </div>
 
-          <input type="search" class="cms-search" id="cms-search" placeholder="Filter by title, code, pillar...">
+          <input type="search" class="cms-search" id="cms-search" placeholder="Search notes...">
 
           <div class="cms-filter-tabs" role="tablist" aria-label="Filter notes by status">
             <button type="button" class="cms-filter-tab is-active" data-filter="all">All</button>
@@ -86,102 +70,128 @@
           <div class="cms-notes-list" id="cms-notes-list"></div>
         </aside>
 
-        <!-- Right Panel: Note Editor -->
-        <section class="cms-editor-card" aria-labelledby="cms-editor-heading">
+        <!-- Right Panel: Behance-Style Block Builder -->
+        <section class="cms-editor-card" aria-label="Modular Note Editor">
           <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
 
-          <div class="cms-editor-head">
-            <div>
-              <span class="mono-label" style="color: var(--color-salmon);">Note Editor</span>
-              <h1 class="cms-editor-title" id="cms-editor-heading">New Field Note</h1>
+          <div class="builder-topbar">
+            <div class="builder-topbar__left">
+              <span class="mono-label" id="cms-editor-code-label" style="color: var(--color-salmon);">SPAC-015</span>
+              <span class="status-badge status-badge--draft" id="cms-editor-status-badge">DRAFT</span>
             </div>
-            <span class="status-badge status-badge--draft" id="cms-editor-status-badge">UNSAVED</span>
+
+            <div class="builder-topbar__right">
+              <div class="mode-switch" role="tablist" aria-label="Editor view mode">
+                <button type="button" class="mode-switch__btn is-active" id="btn-mode-edit" role="tab" aria-selected="true">Build</button>
+                <button type="button" class="mode-switch__btn" id="btn-mode-preview" role="tab" aria-selected="false">Preview</button>
+              </div>
+              <button type="button" class="studio-btn studio-btn--salmon" id="btn-save-note">Save Note</button>
+            </div>
           </div>
 
-          <form class="cms-form" id="cms-note-form" novalidate>
-            <div class="cms-field">
-              <label class="cms-label" for="note-title">Headline Title</label>
-              <input type="text" id="note-title" class="cms-input" placeholder="e.g. From Camera Log to Web-Ready Video Component" required>
-            </div>
+          <!-- BUILD CANVAS -->
+          <div class="builder-canvas" id="builder-canvas">
+            <!-- Clean Minimal Header -->
+            <div class="doc-header">
+              <input
+                type="text"
+                id="note-title"
+                class="doc-title-input"
+                placeholder="Untitled field note..."
+                autocomplete="off"
+              >
+              <textarea
+                id="note-summary"
+                class="doc-summary-input"
+                rows="2"
+                placeholder="Write a short 1–2 sentence intro shown on the homepage pinboard card..."
+              ></textarea>
 
-            <div class="cms-row-2">
-              <div class="cms-field">
-                <label class="cms-label" for="note-code">Entry Code</label>
-                <input type="text" id="note-code" class="cms-input font-mono" placeholder="SPAC-015" required>
-              </div>
-              <div class="cms-field">
-                <label class="cms-label" for="note-slug">URL Slug</label>
-                <input type="text" id="note-slug" class="cms-input font-mono" placeholder="camera-log-to-web-video" required>
-              </div>
-            </div>
-
-            <div class="cms-row-3">
-              <div class="cms-field">
-                <label class="cms-label" for="note-pillar">Discipline Pillar</label>
-                <select id="note-pillar" class="cms-select">
+              <!-- Compact Inline Controls -->
+              <div class="doc-meta-strip">
+                <select id="note-pillar" class="meta-pill-select" aria-label="Discipline">
                   <option value="video">Video &amp; Motion</option>
                   <option value="coding">Frontend</option>
                   <option value="audio">Audio Sync</option>
                   <option value="workflow">Workflows</option>
                 </select>
-              </div>
 
-              <div class="cms-field">
-                <label class="cms-label" for="note-read-time">Read Time (min)</label>
-                <input type="number" id="note-read-time" class="cms-input font-mono" min="1" max="120" value="8" required>
-              </div>
-
-              <div class="cms-field">
-                <label class="cms-label" for="note-card-style">Pinboard Card Style</label>
-                <select id="note-card-style" class="cms-select">
-                  <option value="dark">Matte Dark</option>
-                  <option value="paper">Warm Paper</option>
-                  <option value="berry">Berry Accent</option>
+                <select id="note-card-style" class="meta-pill-select" aria-label="Card Style">
+                  <option value="dark">Card: Dark</option>
+                  <option value="paper">Card: Paper</option>
+                  <option value="berry">Card: Berry</option>
                 </select>
+
+                <input type="number" id="note-read-time" class="meta-pill-input" min="1" max="120" value="8" title="Read time in minutes" aria-label="Read time in minutes">
+                <span class="mono-label" style="margin-left: -4px;">min</span>
+
+                <label class="meta-pill-toggle">
+                  <input type="checkbox" id="note-is-published" checked>
+                  <span>Publish live</span>
+                </label>
+
+                <button type="button" class="meta-pill-btn" id="btn-toggle-settings" aria-expanded="false">
+                  Code &amp; Slug ▾
+                </button>
+              </div>
+
+              <!-- Tucked-Away Code & Slug Settings -->
+              <div class="editor-settings-drawer" id="editor-settings-drawer" hidden>
+                <div class="settings-field">
+                  <label for="note-code">Entry Code</label>
+                  <input type="text" id="note-code" placeholder="SPAC-015">
+                </div>
+                <div class="settings-field">
+                  <label for="note-slug">URL Slug</label>
+                  <input type="text" id="note-slug" placeholder="my-field-note">
+                </div>
               </div>
             </div>
 
-            <div class="cms-field">
-              <label class="cms-label" for="note-summary">Short Summary</label>
-              <textarea id="note-summary" class="cms-textarea" placeholder="2-sentence synopsis shown on the pinboard card and Note Reader intro..." required></textarea>
-            </div>
+            <!-- Dynamic Section-by-Section Blocks Stack -->
+            <div class="blocks-stack" id="blocks-stack"></div>
 
-            <div class="cms-field">
-              <label class="cms-label" for="note-steps">Timestamped Breakdown Steps (one per line)</label>
-              <textarea id="note-steps" class="cms-textarea" rows="4" placeholder="00:00 — Ingest camera log footage&#10;03:40 — Apply ACES color transform&#10;08:15 — Export AV1 + embed responsive player"></textarea>
-            </div>
-
-            <div class="cms-row-2">
-              <div class="cms-field">
-                <label class="cms-label" for="note-code-lang">Code Snippet Header (optional)</label>
-                <input type="text" id="note-code-lang" class="cms-input font-mono" placeholder="bash · ffmpeg web ladder">
-              </div>
-              <div class="cms-field">
-                <label class="cms-label" for="note-video-url">Video URL (optional)</label>
-                <input type="url" id="note-video-url" class="cms-input" placeholder="https://youtu.be/... or Cloudflare R2 URL">
-              </div>
-            </div>
-
-            <div class="cms-field">
-              <label class="cms-label" for="note-code-snippet">Copy-Ready Code Recipe (optional)</label>
-              <textarea id="note-code-snippet" class="cms-textarea cms-textarea--code" placeholder="// Paste a reusable snippet for the Note Reader copy panel..."></textarea>
-            </div>
-
-            <label class="publish-toggle" for="note-is-published">
-              <span class="publish-toggle__label">
-                <strong>Publish to homepage pinboard</strong>
-                <span>When unchecked, this note stays saved as an admin-only draft.</span>
-              </span>
-              <input type="checkbox" id="note-is-published" class="switch-input" checked>
-            </label>
-
-            <div class="cms-editor-footer">
-              <button type="button" class="studio-btn studio-btn--danger" id="btn-delete-note" hidden>Delete Note</button>
-              <div class="cms-editor-footer__right">
-                <button type="submit" class="studio-btn studio-btn--salmon" id="btn-save-note">Create &amp; Save Note</button>
+            <!-- Behance-Style Add Section Dock -->
+            <div class="add-block-dock">
+              <span class="add-block-dock__label">+ Add a section to this note</span>
+              <div class="add-block-buttons">
+                <button type="button" class="add-block-btn" data-add-block="heading">
+                  <span class="add-block-btn__icon">H</span> Heading
+                </button>
+                <button type="button" class="add-block-btn" data-add-block="text">
+                  <span class="add-block-btn__icon">¶</span> Text
+                </button>
+                <button type="button" class="add-block-btn" data-add-block="code">
+                  <span class="add-block-btn__icon">&lt;/&gt;</span> Code
+                </button>
+                <button type="button" class="add-block-btn" data-add-block="image">
+                  <span class="add-block-btn__icon">IMG</span> Image
+                </button>
+                <button type="button" class="add-block-btn" data-add-block="video">
+                  <span class="add-block-btn__icon">▶</span> Video
+                </button>
+                <button type="button" class="add-block-btn" data-add-block="callout">
+                  <span class="add-block-btn__icon">!</span> Tip / Callout
+                </button>
               </div>
             </div>
-          </form>
+          </div>
+
+          <!-- LIVE PAPER PREVIEW CANVAS -->
+          <div class="preview-canvas" id="preview-canvas" hidden>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="mono-label" id="preview-pillar" style="color: var(--color-berry); font-weight: 700;">Video &amp; Motion</span>
+              <span class="mono-label" id="preview-meta" style="color: var(--color-ink-dark-muted);">SPAC-015 · 8 min read</span>
+            </div>
+            <h2 class="preview-canvas__title" id="preview-title">Untitled field note</h2>
+            <p class="preview-canvas__summary" id="preview-summary"></p>
+            <div class="note-blocks-render" id="preview-blocks"></div>
+          </div>
+
+          <div class="cms-editor-footer">
+            <button type="button" class="studio-btn studio-btn--danger" id="btn-delete-note" hidden>Delete Note</button>
+            <span class="mono-label" id="block-count-label">0 SECTIONS</span>
+          </div>
         </section>
       </div>
     </section>

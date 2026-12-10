@@ -506,7 +506,7 @@ class SpliceStudioApp {
   }
 
   /* ------------------------------------------------------------------------
-     6. INTERACTIVE NOTE READER MODAL (Event-delegated + Video Link Support)
+     6. INTERACTIVE NOTE READER MODAL (Renders Modular Sections & Legacy Notes)
      ------------------------------------------------------------------------ */
   setupNoteReader() {
     const modal = document.getElementById('note-reader-modal');
@@ -522,6 +522,7 @@ class SpliceStudioApp {
     const metaEl = document.getElementById('reader-meta');
     const titleEl = document.getElementById('reader-title');
     const introEl = document.getElementById('reader-intro');
+    const blocksContainer = document.getElementById('reader-blocks-container');
     const stepsEl = document.getElementById('reader-steps');
     const videoWrap = document.getElementById('reader-video-wrap');
     const videoLink = document.getElementById('reader-video-link');
@@ -530,6 +531,136 @@ class SpliceStudioApp {
     const codeEl = document.getElementById('reader-code-block');
 
     let currentCode = '';
+
+    const parseVideoEmbed = (rawUrl) => {
+      if (!rawUrl || !/^https?:\/\//i.test(rawUrl.trim())) return null;
+      const url = rawUrl.trim();
+      const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}` };
+      const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vm[1]}` };
+      if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url)) return { kind: 'video', src: url };
+      return { kind: 'link', src: url };
+    };
+
+    const isSafeMediaUrl = (url) => {
+      if (!url || typeof url !== 'string') return false;
+      const t = url.trim();
+      return /^https?:\/\//i.test(t) || /^assets\/[a-zA-Z0-9._/-]+$/.test(t);
+    };
+
+    const renderModularBlocks = (blocks) => {
+      blocksContainer.innerHTML = '';
+      blocks.forEach((block) => {
+        if (block.type === 'heading' && block.text?.trim()) {
+          const wrap = document.createElement('div');
+          wrap.className = 'reader-block-heading';
+          if (block.timecode?.trim()) {
+            const badge = document.createElement('span');
+            badge.className = 'reader-block-time';
+            badge.textContent = block.timecode.trim();
+            wrap.appendChild(badge);
+          }
+          const h3 = document.createElement('h3');
+          h3.className = 'reader-block-h3';
+          h3.textContent = block.text.trim();
+          wrap.appendChild(h3);
+          blocksContainer.appendChild(wrap);
+        } else if (block.type === 'text' && block.text?.trim()) {
+          const p = document.createElement('p');
+          p.className = 'reader-block-text';
+          p.textContent = block.text.trim();
+          blocksContainer.appendChild(p);
+        } else if (block.type === 'callout' && block.text?.trim()) {
+          const box = document.createElement('div');
+          box.className = 'reader-block-callout';
+          box.textContent = block.text.trim();
+          blocksContainer.appendChild(box);
+        } else if (block.type === 'code' && block.code?.trim()) {
+          const wrap = document.createElement('div');
+          wrap.className = 'reader-code-wrap';
+          const head = document.createElement('div');
+          head.className = 'reader-code-head';
+          const langSpan = document.createElement('span');
+          langSpan.textContent = block.lang?.trim() || 'snippet';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'reader-copy-btn';
+          btn.textContent = 'Copy snippet';
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(block.code);
+              btn.textContent = 'Copied ✓';
+              setTimeout(() => { btn.textContent = 'Copy snippet'; }, 1600);
+            } catch {
+              btn.textContent = 'Select & Copy';
+            }
+          });
+          head.append(langSpan, btn);
+          const pre = document.createElement('pre');
+          pre.className = 'reader-code-pre';
+          const codeNode = document.createElement('code');
+          codeNode.textContent = block.code;
+          pre.appendChild(codeNode);
+          wrap.append(head, pre);
+          blocksContainer.appendChild(wrap);
+        } else if (block.type === 'image' && isSafeMediaUrl(block.url)) {
+          const fig = document.createElement('figure');
+          fig.className = 'reader-block-figure';
+          const img = document.createElement('img');
+          img.src = block.url.trim();
+          img.alt = block.caption?.trim() || 'Note media';
+          img.loading = 'lazy';
+          fig.appendChild(img);
+          if (block.caption?.trim()) {
+            const cap = document.createElement('figcaption');
+            cap.className = 'reader-block-caption';
+            cap.textContent = block.caption.trim();
+            fig.appendChild(cap);
+          }
+          blocksContainer.appendChild(fig);
+        } else if (block.type === 'video' && block.url?.trim()) {
+          const parsed = parseVideoEmbed(block.url);
+          if (!parsed) return;
+          const fig = document.createElement('figure');
+          fig.className = 'reader-block-figure';
+          if (parsed.kind === 'iframe' || parsed.kind === 'video') {
+            const frame = document.createElement('div');
+            frame.className = 'reader-block-video';
+            if (parsed.kind === 'iframe') {
+              const iframe = document.createElement('iframe');
+              iframe.src = parsed.src;
+              iframe.allowFullscreen = true;
+              iframe.loading = 'lazy';
+              frame.appendChild(iframe);
+            } else {
+              const vid = document.createElement('video');
+              vid.src = parsed.src;
+              vid.controls = true;
+              vid.playsInline = true;
+              vid.preload = 'metadata';
+              frame.appendChild(vid);
+            }
+            fig.appendChild(frame);
+          } else {
+            const a = document.createElement('a');
+            a.href = parsed.src;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'reader-video-pill';
+            a.textContent = '▶ Watch Breakdown Video ↗';
+            fig.appendChild(a);
+          }
+          if (block.caption?.trim()) {
+            const cap = document.createElement('figcaption');
+            cap.className = 'reader-block-caption';
+            cap.textContent = block.caption.trim();
+            fig.appendChild(cap);
+          }
+          blocksContainer.appendChild(fig);
+        }
+      });
+    };
 
     const openNote = (noteId) => {
       const data = NOTES_CONTENT[noteId];
@@ -542,34 +673,47 @@ class SpliceStudioApp {
       titleEl.textContent = data.title;
       introEl.textContent = data.intro;
 
-      stepsEl.innerHTML = '';
-      const steps = Array.isArray(data.steps) ? data.steps : [];
-      stepsEl.hidden = steps.length === 0;
-      steps.forEach((step) => {
-        const li = document.createElement('li');
-        li.textContent = step;
-        stepsEl.appendChild(li);
-      });
+      const hasBlocks = Array.isArray(data.blocks) && data.blocks.length > 0;
 
-      // Safe external video link (http/https only)
-      if (videoWrap && videoLink) {
-        if (data.videoUrl && /^https?:\/\//i.test(data.videoUrl)) {
-          videoLink.href = data.videoUrl;
-          videoWrap.hidden = false;
-        } else {
-          videoWrap.hidden = true;
-        }
-      }
-
-      // Optional code snippet block
-      if (data.code) {
-        langEl.textContent = data.codeLang || 'snippet';
-        codeEl.textContent = data.code;
-        currentCode = data.code;
-        if (codeWrap) codeWrap.hidden = false;
-      } else {
-        currentCode = '';
+      if (hasBlocks && blocksContainer) {
+        renderModularBlocks(data.blocks);
+        blocksContainer.hidden = false;
+        if (stepsEl) stepsEl.hidden = true;
+        if (videoWrap) videoWrap.hidden = true;
         if (codeWrap) codeWrap.hidden = true;
+      } else {
+        if (blocksContainer) {
+          blocksContainer.innerHTML = '';
+          blocksContainer.hidden = true;
+        }
+
+        stepsEl.innerHTML = '';
+        const steps = Array.isArray(data.steps) ? data.steps : [];
+        stepsEl.hidden = steps.length === 0;
+        steps.forEach((step) => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          stepsEl.appendChild(li);
+        });
+
+        if (videoWrap && videoLink) {
+          if (data.videoUrl && /^https?:\/\//i.test(data.videoUrl)) {
+            videoLink.href = data.videoUrl;
+            videoWrap.hidden = false;
+          } else {
+            videoWrap.hidden = true;
+          }
+        }
+
+        if (data.code) {
+          langEl.textContent = data.codeLang || 'snippet';
+          codeEl.textContent = data.code;
+          currentCode = data.code;
+          if (codeWrap) codeWrap.hidden = false;
+        } else {
+          currentCode = '';
+          if (codeWrap) codeWrap.hidden = true;
+        }
       }
 
       if (copyBtn) copyBtn.textContent = 'Copy snippet';
@@ -580,6 +724,7 @@ class SpliceStudioApp {
     const closeNote = () => {
       modal.classList.remove('is-active');
       modal.setAttribute('aria-hidden', 'true');
+      if (blocksContainer) blocksContainer.innerHTML = '';
     };
 
     this.openNoteById = openNote;
@@ -722,6 +867,7 @@ class SpliceStudioApp {
         date: dateStr,
         title: row.title,
         intro: row.summary,
+        blocks: Array.isArray(row.blocks) ? row.blocks : [],
         steps: Array.isArray(row.steps) ? row.steps : [],
         codeLang: row.code_lang || 'snippet',
         code: row.code_snippet || '',

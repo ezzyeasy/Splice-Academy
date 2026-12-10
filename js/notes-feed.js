@@ -1,8 +1,7 @@
 /**
  * SPLICE ACADEMY (SPAC) — LIVE SUPABASE NOTES FEED HYDRATOR
- * Fetches published notes from `public.notes` and hydrates the homepage pinboard,
- * ⌘K search palette, and interactive Note Reader modal.
- * Falls back silently to the built-in HTML cards if `public.notes` isn't set up yet.
+ * Fetches published notes (including modular `blocks`) from `public.notes`
+ * and hydrates the homepage pinboard, ⌘K search palette, and Note Reader.
  */
 
 import { supabase, isSupabaseConfigured } from './supabase-config.js';
@@ -11,14 +10,28 @@ async function loadLiveNotes() {
   if (!supabase || !isSupabaseConfigured()) return;
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('notes')
       .select(
-        'id, code, slug, title, pillar, summary, read_time_minutes, steps, code_lang, code_snippet, video_url, card_style, published_at, created_at'
+        'id, code, slug, title, pillar, summary, read_time_minutes, steps, blocks, code_lang, code_snippet, video_url, card_style, published_at, created_at'
       )
       .eq('is_published', true)
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
+
+    // Graceful fallback if the `blocks` column hasn't been added yet
+    if (error && String(error.message || '').toLowerCase().includes('blocks')) {
+      const retry = await supabase
+        .from('notes')
+        .select(
+          'id, code, slug, title, pillar, summary, read_time_minutes, steps, code_lang, code_snippet, video_url, card_style, published_at, created_at'
+        )
+        .eq('is_published', true)
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error || !Array.isArray(data) || data.length === 0) {
       return;
@@ -36,7 +49,7 @@ async function loadLiveNotes() {
       window.addEventListener('DOMContentLoaded', applyToApp, { once: true });
     }
   } catch {
-    // Keep built-in fallback notes on network/table error
+    // Keep built-in fallback notes on error
   }
 }
 

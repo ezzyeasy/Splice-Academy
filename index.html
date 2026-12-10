@@ -1336,6 +1336,112 @@
       overflow-x: auto;
     }
 
+    /* Modular Block Rendering inside Note Reader */
+    .reader-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .reader-blocks[hidden] {
+      display: none;
+    }
+
+    .reader-block-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .reader-block-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--color-paper-tint);
+      color: var(--color-berry);
+    }
+
+    .reader-block-h3 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--color-ink-dark);
+    }
+
+    .reader-block-text {
+      font-size: 15px;
+      line-height: 1.72;
+      color: #34323D;
+      white-space: pre-line;
+    }
+
+    .reader-block-callout {
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--color-paper-tint);
+      border-left: 3.5px solid var(--color-berry);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--color-ink-dark);
+      white-space: pre-line;
+    }
+
+    .reader-block-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reader-block-figure img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(24, 23, 29, 0.14);
+      display: block;
+    }
+
+    .reader-block-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0E0D12;
+      border: 1px solid rgba(24, 23, 29, 0.16);
+    }
+
+    .reader-block-video iframe,
+    .reader-block-video video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .reader-block-caption {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--color-ink-dark-muted);
+    }
+
+    .reader-video-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--color-ink-dark);
+      color: var(--color-paper);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
     /* ======================================================================
        RESPONSIVE
        ====================================================================== */
@@ -1927,6 +2033,8 @@
 
       <h2 class="reader-title" id="reader-title">Note Title</h2>
       <p class="reader-intro" id="reader-intro"></p>
+
+      <div class="reader-blocks" id="reader-blocks-container" hidden></div>
 
       <ul class="reader-steps" id="reader-steps"></ul>
 
