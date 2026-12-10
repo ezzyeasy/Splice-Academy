@@ -184,6 +184,10 @@
           <span class="meta-chip__val" id="meta-uid">—</span>
         </div>
         <div class="meta-chip">
+          <span class="meta-chip__lbl">Account Role</span>
+          <span class="meta-chip__val" id="meta-role">—</span>
+        </div>
+        <div class="meta-chip">
           <span class="meta-chip__lbl">Auth Provider</span>
           <span class="meta-chip__val" id="meta-provider">—</span>
         </div>
@@ -213,11 +217,17 @@
       loginLink.hidden = false;
     } else if (result.authenticated && result.user) {
       const user = result.user;
-      const displayName = user.user_metadata?.display_name;
+      const displayName = result.profile?.display_name || user.user_metadata?.display_name;
+      const roleLabel = result.profile?.role || 'user';
 
       document.getElementById('meta-email').textContent = user.email || '—';
       document.getElementById('meta-uid').textContent = user.id;
+      document.getElementById('meta-role').textContent = roleLabel.toUpperCase();
       document.getElementById('meta-provider').textContent = user.app_metadata?.provider || 'email';
+
+      if (result.isAdmin) {
+        statusTag.textContent = 'AUTHENTICATED · ADMIN ACCESS';
+      }
 
       if (displayName) {
         heading.textContent = `Welcome back, ${displayName}.`;

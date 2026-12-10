@@ -17,12 +17,11 @@ export function isSupabaseConfigured() {
   const hasUrl =
     typeof SUPABASE_URL === 'string' &&
     SUPABASE_URL.startsWith('https://') &&
-    !SUPABASE_URL.includes('https://mebonvbbkbqhdgzcfsky.supabase.co');
+    SUPABASE_URL.includes('.supabase.co');
 
   const hasKey =
     typeof SUPABASE_PUBLISHABLE_KEY === 'string' &&
-    SUPABASE_PUBLISHABLE_KEY.trim().length > 20 &&
-    !SUPABASE_PUBLISHABLE_KEY.includes('sb_publishable_7hj74knpcXWA2F8IAHqUOw_CXvNC7ZP');
+    SUPABASE_PUBLISHABLE_KEY.trim().length > 20;
 
   return hasUrl && hasKey;
 }

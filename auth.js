@@ -65,10 +65,36 @@ export async function getVerifiedAuth() {
 }
 
 /**
+ * Fetches the signed-in user's row from `public.profiles` (including `role`).
+ * Fails gracefully if the `profiles` table has not been created yet.
+ */
+export async function getUserProfile(userId) {
+  if (!supabase || !isSupabaseConfigured() || !userId) {
+    return { profile: null, error: null };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, email, display_name, role')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      return { profile: null, error };
+    }
+
+    return { profile: data || null, error: null };
+  } catch (err) {
+    return { profile: null, error: err };
+  }
+}
+
+/**
  * Protects a page: verifies auth before revealing content.
  * Redirects unauthenticated visitors to `login.html?next=<currentPage>`.
  */
-export async function requireAuth({ loginPath = 'login.html' } = {}) {
+export async function requireAuth({ loginPath = 'login.html', requireAdminRole = false } = {}) {
   const currentPage = window.location.pathname.split('/').pop() || 'studio.html';
   const query = window.location.search || '';
   const returnTo = encodeURIComponent(`${currentPage}${query}`);
@@ -76,12 +102,20 @@ export async function requireAuth({ loginPath = 'login.html' } = {}) {
   const auth = await getVerifiedAuth();
 
   if (!auth.configured) {
-    return { authenticated: false, configured: false, user: null, claims: null };
+    return { authenticated: false, configured: false, isAdmin: false, user: null, profile: null, claims: null };
   }
 
   if (!auth.user) {
     window.location.replace(`${loginPath}?next=${returnTo}`);
-    return { authenticated: false, configured: true, user: null, claims: null };
+    return { authenticated: false, configured: true, isAdmin: false, user: null, profile: null, claims: null };
+  }
+
+  const { profile } = await getUserProfile(auth.user.id);
+  const isAdmin = profile?.role === 'admin';
+
+  if (requireAdminRole && !isAdmin) {
+    window.location.replace('index.html');
+    return { authenticated: true, configured: true, isAdmin: false, user: auth.user, profile, claims: auth.claims };
   }
 
   // Subscribe so signing out in another tab immediately protects this view
@@ -91,7 +125,7 @@ export async function requireAuth({ loginPath = 'login.html' } = {}) {
     }
   });
 
-  return { authenticated: true, configured: true, user: auth.user, claims: auth.claims };
+  return { authenticated: true, configured: true, isAdmin, user: auth.user, profile, claims: auth.claims };
 }
 
 /**
