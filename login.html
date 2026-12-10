@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/login.css">
 </head>
 <body>
   <div class="login-layout">
@@ -149,8 +149,8 @@
   </div>
 
   <script type="module">
-    import { supabase, isSupabaseConfigured } from './supabase-config.js';
-    import { getVerifiedAuth, sanitizeNextUrl } from './auth.js';
+    import { supabase, isSupabaseConfigured } from './js/supabase-config.js';
+    import { getVerifiedAuth, sanitizeNextUrl } from './js/auth.js';
 
     const params = new URLSearchParams(window.location.search);
     const nextUrl = sanitizeNextUrl(params.get('next'), 'studio.html');
@@ -266,7 +266,7 @@
     if (!isSupabaseConfigured()) {
       showStatus(
         'info',
-        'Supabase keys not connected yet. Add your <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> inside <code>supabase-config.js</code> to activate live sign-in.'
+        'Supabase keys not connected yet. Add your <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> inside <code>js/supabase-config.js</code> to activate live sign-in.'
       );
     } else {
       // Handle recovery links or already-authenticated visitors
@@ -290,7 +290,7 @@
       if (!isSupabaseConfigured() || !supabase) {
         showStatus(
           'error',
-          'Missing Supabase credentials. Paste your Project URL and Publishable Key into <code>supabase-config.js</code> first.'
+          'Missing Supabase credentials. Paste your Project URL and Publishable Key into <code>js/supabase-config.js</code> first.'
         );
         return;
       }

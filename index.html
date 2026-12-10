@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="navbar.css">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/navbar.css">
 
   <style>
     /* ======================================================================
@@ -1930,7 +1930,13 @@
 
       <ul class="reader-steps" id="reader-steps"></ul>
 
-      <div class="reader-code-wrap">
+      <div id="reader-video-wrap" hidden style="margin-bottom: 18px;">
+        <a id="reader-video-link" href="#" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--color-ink-dark); color: var(--color-paper); font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-decoration: none;">
+          ▶ Watch Breakdown Video ↗
+        </a>
+      </div>
+
+      <div class="reader-code-wrap" id="reader-code-wrap">
         <div class="reader-code-head">
           <span id="reader-code-lang">snippet</span>
           <button type="button" class="reader-copy-btn" id="reader-copy-btn">Copy snippet</button>
@@ -1940,7 +1946,8 @@
     </article>
   </div>
 
-  <script src="navbar.js"></script>
-  <script type="module" src="auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/notes-feed.js"></script>
 </body>
 </html>

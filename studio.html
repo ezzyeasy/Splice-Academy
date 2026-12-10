@@ -3,175 +3,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Workspace — Splice Academy</title>
+  <title>Studio CMS — Splice Academy</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
-  <style>
-    /* Keep protected view hidden until Supabase verifies the session */
-    body[data-auth-state="checking"] .studio-shell {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .studio-gate {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--color-desk);
-      z-index: 100;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      color: var(--color-text-secondary);
-    }
-
-    body[data-auth-state="ready"] .studio-gate,
-    body[data-auth-state="unconfigured"] .studio-gate {
-      display: none;
-    }
-
-    .studio-shell {
-      min-height: 100vh;
-      padding: 40px 28px 64px;
-      max-width: 960px;
-      margin: 0 auto;
-      transition: opacity 0.25s ease;
-    }
-
-    .studio-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding-bottom: 24px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
-      margin-bottom: 40px;
-    }
-
-    .studio-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .studio-btn {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 9px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      background: var(--color-card-dark);
-      color: var(--color-pure-white);
-    }
-
-    .studio-btn--salmon {
-      background: var(--color-salmon);
-      color: var(--color-off-black);
-      border-color: var(--color-salmon);
-    }
-
-    .studio-panel {
-      position: relative;
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-radius: 18px;
-      padding: 36px 34px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .studio-panel .tape-strip {
-      top: -11px;
-      left: 36px;
-      transform: rotate(-8deg);
-    }
-
-    .studio-panel h1 {
-      font-size: clamp(28px, 4vw, 40px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      margin: 8px 0 14px;
-    }
-
-    .studio-panel p {
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--color-ink-dark-muted);
-      max-width: 60ch;
-    }
-
-    .session-meta {
-      margin-top: 26px;
-      padding-top: 20px;
-      border-top: 1.5px dashed rgba(24, 23, 29, 0.18);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-    }
-
-    .meta-chip {
-      background: var(--color-paper-tint);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-
-    .meta-chip__lbl {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-berry);
-      margin-bottom: 4px;
-    }
-
-    .meta-chip__val {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--color-ink-dark);
-      word-break: break-all;
-    }
-  </style>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/studio.css">
 </head>
 <body data-auth-state="checking">
   <div class="studio-gate" id="studio-gate">VERIFYING SUPABASE SESSION...</div>
 
   <main class="studio-shell">
+    <!-- Top Bar -->
     <header class="studio-top">
-      <div>
-        <span class="mono-label" style="color: var(--color-salmon);">Protected Route</span>
-        <div style="font-weight: 900; font-size: 18px; margin-top: 2px;">SPLICE ACADEMY // STUDIO</div>
+      <div class="studio-brand-row">
+        <a href="index.html" class="studio-brand-mark" aria-label="Splice Academy Home">
+          <svg width="21" height="21" viewBox="0 0 32 32" fill="none">
+            <line x1="5" y1="27" x2="10.2" y2="21.8" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="21.8" y1="10.2" x2="27" y2="5" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="9.5" stroke="#FFFFFF" stroke-width="1.9"/>
+            <circle cx="16" cy="16" r="7.1" stroke="#AE347B" stroke-width="1.3"/>
+            <polyline points="13.2 13.5 10.6 16 13.2 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="18.8 13.5 21.4 16 18.8 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.1" y1="12.5" x2="14.9" y2="19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </a>
+        <div class="studio-title-stack">
+          <div style="font-weight: 900; font-size: 16px; letter-spacing: 0.02em;">SPLICE ACADEMY // STUDIO</div>
+          <span class="studio-role-pill" id="studio-role-pill">CHECKING ROLE...</span>
+        </div>
       </div>
 
       <div class="studio-actions">
-        <a href="index.html" class="studio-btn">← Back to bench</a>
+        <a href="index.html#archive" class="studio-btn">View Live Site ↗</a>
         <button type="button" class="studio-btn studio-btn--salmon" id="studio-signout-btn" hidden>Sign Out</button>
         <a href="login.html" class="studio-btn studio-btn--salmon" id="studio-login-link" hidden>Go to Log In →</a>
       </div>
     </header>
 
-    <section class="studio-panel" id="studio-panel">
+    <!-- ====================================================================
+         ADMIN NOTES CMS WORKSPACE (Unlocked when public.profiles.role = 'admin')
+         ==================================================================== -->
+    <section class="cms-workspace" id="cms-workspace" hidden>
+      <div class="cms-banner" id="cms-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Quick Stats -->
+      <div class="cms-stats">
+        <div class="cms-stat-card">
+          <span class="mono-label">Total Notes</span>
+          <span class="cms-stat-card__num" id="stat-total">00</span>
+        </div>
+        <div class="cms-stat-card">
+          <span class="mono-label">Published Live</span>
+          <span class="cms-stat-card__num" id="stat-published" style="color: #9EEBBF;">00</span>
+        </div>
+        <div class="cms-stat-card">
+          <span class="mono-label">Private Drafts</span>
+          <span class="cms-stat-card__num" id="stat-drafts" style="color: var(--color-cool-gray);">00</span>
+        </div>
+      </div>
+
+      <div class="cms-grid">
+        <!-- Left Sidebar: Notes Index -->
+        <aside class="cms-sidebar" aria-label="Field Notes Library">
+          <div class="cms-sidebar__top">
+            <span class="mono-label">Field Notes</span>
+            <button type="button" class="studio-btn studio-btn--paper" id="btn-new-note" style="height: 30px; padding: 0 11px; font-size: 12px;">
+              + New Note
+            </button>
+          </div>
+
+          <input type="search" class="cms-search" id="cms-search" placeholder="Filter by title, code, pillar...">
+
+          <div class="cms-filter-tabs" role="tablist" aria-label="Filter notes by status">
+            <button type="button" class="cms-filter-tab is-active" data-filter="all">All</button>
+            <button type="button" class="cms-filter-tab" data-filter="published">Live</button>
+            <button type="button" class="cms-filter-tab" data-filter="drafts">Drafts</button>
+          </div>
+
+          <div class="cms-notes-list" id="cms-notes-list"></div>
+        </aside>
+
+        <!-- Right Panel: Note Editor -->
+        <section class="cms-editor-card" aria-labelledby="cms-editor-heading">
+          <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
+
+          <div class="cms-editor-head">
+            <div>
+              <span class="mono-label" style="color: var(--color-salmon);">Note Editor</span>
+              <h1 class="cms-editor-title" id="cms-editor-heading">New Field Note</h1>
+            </div>
+            <span class="status-badge status-badge--draft" id="cms-editor-status-badge">UNSAVED</span>
+          </div>
+
+          <form class="cms-form" id="cms-note-form" novalidate>
+            <div class="cms-field">
+              <label class="cms-label" for="note-title">Headline Title</label>
+              <input type="text" id="note-title" class="cms-input" placeholder="e.g. From Camera Log to Web-Ready Video Component" required>
+            </div>
+
+            <div class="cms-row-2">
+              <div class="cms-field">
+                <label class="cms-label" for="note-code">Entry Code</label>
+                <input type="text" id="note-code" class="cms-input font-mono" placeholder="SPAC-015" required>
+              </div>
+              <div class="cms-field">
+                <label class="cms-label" for="note-slug">URL Slug</label>
+                <input type="text" id="note-slug" class="cms-input font-mono" placeholder="camera-log-to-web-video" required>
+              </div>
+            </div>
+
+            <div class="cms-row-3">
+              <div class="cms-field">
+                <label class="cms-label" for="note-pillar">Discipline Pillar</label>
+                <select id="note-pillar" class="cms-select">
+                  <option value="video">Video &amp; Motion</option>
+                  <option value="coding">Frontend</option>
+                  <option value="audio">Audio Sync</option>
+                  <option value="workflow">Workflows</option>
+                </select>
+              </div>
+
+              <div class="cms-field">
+                <label class="cms-label" for="note-read-time">Read Time (min)</label>
+                <input type="number" id="note-read-time" class="cms-input font-mono" min="1" max="120" value="8" required>
+              </div>
+
+              <div class="cms-field">
+                <label class="cms-label" for="note-card-style">Pinboard Card Style</label>
+                <select id="note-card-style" class="cms-select">
+                  <option value="dark">Matte Dark</option>
+                  <option value="paper">Warm Paper</option>
+                  <option value="berry">Berry Accent</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cms-field">
+              <label class="cms-label" for="note-summary">Short Summary</label>
+              <textarea id="note-summary" class="cms-textarea" placeholder="2-sentence synopsis shown on the pinboard card and Note Reader intro..." required></textarea>
+            </div>
+
+            <div class="cms-field">
+              <label class="cms-label" for="note-steps">Timestamped Breakdown Steps (one per line)</label>
+              <textarea id="note-steps" class="cms-textarea" rows="4" placeholder="00:00 — Ingest camera log footage&#10;03:40 — Apply ACES color transform&#10;08:15 — Export AV1 + embed responsive player"></textarea>
+            </div>
+
+            <div class="cms-row-2">
+              <div class="cms-field">
+                <label class="cms-label" for="note-code-lang">Code Snippet Header (optional)</label>
+                <input type="text" id="note-code-lang" class="cms-input font-mono" placeholder="bash · ffmpeg web ladder">
+              </div>
+              <div class="cms-field">
+                <label class="cms-label" for="note-video-url">Video URL (optional)</label>
+                <input type="url" id="note-video-url" class="cms-input" placeholder="https://youtu.be/... or Cloudflare R2 URL">
+              </div>
+            </div>
+
+            <div class="cms-field">
+              <label class="cms-label" for="note-code-snippet">Copy-Ready Code Recipe (optional)</label>
+              <textarea id="note-code-snippet" class="cms-textarea cms-textarea--code" placeholder="// Paste a reusable snippet for the Note Reader copy panel..."></textarea>
+            </div>
+
+            <label class="publish-toggle" for="note-is-published">
+              <span class="publish-toggle__label">
+                <strong>Publish to homepage pinboard</strong>
+                <span>When unchecked, this note stays saved as an admin-only draft.</span>
+              </span>
+              <input type="checkbox" id="note-is-published" class="switch-input" checked>
+            </label>
+
+            <div class="cms-editor-footer">
+              <button type="button" class="studio-btn studio-btn--danger" id="btn-delete-note" hidden>Delete Note</button>
+              <div class="cms-editor-footer__right">
+                <button type="submit" class="studio-btn studio-btn--salmon" id="btn-save-note">Create &amp; Save Note</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         STANDARD MEMBER DESK (Signed-in non-admin users)
+         ==================================================================== -->
+    <section class="member-panel" id="member-panel" hidden>
       <span class="tape-strip tape-strip--salmon" aria-hidden="true"></span>
-      <span class="mono-label" style="color: var(--color-berry);" id="studio-status-tag">AUTHENTICATED SESSION</span>
-      <h1 id="studio-heading">Welcome to your studio desk.</h1>
-      <p id="studio-description">
-        This page is protected by Supabase Auth. Unauthenticated visitors are automatically redirected to the login screen and returned here once verified.
+      <span class="mono-label" style="color: var(--color-berry);" id="member-status-tag">AUTHENTICATED SESSION</span>
+      <h1 id="member-heading">Welcome to your studio desk.</h1>
+      <p id="member-description">
+        You are signed in as a Splice Academy member. Publishing and editing field notes in the CMS requires an <strong>admin</strong> role in Supabase.
       </p>
 
       <div class="session-meta" id="session-meta">
@@ -192,51 +215,18 @@
           <span class="meta-chip__val" id="meta-provider">—</span>
         </div>
       </div>
+
+      <form class="profile-inline-form" id="profile-edit-form">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label class="mono-label" for="member-display-name" style="color: var(--color-ink-dark);">Display Name</label>
+          <input type="text" id="member-display-name" placeholder="Your studio name">
+        </div>
+        <button type="submit" class="studio-btn studio-btn--salmon">Update Name</button>
+        <span class="mono-label" id="member-save-status" style="color: var(--color-berry);"></span>
+      </form>
     </section>
   </main>
 
-  <script type="module">
-    import { requireAuth, signOutAndRedirect } from './auth.js';
-
-    const signOutBtn = document.getElementById('studio-signout-btn');
-    const loginLink = document.getElementById('studio-login-link');
-    const statusTag = document.getElementById('studio-status-tag');
-    const heading = document.getElementById('studio-heading');
-    const desc = document.getElementById('studio-description');
-    const sessionMeta = document.getElementById('session-meta');
-
-    const result = await requireAuth({ loginPath: 'login.html' });
-
-    if (!result.configured) {
-      document.body.dataset.authState = 'unconfigured';
-      statusTag.textContent = 'SETUP REQUIRED';
-      heading.textContent = 'Connect Supabase to protect this route.';
-      desc.textContent =
-        'Add your SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in supabase-config.js. Once configured, this page will require a verified Supabase Auth session.';
-      sessionMeta.hidden = true;
-      loginLink.hidden = false;
-    } else if (result.authenticated && result.user) {
-      const user = result.user;
-      const displayName = result.profile?.display_name || user.user_metadata?.display_name;
-      const roleLabel = result.profile?.role || 'user';
-
-      document.getElementById('meta-email').textContent = user.email || '—';
-      document.getElementById('meta-uid').textContent = user.id;
-      document.getElementById('meta-role').textContent = roleLabel.toUpperCase();
-      document.getElementById('meta-provider').textContent = user.app_metadata?.provider || 'email';
-
-      if (result.isAdmin) {
-        statusTag.textContent = 'AUTHENTICATED · ADMIN ACCESS';
-      }
-
-      if (displayName) {
-        heading.textContent = `Welcome back, ${displayName}.`;
-      }
-
-      signOutBtn.hidden = false;
-      signOutBtn.addEventListener('click', () => signOutAndRedirect('index.html'));
-      document.body.dataset.authState = 'ready';
-    }
-  </script>
+  <script type="module" src="js/studio.js"></script>
 </body>
 </html>

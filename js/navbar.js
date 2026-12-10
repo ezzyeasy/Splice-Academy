@@ -442,16 +442,19 @@ class SpliceStudioApp {
   }
 
   /* ------------------------------------------------------------------------
-     5. DISCIPLINE FILTERING
+     5. DISCIPLINE FILTERING (Supports dynamic Supabase note hydration)
      ------------------------------------------------------------------------ */
   setupPillarFiltering() {
     const navLinks = document.querySelectorAll('.nav-link-item[data-pillar], .mobile-glass-link[data-pillar]');
     const filterButtons = document.querySelectorAll('.filter-keycap[data-pillar]');
-    const cards = document.querySelectorAll('.pinned-card[data-pillar]');
     const countLabel = document.getElementById('archive-count');
     const sheet = document.getElementById('mobile-glass-sheet');
+    this.activePillar = 'all';
 
     const applyFilter = (pillar, shouldScroll = false) => {
+      this.activePillar = pillar;
+      const cards = document.querySelectorAll('.pinned-card[data-pillar]');
+
       navLinks.forEach((link) => {
         link.classList.toggle('is-active', link.dataset.pillar === pillar);
       });
@@ -486,6 +489,8 @@ class SpliceStudioApp {
       }
     };
 
+    this.applyFilter = applyFilter;
+
     navLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -501,13 +506,13 @@ class SpliceStudioApp {
   }
 
   /* ------------------------------------------------------------------------
-     6. INTERACTIVE NOTE READER MODAL (With Working Copy-Code Button)
+     6. INTERACTIVE NOTE READER MODAL (Event-delegated + Video Link Support)
      ------------------------------------------------------------------------ */
   setupNoteReader() {
     const modal = document.getElementById('note-reader-modal');
     const closeBtn = document.getElementById('reader-close-btn');
     const copyBtn = document.getElementById('reader-copy-btn');
-    const cards = document.querySelectorAll('.pinned-card[data-note-id]');
+    const pinboardGrid = document.querySelector('.pinboard-grid');
 
     if (!modal) return;
 
@@ -518,6 +523,9 @@ class SpliceStudioApp {
     const titleEl = document.getElementById('reader-title');
     const introEl = document.getElementById('reader-intro');
     const stepsEl = document.getElementById('reader-steps');
+    const videoWrap = document.getElementById('reader-video-wrap');
+    const videoLink = document.getElementById('reader-video-link');
+    const codeWrap = document.getElementById('reader-code-wrap');
     const langEl = document.getElementById('reader-code-lang');
     const codeEl = document.getElementById('reader-code-block');
 
@@ -533,16 +541,36 @@ class SpliceStudioApp {
       metaEl.textContent = `${data.date} · ${data.readTime}`;
       titleEl.textContent = data.title;
       introEl.textContent = data.intro;
-      langEl.textContent = data.codeLang;
-      codeEl.textContent = data.code;
-      currentCode = data.code;
 
       stepsEl.innerHTML = '';
-      data.steps.forEach((step) => {
+      const steps = Array.isArray(data.steps) ? data.steps : [];
+      stepsEl.hidden = steps.length === 0;
+      steps.forEach((step) => {
         const li = document.createElement('li');
         li.textContent = step;
         stepsEl.appendChild(li);
       });
+
+      // Safe external video link (http/https only)
+      if (videoWrap && videoLink) {
+        if (data.videoUrl && /^https?:\/\//i.test(data.videoUrl)) {
+          videoLink.href = data.videoUrl;
+          videoWrap.hidden = false;
+        } else {
+          videoWrap.hidden = true;
+        }
+      }
+
+      // Optional code snippet block
+      if (data.code) {
+        langEl.textContent = data.codeLang || 'snippet';
+        codeEl.textContent = data.code;
+        currentCode = data.code;
+        if (codeWrap) codeWrap.hidden = false;
+      } else {
+        currentCode = '';
+        if (codeWrap) codeWrap.hidden = true;
+      }
 
       if (copyBtn) copyBtn.textContent = 'Copy snippet';
       modal.classList.add('is-active');
@@ -556,12 +584,14 @@ class SpliceStudioApp {
 
     this.openNoteById = openNote;
 
-    cards.forEach((card) => {
-      card.addEventListener('click', (e) => {
+    if (pinboardGrid) {
+      pinboardGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.pinned-card[data-note-id]');
+        if (!card) return;
         e.preventDefault();
         openNote(card.dataset.noteId);
       });
-    });
+    }
 
     if (closeBtn) closeBtn.addEventListener('click', closeNote);
     modal.addEventListener('click', (e) => {
@@ -588,20 +618,21 @@ class SpliceStudioApp {
   }
 
   /* ------------------------------------------------------------------------
-     7. COMMAND SEARCH PALETTE (⌘K)
+     7. COMMAND SEARCH PALETTE (⌘K, Event-Delegated for Live Notes)
      ------------------------------------------------------------------------ */
   setupSearchPalette() {
     const modal = document.getElementById('search-palette-modal');
     const input = document.getElementById('search-palette-input');
     const closeBtn = document.getElementById('close-modal-btn');
     const triggers = document.querySelectorAll('#nav-search-btn, #hero-search-trigger');
-    const items = modal ? modal.querySelectorAll('.search-palette__item') : [];
+    const listEl = modal ? modal.querySelector('.search-palette__list') : null;
     const empty = document.getElementById('search-empty-state');
 
     if (!modal || !input) return;
 
     const filterItems = (q) => {
       const term = q.trim().toLowerCase();
+      const items = modal.querySelectorAll('.search-palette__item');
       let count = 0;
       items.forEach((item) => {
         const ok = !term || item.textContent.toLowerCase().includes(term);
@@ -629,15 +660,17 @@ class SpliceStudioApp {
     if (closeBtn) closeBtn.addEventListener('click', close);
     modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 
-    items.forEach((item) => {
-      item.addEventListener('click', () => {
+    if (listEl) {
+      listEl.addEventListener('click', (e) => {
+        const item = e.target.closest('.search-palette__item');
+        if (!item) return;
         const noteId = item.dataset.target;
         close();
         if (noteId && typeof this.openNoteById === 'function') {
           this.openNoteById(noteId);
         }
       });
-    });
+    }
 
     window.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -648,6 +681,130 @@ class SpliceStudioApp {
         close();
       }
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     LIVE SUPABASE NOTES HYDRATION (Replaces Pinboard + ⌘K + Reader Safely)
+     ------------------------------------------------------------------------ */
+  setNotes(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return;
+
+    const pillarMeta = {
+      video: { label: 'Video & Motion', short: 'Video', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
+      coding: { label: 'Frontend', short: 'Frontend', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
+      audio: { label: 'Audio Sync', short: 'Audio', swatch: 'swatch-audio', tape: 'tape-strip--gray' },
+      workflow: { label: 'Workflows', short: 'Workflow', swatch: 'swatch-workflow', tape: 'tape-strip--violet' }
+    };
+
+    const tapeTilts = ['-3deg', '2deg', '-2deg', '3deg', '-2.5deg', '1.5deg'];
+    const pinboardGrid = document.querySelector('.pinboard-grid');
+    const searchList = document.querySelector('.search-palette__list');
+
+    // Rebuild NOTES_CONTENT lookup cleanly
+    Object.keys(NOTES_CONTENT).forEach((k) => delete NOTES_CONTENT[k]);
+    if (pinboardGrid) pinboardGrid.innerHTML = '';
+    if (searchList) searchList.innerHTML = '';
+
+    rows.forEach((row, idx) => {
+      const key = row.slug || row.id;
+      const meta = pillarMeta[row.pillar] || pillarMeta.video;
+      const dateObj = new Date(row.published_at || row.created_at || Date.now());
+      const dateStr = Number.isNaN(dateObj.getTime())
+        ? 'Live'
+        : dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const readTimeStr = `${row.read_time_minutes || 5} min read`;
+
+      NOTES_CONTENT[key] = {
+        id: row.code || `SPAC-${String(idx + 1).padStart(3, '0')}`,
+        pillar: meta.label,
+        swatch: meta.swatch,
+        readTime: readTimeStr,
+        date: dateStr,
+        title: row.title,
+        intro: row.summary,
+        steps: Array.isArray(row.steps) ? row.steps : [],
+        codeLang: row.code_lang || 'snippet',
+        code: row.code_snippet || '',
+        videoUrl: row.video_url || ''
+      };
+
+      // Render tactile pinned card using safe DOM nodes
+      if (pinboardGrid) {
+        const card = document.createElement('a');
+        card.href = `#${key}`;
+        let styleClass = '';
+        if (row.card_style === 'paper') styleClass = ' pinned-card--paper';
+        else if (row.card_style === 'berry') styleClass = ' pinned-card--berry';
+        card.className = `pinned-card${styleClass}`;
+        card.dataset.pillar = row.pillar;
+        card.dataset.noteId = key;
+
+        const tape = document.createElement('span');
+        const tapeClass = row.card_style === 'berry' ? 'tape-strip--cream' : meta.tape;
+        tape.className = `tape-strip ${tapeClass}`;
+        tape.style.setProperty('--tape-tilt', tapeTilts[idx % tapeTilts.length]);
+        tape.setAttribute('aria-hidden', 'true');
+
+        const body = document.createElement('div');
+        const head = document.createElement('div');
+        head.className = 'pinned-card__head';
+
+        const pillarSpan = document.createElement('span');
+        pillarSpan.className = 'card-pillar';
+        const swatch = document.createElement('span');
+        swatch.className = `pillar-swatch ${meta.swatch}`;
+        if (row.card_style === 'berry') swatch.style.background = 'var(--color-paper)';
+        pillarSpan.append(swatch, document.createTextNode(meta.label));
+
+        const idSpan = document.createElement('span');
+        idSpan.className = 'card-id';
+        idSpan.textContent = NOTES_CONTENT[key].id;
+        head.append(pillarSpan, idSpan);
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'pinned-card__title';
+        titleEl.textContent = row.title;
+
+        const summaryEl = document.createElement('p');
+        summaryEl.className = 'pinned-card__summary';
+        summaryEl.textContent = row.summary;
+
+        body.append(head, titleEl, summaryEl);
+
+        const footer = document.createElement('div');
+        footer.className = 'pinned-card__meta';
+        const readSpan = document.createElement('span');
+        readSpan.textContent = readTimeStr;
+        const openSpan = document.createElement('span');
+        openSpan.className = 'card-open-cue';
+        openSpan.textContent = 'Open note ↗';
+        footer.append(readSpan, openSpan);
+
+        card.append(tape, body, footer);
+        pinboardGrid.appendChild(card);
+      }
+
+      // Render ⌘K search palette item
+      if (searchList) {
+        const li = document.createElement('li');
+        li.className = 'search-palette__item';
+        li.dataset.target = key;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = row.title;
+
+        const catSpan = document.createElement('span');
+        catSpan.className = 'mono-label';
+        catSpan.textContent = meta.short;
+
+        li.append(titleSpan, catSpan);
+        searchList.appendChild(li);
+      }
+    });
+
+    if (typeof this.applyFilter === 'function') {
+      this.applyFilter(this.activePillar || 'all', false);
+    }
   }
 
   /* ------------------------------------------------------------------------
