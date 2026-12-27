@@ -195,7 +195,6 @@ class SpliceStudioApp {
   constructor() {
     this.nav = document.querySelector('#liquid-glass-nav');
     this.progressBar = document.querySelector('#nav-scroll-progress-bar');
-    this.timecodeEl = document.querySelector('#nav-timecode-value');
     this.isCollapsed = false;
     this.ticking = false;
     this.tipIndex = 0;
@@ -208,12 +207,39 @@ class SpliceStudioApp {
   init() {
     this.setupScrollSystem();
     this.setupDraggableStickers();
-    this.setupInteractiveTimeline();
+    this.setupSectionsDropdown();
     this.setupPullTab();
     this.setupPillarFiltering();
     this.setupSearchPalette();
     this.setupNoteReader();
     this.setupMobileMenu();
+  }
+
+  setupSectionsDropdown() {
+    const wrap = document.getElementById('nav-sections-wrap');
+    const btn = document.getElementById('nav-sections-btn');
+    const menu = document.getElementById('nav-sections-menu');
+    if (!wrap || !btn || !menu) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target) && menu.classList.contains('is-open')) {
+        menu.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+        menu.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -228,17 +254,6 @@ class SpliceStudioApp {
       // Progress bar
       if (this.progressBar) {
         this.progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
-      }
-
-      // Live 24fps SMPTE timecode tied to page scroll (00:00:00:00 -> 00:01:30:00)
-      if (this.timecodeEl) {
-        const totalFrames = Math.round(ratio * (90 * 24));
-        const frames = totalFrames % 24;
-        const totalSec = Math.floor(totalFrames / 24);
-        const secs = totalSec % 60;
-        const mins = Math.floor(totalSec / 60);
-        const pad = (n) => String(n).padStart(2, '0');
-        this.timecodeEl.textContent = `00:${pad(mins)}:${pad(secs)}:${pad(frames)}`;
       }
 
       // Collapse hysteresis
@@ -465,9 +480,17 @@ class SpliceStudioApp {
         btn.setAttribute('aria-pressed', String(active));
       });
 
+      const legacyToNew = {
+        video: 'post-editing',
+        coding: 'creative-code',
+        audio: 'live-production',
+        workflow: 'practice-legal'
+      };
+
       let visible = 0;
       cards.forEach((card) => {
-        const match = pillar === 'all' || card.dataset.pillar === pillar;
+        const cardPillar = legacyToNew[card.dataset.pillar] || card.dataset.pillar;
+        const match = pillar === 'all' || cardPillar === pillar;
         card.hidden = !match;
         if (match) visible += 1;
       });
@@ -511,10 +534,14 @@ class SpliceStudioApp {
   setupNoteReader() {
     const modal = document.getElementById('note-reader-modal');
     const closeBtn = document.getElementById('reader-close-btn');
+    const saveBtn = document.getElementById('reader-save-btn');
     const copyBtn = document.getElementById('reader-copy-btn');
     const pinboardGrid = document.querySelector('.pinboard-grid');
 
     if (!modal) return;
+
+    this.savedIds = new Set();
+    this.activeReaderNoteUuid = null;
 
     const idEl = document.getElementById('reader-note-id');
     const pillarEl = document.getElementById('reader-pillar');
@@ -662,9 +689,27 @@ class SpliceStudioApp {
       });
     };
 
+    const updateReaderSaveBtn = () => {
+      if (!saveBtn) return;
+      if (!this.activeReaderNoteUuid) {
+        saveBtn.hidden = true;
+        return;
+      }
+      saveBtn.hidden = false;
+      const isSaved = this.savedIds.has(this.activeReaderNoteUuid);
+      saveBtn.classList.toggle('is-saved', isSaved);
+      saveBtn.setAttribute('aria-pressed', String(isSaved));
+      saveBtn.textContent = isSaved ? '★ Saved' : '☆ Save';
+    };
+
+    this.updateReaderSaveBtn = updateReaderSaveBtn;
+
     const openNote = (noteId) => {
       const data = NOTES_CONTENT[noteId];
       if (!data) return;
+
+      this.activeReaderNoteUuid = data.dbId || null;
+      updateReaderSaveBtn();
 
       idEl.textContent = data.id;
       pillarEl.textContent = data.pillar;
@@ -724,14 +769,37 @@ class SpliceStudioApp {
     const closeNote = () => {
       modal.classList.remove('is-active');
       modal.setAttribute('aria-hidden', 'true');
+      this.activeReaderNoteUuid = null;
       if (blocksContainer) blocksContainer.innerHTML = '';
     };
 
     this.openNoteById = openNote;
 
+    if (saveBtn) {
+      saveBtn.addEventListener('click', async () => {
+        if (!this.activeReaderNoteUuid || typeof this.onToggleSave !== 'function') return;
+        saveBtn.disabled = true;
+        await this.onToggleSave(this.activeReaderNoteUuid);
+        saveBtn.disabled = false;
+      });
+    }
+
     if (pinboardGrid) {
-      pinboardGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.pinned-card[data-note-id]');
+      pinboardGrid.addEventListener('click', async (e) => {
+        const cardSaveBtn = e.target.closest('.card-save-btn');
+        if (cardSaveBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const uuid = cardSaveBtn.dataset.noteUuid;
+          if (uuid && typeof this.onToggleSave === 'function') {
+            cardSaveBtn.disabled = true;
+            await this.onToggleSave(uuid);
+            cardSaveBtn.disabled = false;
+          }
+          return;
+        }
+
+        const card = e.target.closest('.pinned-card[data-note-id], .pinned-ticket[data-note-id]');
         if (!card) return;
         e.preventDefault();
         openNote(card.dataset.noteId);
@@ -835,10 +903,19 @@ class SpliceStudioApp {
     if (!Array.isArray(rows) || rows.length === 0) return;
 
     const pillarMeta = {
-      video: { label: 'Video & Motion', short: 'Video', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
-      coding: { label: 'Frontend', short: 'Frontend', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
-      audio: { label: 'Audio Sync', short: 'Audio', swatch: 'swatch-audio', tape: 'tape-strip--gray' },
-      workflow: { label: 'Workflows', short: 'Workflow', swatch: 'swatch-workflow', tape: 'tape-strip--violet' }
+      'craft-theory': { label: 'Craft & Theory', short: 'Craft', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
+      'cinematography': { label: 'Cinematography', short: 'Cinema', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
+      'post-editing': { label: 'Post & Editing', short: 'Editing', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
+      'motion-vfx': { label: 'Motion & VFX', short: 'Motion', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
+      'brand-graphic': { label: 'Brand Graphic', short: 'Brand', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
+      'creative-code': { label: 'Creative Code', short: 'Code', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
+      'marketing-strategic': { label: 'Marketing & Strategic', short: 'Marketing', swatch: 'swatch-workflow', tape: 'tape-strip--violet' },
+      'live-production': { label: 'Live Production', short: 'Live', swatch: 'swatch-audio', tape: 'tape-strip--gray' },
+      'practice-legal': { label: 'Practice & Legal', short: 'Legal', swatch: 'swatch-workflow', tape: 'tape-strip--violet' },
+      video: { label: 'Post & Editing', short: 'Editing', swatch: 'swatch-video', tape: 'tape-strip--salmon' },
+      coding: { label: 'Creative Code', short: 'Code', swatch: 'swatch-coding', tape: 'tape-strip--berry' },
+      audio: { label: 'Live Production', short: 'Live', swatch: 'swatch-audio', tape: 'tape-strip--gray' },
+      workflow: { label: 'Practice & Legal', short: 'Legal', swatch: 'swatch-workflow', tape: 'tape-strip--violet' }
     };
 
     const tapeTilts = ['-3deg', '2deg', '-2deg', '3deg', '-2.5deg', '1.5deg'];
@@ -850,9 +927,14 @@ class SpliceStudioApp {
     if (pinboardGrid) pinboardGrid.innerHTML = '';
     if (searchList) searchList.innerHTML = '';
 
+    // Show admin-pinned featured notes on the homepage spotlight (up to 3, falling back to latest 3)
+    const featuredRows = rows.filter((r) => Boolean(r.is_featured));
+    const spotlightRows = (featuredRows.length > 0 ? featuredRows : rows).slice(0, 3);
+    const spotlightKeys = new Set(spotlightRows.map((r) => r.slug || r.id));
+
     rows.forEach((row, idx) => {
       const key = row.slug || row.id;
-      const meta = pillarMeta[row.pillar] || pillarMeta.video;
+      const meta = pillarMeta[row.pillar] || pillarMeta['post-editing'];
       const dateObj = new Date(row.published_at || row.created_at || Date.now());
       const dateStr = Number.isNaN(dateObj.getTime())
         ? 'Live'
@@ -860,6 +942,7 @@ class SpliceStudioApp {
       const readTimeStr = `${row.read_time_minutes || 5} min read`;
 
       NOTES_CONTENT[key] = {
+        dbId: row.id || null,
         id: row.code || `SPAC-${String(idx + 1).padStart(3, '0')}`,
         pillar: meta.label,
         swatch: meta.swatch,
@@ -874,60 +957,33 @@ class SpliceStudioApp {
         videoUrl: row.video_url || ''
       };
 
-      // Render tactile pinned card using safe DOM nodes
-      if (pinboardGrid) {
-        const card = document.createElement('a');
-        card.href = `#${key}`;
+      // Render compact title-only pinned ticket on homepage (up to 3 admin-pinned / latest notes)
+      if (pinboardGrid && spotlightKeys.has(key)) {
+        const ticket = document.createElement('a');
+        ticket.href = `#${key}`;
         let styleClass = '';
-        if (row.card_style === 'paper') styleClass = ' pinned-card--paper';
-        else if (row.card_style === 'berry') styleClass = ' pinned-card--berry';
-        card.className = `pinned-card${styleClass}`;
-        card.dataset.pillar = row.pillar;
-        card.dataset.noteId = key;
+        if (row.card_style === 'paper') styleClass = ' pinned-ticket--paper';
+        else if (row.card_style === 'berry') styleClass = ' pinned-ticket--berry';
+        ticket.className = `pinned-ticket${styleClass}`;
+        ticket.dataset.pillar = row.pillar;
+        ticket.dataset.noteId = key;
 
-        const tape = document.createElement('span');
-        const tapeClass = row.card_style === 'berry' ? 'tape-strip--cream' : meta.tape;
-        tape.className = `tape-strip ${tapeClass}`;
-        tape.style.setProperty('--tape-tilt', tapeTilts[idx % tapeTilts.length]);
-        tape.setAttribute('aria-hidden', 'true');
+        const pinIcon = document.createElement('span');
+        pinIcon.className = 'pinned-ticket__pin';
+        pinIcon.setAttribute('aria-hidden', 'true');
+        pinIcon.textContent = '📌';
 
-        const body = document.createElement('div');
-        const head = document.createElement('div');
-        head.className = 'pinned-card__head';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'pinned-ticket__title';
+        titleSpan.textContent = row.title;
 
-        const pillarSpan = document.createElement('span');
-        pillarSpan.className = 'card-pillar';
-        const swatch = document.createElement('span');
-        swatch.className = `pillar-swatch ${meta.swatch}`;
-        if (row.card_style === 'berry') swatch.style.background = 'var(--color-paper)';
-        pillarSpan.append(swatch, document.createTextNode(meta.label));
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'pinned-ticket__arrow';
+        arrowSpan.setAttribute('aria-hidden', 'true');
+        arrowSpan.textContent = '↗';
 
-        const idSpan = document.createElement('span');
-        idSpan.className = 'card-id';
-        idSpan.textContent = NOTES_CONTENT[key].id;
-        head.append(pillarSpan, idSpan);
-
-        const titleEl = document.createElement('h3');
-        titleEl.className = 'pinned-card__title';
-        titleEl.textContent = row.title;
-
-        const summaryEl = document.createElement('p');
-        summaryEl.className = 'pinned-card__summary';
-        summaryEl.textContent = row.summary;
-
-        body.append(head, titleEl, summaryEl);
-
-        const footer = document.createElement('div');
-        footer.className = 'pinned-card__meta';
-        const readSpan = document.createElement('span');
-        readSpan.textContent = readTimeStr;
-        const openSpan = document.createElement('span');
-        openSpan.className = 'card-open-cue';
-        openSpan.textContent = 'Open note ↗';
-        footer.append(readSpan, openSpan);
-
-        card.append(tape, body, footer);
-        pinboardGrid.appendChild(card);
+        ticket.append(pinIcon, titleSpan, arrowSpan);
+        pinboardGrid.appendChild(ticket);
       }
 
       // Render ⌘K search palette item
@@ -948,8 +1004,26 @@ class SpliceStudioApp {
       }
     });
 
-    if (typeof this.applyFilter === 'function') {
-      this.applyFilter(this.activePillar || 'all', false);
+    const archiveCount = document.getElementById('archive-count');
+    if (archiveCount) {
+      const n = spotlightRows.length;
+      archiveCount.textContent = `${String(n).padStart(2, '0')} PINNED`;
+    }
+  }
+
+  setSavedIds(nextSet) {
+    this.savedIds = nextSet instanceof Set ? nextSet : new Set();
+
+    document.querySelectorAll('.card-save-btn[data-note-uuid]').forEach((btn) => {
+      const saved = this.savedIds.has(btn.dataset.noteUuid);
+      btn.classList.toggle('is-saved', saved);
+      btn.setAttribute('aria-pressed', String(saved));
+      btn.setAttribute('aria-label', saved ? 'Remove from saved notes' : 'Save note to workspace');
+      btn.textContent = saved ? '★' : '☆';
+    });
+
+    if (typeof this.updateReaderSaveBtn === 'function') {
+      this.updateReaderSaveBtn();
     }
   }
 

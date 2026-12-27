@@ -1,1486 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Splice Academy — Frames, Frequencies, Frontend</title>
-  <meta name="description" content="Splice Academy is an open, tactile studio hub for video editing, sound design, workflows, and creative frontend code by EZ Studio.">
+  <link rel="icon" type="image/png" href="assets/App%20Logo.png">
+  <meta name="description"
+    content="Splice Academy is an open, tactile creative hub for cinematography, editing, motion, brand design, and creative frontend code.">
 
   <!-- Fonts: Inter + Geist Mono (Brand Guidelines) + Caveat (Grease-Pencil Studio Notes) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
 
   <link rel="stylesheet" href="styles/style.css">
   <link rel="stylesheet" href="styles/navbar.css">
 
-  <style>
-    /* ======================================================================
-       PULL-ME CORNER TAPE TAB (Inspired by physical peel tabs)
-       ====================================================================== */
-    .pull-tab-wrap {
-      position: fixed;
-      right: 0;
-      top: 132px;
-      z-index: 850;
-      display: flex;
-      align-items: flex-start;
-    }
-
-    .pull-tab-btn {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      background: var(--color-salmon);
-      color: var(--color-off-black);
-      border: none;
-      padding: 16px 10px 14px;
-      border-radius: 0 10px 10px 0;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: padding-right 0.25s var(--ease-spring), background-color 0.18s ease;
-    }
-
-    .pull-tab-btn:hover {
-      padding-right: 16px;
-      background: #F47073;
-    }
-
-    .pull-tip-drawer {
-      position: fixed;
-      right: 46px;
-      top: 132px;
-      width: 280px;
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-radius: 12px;
-      padding: 18px 18px 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      border: 1.5px solid var(--color-ink-dark);
-      z-index: 849;
-      transform: translateX(30px) rotate(2deg) scale(0.95);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.32s var(--ease-spring), opacity 0.2s ease;
-    }
-
-    .pull-tip-drawer.is-open {
-      transform: translateX(0) rotate(-1deg) scale(1);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .pull-tip-drawer__tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--color-berry);
-      margin-bottom: 8px;
-    }
-
-    .pull-tip-drawer__text {
-      font-size: 14px;
-      line-height: 1.55;
-      font-weight: 500;
-      color: var(--color-ink-dark);
-      margin-bottom: 14px;
-    }
-
-    .pull-tip-drawer__actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px dashed rgba(24, 23, 29, 0.2);
-      padding-top: 10px;
-    }
-
-    .tip-mini-btn {
-      background: transparent;
-      border: none;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-ink-dark);
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-
-    .tip-mini-btn:hover {
-      color: var(--color-berry);
-    }
-
-    /* ======================================================================
-       HERO — THE EDITING BENCH / CUTTING MAT
-       ====================================================================== */
-    .hero-desk {
-      padding-top: 120px;
-      padding-bottom: 72px;
-      position: relative;
-    }
-
-    /* Cutting-mat corner registration marks */
-    .hero-desk__frame {
-      position: relative;
-      padding: 36px 0 18px;
-    }
-
-    .hero-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .desk-stamp {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--color-cool-gray);
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px dashed rgba(180, 190, 200, 0.3);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .hand-callout {
-      font-family: var(--font-hand);
-      font-size: 22px;
-      color: var(--color-salmon);
-      transform: rotate(-2deg);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      user-select: none;
-    }
-
-    /* Hero Main Headline */
-    .hero-headline-wrap {
-      position: relative;
-      margin-bottom: 34px;
-    }
-
-    .hero-title {
-      font-size: clamp(46px, 7.2vw, 88px);
-      font-weight: 900;
-      line-height: 0.94;
-      letter-spacing: -0.04em;
-      color: var(--color-pure-white);
-      max-width: 900px;
-    }
-
-    .hero-title .tape-word {
-      display: inline-block;
-      background: var(--color-berry);
-      color: var(--color-pure-white);
-      padding: 2px 14px 6px;
-      border-radius: 8px;
-      transform: rotate(-1.5deg);
-      box-shadow: 4px 5px 0 var(--color-violet);
-      margin-top: 6px;
-    }
-
-    .hero-sub-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 32px;
-      flex-wrap: wrap;
-      margin-top: 26px;
-    }
-
-    .hero-lead {
-      max-width: 540px;
-      font-size: 17px;
-      line-height: 1.6;
-      color: var(--color-text-secondary);
-    }
-
-    .hero-lead strong {
-      color: var(--color-pure-white);
-      font-weight: 600;
-    }
-
-    .hero-cta-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn-chunky {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 20px;
-      border-radius: 10px;
-      background: var(--color-paper);
-      color: var(--color-off-black);
-      font-size: 14px;
-      font-weight: 800;
-      text-decoration: none;
-      border: 1.5px solid var(--color-paper);
-      box-shadow: 0 4px 0 #9D968B;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), box-shadow 0.15s ease;
-    }
-
-    .btn-chunky:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #9D968B;
-    }
-
-    .btn-chunky:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #9D968B;
-    }
-
-    .btn-chunky--ghost {
-      background: var(--color-card-dark);
-      color: var(--color-pure-white);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: 0 4px 0 #0B0A0F;
-    }
-
-    .btn-chunky--ghost:hover {
-      box-shadow: 0 6px 0 #0B0A0F;
-    }
-
-    /* Draggable Physical Studio Stickers */
-    .studio-sticker {
-      position: absolute;
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      z-index: 15;
-      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(var(--tilt, 0deg));
-      transition: transform 0.28s var(--ease-spring), box-shadow 0.2s ease;
-    }
-
-    .studio-sticker:hover {
-      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(calc(var(--tilt, 0deg) * 0.4)) scale(1.06);
-    }
-
-    .studio-sticker.is-dragging {
-      cursor: grabbing;
-      transition: none;
-      transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(0deg) scale(1.1);
-      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.65));
-    }
-
-    .sticker-varsity {
-      top: 14px;
-      right: 12px;
-      --tilt: 6deg;
-      background: var(--color-paper);
-      color: var(--color-off-black);
-      border: 3px solid var(--color-off-black);
-      outline: 2px solid var(--color-paper);
-      border-radius: 9999px;
-      padding: 10px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .sticker-varsity__top {
-      font-weight: 900;
-      font-size: 16px;
-      letter-spacing: 0.04em;
-    }
-
-    .sticker-varsity__ribbon {
-      margin-top: 3px;
-      background: var(--color-berry);
-      color: var(--color-pure-white);
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      padding: 2px 8px;
-      border-radius: 3px;
-    }
-
-    .sticker-fps {
-      top: 122px;
-      right: 130px;
-      --tilt: -7deg;
-      background: var(--color-salmon);
-      color: var(--color-off-black);
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 7px 14px;
-      border-radius: 6px;
-      border: 2px solid var(--color-off-black);
-      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
-    }
-
-    .sticker-lufs {
-      top: 108px;
-      right: 0px;
-      --tilt: 4deg;
-      background: var(--color-violet);
-      color: var(--color-pure-white);
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 11px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
-    }
-
-    /* ======================================================================
-       INTERACTIVE EDIT-BENCH SANDBOX (PLAYABLE SCRUBBER + MONITOR)
-       ====================================================================== */
-    .edit-bench {
-      margin-top: 42px;
-      background: var(--color-card-dark);
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 22px;
-      position: relative;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    .edit-bench__top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .stage-jumps {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .stage-jump-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--color-text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .stage-jump-btn:hover {
-      color: var(--color-pure-white);
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .stage-jump-btn.is-active {
-      background: var(--color-paper);
-      color: var(--color-off-black);
-      border-color: var(--color-paper);
-    }
-
-    .bench-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    /* Live Interactive Preview Monitor */
-    .bench-monitor {
-      position: relative;
-      border-radius: 12px;
-      min-height: 220px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      transition: background 0.35s ease, border-color 0.35s ease;
-    }
-
-    .bench-monitor.monitor--raw {
-      background: linear-gradient(145deg, #2C2D31, #222327);
-    }
-
-    .bench-monitor.monitor--grade {
-      background: linear-gradient(135deg, #3B125E 0%, #7F245A 55%, #B84249 100%);
-    }
-
-    .bench-monitor.monitor--audio {
-      background: linear-gradient(145deg, #17161E, #242130);
-      border-color: rgba(180, 190, 200, 0.35);
-    }
-
-    .bench-monitor.monitor--ship {
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-color: var(--color-paper);
-    }
-
-    .bench-monitor.is-cutting {
-      animation: cut-flash 260ms ease;
-    }
-
-    @keyframes cut-flash {
-      0% { filter: brightness(1.9); transform: scale(0.992); }
-      100% { filter: brightness(1); transform: scale(1); }
-    }
-
-    .monitor-hud {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0.85;
-    }
-
-    .monitor-center {
-      margin: 18px 0;
-    }
-
-    .monitor-title {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-
-    .monitor-caption {
-      font-size: 14px;
-      line-height: 1.5;
-      opacity: 0.84;
-      max-width: 44ch;
-    }
-
-    /* Animated Waveform Bars (visible during Audio Sync stage) */
-    .monitor-waves {
-      display: none;
-      align-items: flex-end;
-      gap: 4px;
-      height: 36px;
-      margin-top: 14px;
-    }
-
-    .bench-monitor.monitor--audio .monitor-waves {
-      display: flex;
-    }
-
-    .monitor-waves span {
-      width: 5px;
-      border-radius: 3px;
-      background: var(--color-salmon);
-      animation: eq-bounce 1s ease-in-out infinite alternate;
-    }
-
-    .monitor-waves span:nth-child(2n) { background: var(--color-cool-gray); animation-duration: 0.72s; }
-    .monitor-waves span:nth-child(3n) { background: var(--color-berry); animation-duration: 0.88s; }
-
-    @keyframes eq-bounce {
-      0% { height: 6px; }
-      100% { height: 34px; }
-    }
-
-    .monitor-code-strip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: rgba(0, 0, 0, 0.28);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bench-monitor.monitor--ship .monitor-code-strip {
-      background: rgba(24, 23, 29, 0.08);
-      color: var(--color-ink-dark);
-    }
-
-    /* Right Panel: Scrubbable Multi-Track Timeline */
-    .bench-timeline-panel {
-      background: #100F15;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .timeline-stage {
-      position: relative;
-      padding-top: 16px;
-      padding-bottom: 6px;
-    }
-
-    .timeline-ruler {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--color-text-muted);
-      margin-bottom: 8px;
-      padding-left: 34px;
-    }
-
-    .tracks-canvas {
-      position: relative;
-      margin-left: 34px;
-    }
-
-    .bench-playhead {
-      position: absolute;
-      top: -6px;
-      bottom: -4px;
-      left: 34%;
-      width: 2px;
-      background: var(--color-salmon);
-      pointer-events: none;
-      z-index: 6;
-    }
-
-    .bench-playhead::before {
-      content: '';
-      position: absolute;
-      top: -6px;
-      left: -5px;
-      width: 12px;
-      height: 8px;
-      background: var(--color-salmon);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
-
-    .splice-marks-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .splice-cut-mark {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: repeating-linear-gradient(
-        to bottom,
-        var(--color-paper) 0 4px,
-        transparent 4px 7px
-      );
-      opacity: 0.85;
-    }
-
-    .mini-track {
-      position: relative;
-      height: 28px;
-      margin-bottom: 7px;
-      display: flex;
-      gap: 4px;
-    }
-
-    .mini-track:last-child {
-      margin-bottom: 0;
-    }
-
-    .mini-track__lbl {
-      position: absolute;
-      left: -34px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--color-text-muted);
-    }
-
-    .t-clip {
-      height: 100%;
-      border-radius: 5px;
-      padding: 0 8px;
-      display: flex;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .t-clip--raw { background: #2A2A32; color: #D4D4DC; flex: 1; }
-    .t-clip--grade { background: var(--color-berry); color: #FFF; flex: 1; }
-    .t-clip--audio { background: rgba(180, 190, 200, 0.22); border: 1px solid rgba(180, 190, 200, 0.35); color: #E4EAF0; flex: 1; }
-    .t-clip--ship { background: var(--color-salmon); color: var(--color-off-black); flex: 1; }
-
-    /* Custom Scrubber Slider */
-    .scrubber-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .timeline-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.12);
-      outline: none;
-      cursor: ew-resize;
-    }
-
-    .timeline-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--color-salmon);
-      border: 3px solid var(--color-paper);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-      cursor: grab;
-    }
-
-    .scrubber-bottom-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-splice-cut {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--color-berry);
-      color: var(--color-pure-white);
-      border: none;
-      border-radius: 8px;
-      padding: 7px 13px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 3px 0 var(--color-violet);
-      transition: transform 0.16s var(--ease-spring), box-shadow 0.15s ease;
-    }
-
-    .btn-splice-cut:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 var(--color-violet);
-    }
-
-    .btn-splice-cut:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--color-violet);
-    }
-
-    /* ======================================================================
-       KINETIC SPLICED GAFFER-TAPE MARQUEE RIBBON
-       ====================================================================== */
-    .tape-marquee-band {
-      position: relative;
-      margin: 20px 0 84px;
-      background: var(--color-salmon);
-      color: var(--color-off-black);
-      transform: rotate(-1.1deg) scale(1.03);
-      border-top: 2px dashed rgba(26, 25, 30, 0.35);
-      border-bottom: 2px dashed rgba(26, 25, 30, 0.35);
-      padding: 13px 0;
-      overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-    }
-
-    .tape-marquee-track {
-      display: flex;
-      width: max-content;
-      gap: 36px;
-      animation: tape-scroll 26s linear infinite;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .tape-marquee-band:hover .tape-marquee-track {
-      animation-play-state: paused;
-    }
-
-    @keyframes tape-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
-    /* ======================================================================
-       PINNED STORYBOARD NOTES ARCHIVE (Tactile Cards + Peeling Corners)
-       ====================================================================== */
-    .archive-section {
-      margin-bottom: 100px;
-    }
-
-    .archive-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-
-    .section-title-big {
-      font-size: clamp(28px, 4vw, 42px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      color: var(--color-pure-white);
-      margin-top: 6px;
-    }
-
-    /* Tactile Keycap Filter Buttons */
-    .filter-keycaps {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 42px;
-    }
-
-    .filter-keycap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 9px;
-      background: var(--color-card-dark);
-      color: var(--color-text-secondary);
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 3px 0 #0B0A0F;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.16s var(--ease-spring), box-shadow 0.15s ease, background-color 0.16s ease, color 0.16s ease;
-    }
-
-    .filter-keycap:hover {
-      color: var(--color-pure-white);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 #0B0A0F;
-    }
-
-    .filter-keycap.is-active {
-      background: var(--color-paper);
-      color: var(--color-off-black);
-      border-color: var(--color-paper);
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #8F897D;
-    }
-
-    .pillar-swatch {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .swatch-video { background: var(--color-salmon); }
-    .swatch-coding { background: var(--color-berry); }
-    .swatch-audio { background: var(--color-cool-gray); }
-    .swatch-workflow { background: #8B57C8; }
-
-    /* Pinboard Grid */
-    .pinboard-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 32px 26px;
-    }
-
-    .pinned-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 30px 24px 24px;
-      border-radius: 14px;
-      background: var(--color-card-dark);
-      border: 1.5px solid rgba(255, 255, 255, 0.11);
-      color: var(--color-text-primary);
-      text-decoration: none;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
-      transform: rotate(var(--card-tilt, 0deg));
-      transition:
-        transform 0.34s var(--ease-spring),
-        box-shadow 0.3s ease,
-        border-color 0.2s ease;
-    }
-
-    .pinned-card[hidden] {
-      display: none;
-    }
-
-    /* Warm Paper Feature Card Variation */
-    .pinned-card--paper {
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-color: var(--color-paper);
-    }
-
-    .pinned-card--paper .pinned-card__summary,
-    .pinned-card--paper .pinned-card__meta,
-    .pinned-card--paper .card-id {
-      color: var(--color-ink-dark-muted);
-    }
-
-    .pinned-card--paper .pinned-card__title {
-      color: var(--color-ink-dark);
-    }
-
-    .pinned-card--paper .pinned-card__meta {
-      border-top-color: rgba(24, 23, 29, 0.14);
-    }
-
-    /* Berry Accent Card Variation */
-    .pinned-card--berry {
-      background: var(--color-berry);
-      color: var(--color-pure-white);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
-    .pinned-card--berry .pinned-card__summary,
-    .pinned-card--berry .pinned-card__meta,
-    .pinned-card--berry .card-id {
-      color: rgba(255, 255, 255, 0.82);
-    }
-
-    .pinned-card--berry .pinned-card__meta {
-      border-top-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* Organic tilt per card */
-    .pinned-card:nth-child(6n+1) { --card-tilt: -0.9deg; }
-    .pinned-card:nth-child(6n+2) { --card-tilt: 0.7deg; }
-    .pinned-card:nth-child(6n+3) { --card-tilt: -0.6deg; }
-    .pinned-card:nth-child(6n+4) { --card-tilt: 0.8deg; }
-    .pinned-card:nth-child(6n+5) { --card-tilt: -0.7deg; }
-    .pinned-card:nth-child(6n+6) { --card-tilt: 0.5deg; }
-
-    /* Tape Piece Pinned to Top Center */
-    .pinned-card .tape-strip {
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
-      transition: transform 0.3s var(--ease-spring);
-    }
-
-    /* Peeling Dog-Ear Bottom-Right Corner */
-    .pinned-card::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 0;
-      height: 0;
-      border-style: solid;
-      border-width: 0 0 18px 18px;
-      border-color: transparent transparent var(--color-desk) rgba(255, 255, 255, 0.16);
-      border-radius: 0 0 12px 0;
-      transition: border-width 0.28s var(--ease-spring);
-    }
-
-    .pinned-card--paper::after {
-      border-color: transparent transparent var(--color-desk) rgba(24, 23, 29, 0.2);
-    }
-
-    .pinned-card:hover {
-      transform: translateY(-7px) rotate(0deg);
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
-      border-color: rgba(255, 255, 255, 0.28);
-      z-index: 4;
-    }
-
-    .pinned-card:hover::after {
-      border-width: 0 0 30px 30px;
-    }
-
-    .pinned-card:hover .tape-strip {
-      transform: translateX(-50%) rotate(1deg) scale(1.03);
-    }
-
-    .pinned-card__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card-pillar {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .card-id {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--color-text-muted);
-    }
-
-    .pinned-card__title {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      color: var(--color-pure-white);
-      margin-bottom: 10px;
-    }
-
-    .pinned-card__summary {
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--color-text-secondary);
-    }
-
-    .pinned-card__meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.14);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--color-text-muted);
-    }
-
-    .card-open-cue {
-      font-weight: 700;
-      color: inherit;
-    }
-
-    /* ======================================================================
-       WARM ARCHIVAL PAPER ZINE SPREAD — MANIFESTO & ETHOS
-       ====================================================================== */
-    .zine-section {
-      margin-bottom: 92px;
-    }
-
-    .zine-sheet {
-      position: relative;
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-radius: 20px;
-      padding: 52px 48px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
-      border: 2px solid var(--color-paper);
-    }
-
-    .zine-sheet .tape-strip--tl {
-      top: -12px;
-      left: 34px;
-      transform: rotate(-14deg);
-    }
-
-    .zine-sheet .tape-strip--tr {
-      top: -10px;
-      right: 40px;
-      transform: rotate(12deg);
-    }
-
-    .zine-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 32px;
-      padding-bottom: 34px;
-      border-bottom: 1.5px dashed rgba(24, 23, 29, 0.2);
-      margin-bottom: 34px;
-      align-items: end;
-    }
-
-    .zine-title {
-      font-size: clamp(30px, 4.2vw, 48px);
-      font-weight: 900;
-      line-height: 0.98;
-      letter-spacing: -0.03em;
-      color: var(--color-ink-dark);
-      margin-top: 8px;
-    }
-
-    .zine-highlight {
-      background: linear-gradient(180deg, transparent 58%, rgba(238, 91, 94, 0.42) 58%);
-      padding: 0 4px;
-    }
-
-    .zine-intro {
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--color-ink-dark-muted);
-    }
-
-    .zine-values {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 36px;
-    }
-
-    .zine-value {
-      padding-left: 16px;
-      border-left: 3px solid var(--color-berry);
-    }
-
-    .zine-value:nth-child(2) { border-left-color: var(--color-salmon); }
-    .zine-value:nth-child(3) { border-left-color: var(--color-violet); }
-    .zine-value:nth-child(4) { border-left-color: var(--color-ink-dark); }
-
-    .zine-value__num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-berry);
-      margin-bottom: 4px;
-      display: block;
-    }
-
-    .zine-value__title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--color-ink-dark);
-      margin-bottom: 6px;
-    }
-
-    .zine-value__desc {
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--color-ink-dark-muted);
-    }
-
-    /* ======================================================================
-       BIG STUDIO FOOTER STAMP
-       ====================================================================== */
-    .site-footer {
-      border-top: 1px dashed rgba(255, 255, 255, 0.14);
-      padding: 44px 0 56px;
-    }
-
-    .footer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-      font-size: 13.5px;
-      color: var(--color-text-secondary);
-    }
-
-    .footer-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .footer-links a {
-      color: var(--color-text-secondary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .footer-links a:hover {
-      color: var(--color-salmon);
-    }
-
-    .footer-giant-wordmark {
-      font-size: clamp(46px, 11.4vw, 136px);
-      font-weight: 900;
-      line-height: 0.88;
-      letter-spacing: -0.05em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.08);
-      user-select: none;
-      text-align: center;
-    }
-
-    /* ======================================================================
-       MODALS (SEARCH PALETTE + INTERACTIVE NOTE READER)
-       ====================================================================== */
-    .overlay-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 9, 14, 0.76);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 2000;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 10vh 16px 24px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-    }
-
-    .overlay-modal.is-active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .search-palette__card {
-      width: 100%;
-      max-width: 580px;
-      background: var(--color-card-dark);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
-      transform: translateY(-10px) scale(0.98);
-      transition: transform 0.26s var(--ease-spring);
-    }
-
-    .overlay-modal.is-active .search-palette__card {
-      transform: translateY(0) scale(1);
-    }
-
-    .search-palette__input-wrap {
-      display: flex;
-      align-items: center;
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--color-border);
-      gap: 12px;
-    }
-
-    .search-palette__input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--color-pure-white);
-      font-family: var(--font-sans);
-      font-size: 15px;
-    }
-
-    .search-palette__list {
-      padding: 8px;
-      list-style: none;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .search-palette__item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      color: var(--color-text-secondary);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .search-palette__item[hidden] { display: none; }
-
-    .search-palette__item:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--color-pure-white);
-    }
-
-    .search-empty {
-      padding: 24px;
-      text-align: center;
-      font-size: 14px;
-      color: var(--color-text-muted);
-    }
-
-    /* Note Reader Sheet */
-    .reader-sheet {
-      width: 100%;
-      max-width: 680px;
-      max-height: 82vh;
-      overflow-y: auto;
-      background: var(--color-paper);
-      color: var(--color-ink-dark);
-      border-radius: 18px;
-      padding: 32px 34px;
-      border: 2px solid var(--color-ink-dark);
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.82);
-      transform: translateY(14px) scale(0.97);
-      transition: transform 0.28s var(--ease-spring);
-    }
-
-    .overlay-modal.is-active .reader-sheet {
-      transform: translateY(0) scale(1);
-    }
-
-    .reader-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1.5px dashed rgba(24, 23, 29, 0.2);
-      margin-bottom: 20px;
-    }
-
-    .reader-close-btn {
-      background: var(--color-ink-dark);
-      color: var(--color-paper);
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .reader-title {
-      font-size: clamp(22px, 3vw, 30px);
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      margin-bottom: 12px;
-    }
-
-    .reader-intro {
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--color-ink-dark-muted);
-      margin-bottom: 22px;
-    }
-
-    .reader-steps {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .reader-steps li {
-      font-size: 14px;
-      line-height: 1.55;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--color-paper-tint);
-      border-left: 3px solid var(--color-berry);
-    }
-
-    .reader-code-wrap {
-      background: var(--color-off-black);
-      color: var(--color-paper);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .reader-code-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--color-cool-gray);
-    }
-
-    .reader-copy-btn {
-      background: var(--color-salmon);
-      color: var(--color-off-black);
-      border: none;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .reader-code-pre {
-      padding: 16px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.6;
-      overflow-x: auto;
-    }
-
-    /* Modular Block Rendering inside Note Reader */
-    .reader-blocks {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .reader-blocks[hidden] {
-      display: none;
-    }
-
-    .reader-block-heading {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .reader-block-time {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: var(--color-paper-tint);
-      color: var(--color-berry);
-    }
-
-    .reader-block-h3 {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      color: var(--color-ink-dark);
-    }
-
-    .reader-block-text {
-      font-size: 15px;
-      line-height: 1.72;
-      color: #34323D;
-      white-space: pre-line;
-    }
-
-    .reader-block-callout {
-      padding: 13px 16px;
-      border-radius: 10px;
-      background: var(--color-paper-tint);
-      border-left: 3.5px solid var(--color-berry);
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--color-ink-dark);
-      white-space: pre-line;
-    }
-
-    .reader-block-figure {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .reader-block-figure img {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid rgba(24, 23, 29, 0.14);
-      display: block;
-    }
-
-    .reader-block-video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0E0D12;
-      border: 1px solid rgba(24, 23, 29, 0.16);
-    }
-
-    .reader-block-video iframe,
-    .reader-block-video video {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-
-    .reader-block-caption {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--color-ink-dark-muted);
-    }
-
-    .reader-video-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      padding: 9px 14px;
-      border-radius: 9px;
-      background: var(--color-ink-dark);
-      color: var(--color-paper);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    /* ======================================================================
-       RESPONSIVE
-       ====================================================================== */
-    @media (max-width: 980px) {
-      .pinboard-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .bench-grid,
-      .zine-header {
-        grid-template-columns: 1fr;
-      }
-
-      .studio-sticker {
-        display: none;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .hero-desk {
-        padding-top: 96px;
-      }
-
-      .pinboard-grid,
-      .zine-values {
-        grid-template-columns: 1fr;
-      }
-
-      .zine-sheet {
-        padding: 32px 22px;
-      }
-
-      .pull-tab-wrap,
-      .pull-tip-drawer {
-        display: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles/home.css?v=2">
 </head>
+
 <body>
 
   <!-- ======================================================================
@@ -1491,15 +32,7 @@
 
       <a href="#top" class="nav-brand" id="nav-brand-link">
         <div class="brand-mark" aria-hidden="true">
-          <svg class="brand-mark-svg" viewBox="0 0 32 32" fill="none">
-            <line x1="5" y1="27" x2="10.2" y2="21.8" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="21.8" y1="10.2" x2="27" y2="5" stroke="#EE5B5E" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="16" cy="16" r="9.5" stroke="#FFFFFF" stroke-width="1.9"/>
-            <circle cx="16" cy="16" r="7.1" stroke="#AE347B" stroke-width="1.3"/>
-            <polyline points="13.2 13.5 10.6 16 13.2 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            <polyline points="18.8 13.5 21.4 16 18.8 18.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            <line x1="17.1" y1="12.5" x2="14.9" y2="19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
+          <img src="assets/App%20Logo.png" alt="" class="brand-mark-img">
         </div>
 
         <div class="brand-wordmark">
@@ -1511,22 +44,42 @@
       </a>
 
       <div class="nav-links-container" id="nav-links">
-        <a href="#archive" class="nav-link-item is-active" data-pillar="all">Notes</a>
-        <a href="#archive" class="nav-link-item" data-pillar="video">Video</a>
-        <a href="#archive" class="nav-link-item" data-pillar="coding">Frontend</a>
-        <a href="#archive" class="nav-link-item" data-pillar="audio">Audio</a>
-        <a href="#archive" class="nav-link-item" data-pillar="workflow">Workflows</a>
+        <a href="#about" class="nav-link-item">About</a>
+        <div class="nav-dropdown-wrap" id="nav-sections-wrap">
+          <button type="button" class="nav-link-item nav-dropdown-trigger is-active" id="nav-sections-btn"
+            aria-expanded="false" aria-haspopup="true">
+            <span>Sections</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-sections-menu" id="nav-sections-menu" role="menu">
+            <a href="notes/craft-theory.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">01</span> Craft &amp; Theory</a>
+            <a href="notes/cinematography.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">02</span> Cinematography</a>
+            <a href="notes/post-editing.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">03</span> Post &amp; Editing</a>
+            <a href="notes/motion-vfx.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">04</span> Motion &amp; VFX</a>
+            <a href="notes/brand-graphic.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">05</span> Brand Graphic</a>
+            <a href="notes/creative-code.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">06</span> Creative Code</a>
+            <a href="notes/marketing-strategic.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">07</span> Marketing &amp; Strategic</a>
+            <a href="notes/live-production.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">08</span> Live Production</a>
+            <a href="notes/practice-legal.html" class="nav-section-link" role="menuitem"><span
+                class="nav-section-num">09</span> Practice &amp; Legal</a>
+          </div>
+        </div>
+        <a href="assets.html" class="nav-link-item">Assets</a>
+        <a href="#lab" class="nav-link-item">Lab</a>
       </div>
 
       <div class="nav-actions">
-        <!-- Live Scroll-Driven 24fps Timecode -->
-        <div class="nav-timecode" title="Scroll reel timecode (24fps)">
-          <span class="nav-timecode__rec" aria-hidden="true"></span>
-          <span id="nav-timecode-value">00:00:00:00</span>
-        </div>
-
         <button type="button" class="nav-search-btn" id="nav-search-btn" aria-label="Search archive (Command K)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -1537,26 +90,22 @@
         <a href="login.html" class="nav-login-btn" id="nav-login-btn">Log In</a>
 
         <div class="nav-user-menu" id="nav-user-menu" hidden>
-          <button type="button" class="nav-user-toggle" id="nav-user-toggle" aria-label="Account menu" aria-expanded="false">
+          <button type="button" class="nav-user-toggle" id="nav-user-toggle" aria-label="Account menu"
+            aria-expanded="false">
             <span id="nav-user-avatar">U</span>
           </button>
           <div class="nav-user-dropdown" id="nav-user-dropdown" role="menu">
             <div class="nav-user-email" id="nav-user-email">Signed in</div>
-            <a href="studio.html" class="nav-user-item" role="menuitem">Studio Workspace ↗</a>
-            <button type="button" class="nav-user-item nav-user-item--danger" id="nav-signout-btn" role="menuitem">Sign Out</button>
+            <a href="studio.html" class="nav-user-item" role="menuitem">Studio Workspace</a>
+            <button type="button" class="nav-user-item nav-user-item--danger" id="nav-signout-btn" role="menuitem">Sign
+              Out</button>
           </div>
         </div>
 
-        <a href="studio.html" class="nav-studio-btn">
-          <span>Studio</span>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
-        </a>
-
-        <button type="button" class="nav-hamburger-btn" id="nav-hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="nav-hamburger-btn" id="nav-hamburger-btn" aria-label="Toggle Menu"
+          aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4" y1="8" x2="20" y2="8"></line>
             <line x1="4" y1="16" x2="20" y2="16"></line>
           </svg>
@@ -1571,12 +120,22 @@
 
   <!-- Mobile Sheet -->
   <div class="mobile-glass-sheet" id="mobile-glass-sheet" role="navigation" aria-label="Mobile Navigation">
-    <a href="#archive" class="mobile-glass-link is-active" data-pillar="all">All Notes <span class="mono-label">06</span></a>
-    <a href="#archive" class="mobile-glass-link" data-pillar="video">Video &amp; Motion <span class="mono-label">02</span></a>
-    <a href="#archive" class="mobile-glass-link" data-pillar="coding">Frontend <span class="mono-label">02</span></a>
-    <a href="#archive" class="mobile-glass-link" data-pillar="audio">Audio Sync <span class="mono-label">01</span></a>
-    <a href="#archive" class="mobile-glass-link" data-pillar="workflow">Workflows <span class="mono-label">01</span></a>
-    <a href="#manifesto" class="mobile-glass-link">Studio Manifesto <span class="mono-label">↗</span></a>
+    <a href="#about" class="mobile-glass-link">About Splice <span class="mono-label">00</span></a>
+    <a href="notes/craft-theory.html" class="mobile-glass-link">Craft &amp; Theory <span
+        class="mono-label">01</span></a>
+    <a href="notes/cinematography.html" class="mobile-glass-link">Cinematography <span class="mono-label">02</span></a>
+    <a href="notes/post-editing.html" class="mobile-glass-link">Post &amp; Editing <span
+        class="mono-label">03</span></a>
+    <a href="notes/motion-vfx.html" class="mobile-glass-link">Motion &amp; VFX <span class="mono-label">04</span></a>
+    <a href="notes/brand-graphic.html" class="mobile-glass-link">Brand Graphic <span class="mono-label">05</span></a>
+    <a href="notes/creative-code.html" class="mobile-glass-link">Creative Code <span class="mono-label">06</span></a>
+    <a href="notes/marketing-strategic.html" class="mobile-glass-link">Marketing &amp; Strategic <span
+        class="mono-label">07</span></a>
+    <a href="notes/live-production.html" class="mobile-glass-link">Live Production <span
+        class="mono-label">08</span></a>
+    <a href="notes/practice-legal.html" class="mobile-glass-link">Practice &amp; Legal <span
+        class="mono-label">09</span></a>
+    <a href="assets.html" class="mobile-glass-link">Downloadable Assets <span class="mono-label">↓</span></a>
     <a href="login.html" class="mobile-glass-link" id="mobile-auth-link">Log In <span class="mono-label">→</span></a>
   </div>
 
@@ -1607,16 +166,15 @@
       <div class="hero-desk__frame">
 
         <!-- Draggable Physical Studio Stickers -->
-        <div class="studio-sticker sticker-varsity" title="Drag me around the desk!">
-          <span class="sticker-varsity__top">SPLICE</span>
-          <span class="sticker-varsity__ribbon">ACADEMY</span>
+        <div class="studio-sticker sticker-logo" title="Drag me around the desk!">
+          <img src="assets/Logo.png" alt="Splice Academy" class="sticker-logo__img" draggable="false">
         </div>
         <div class="studio-sticker sticker-fps" title="Drag me around the desk!">24 FPS · CUT</div>
         <div class="studio-sticker sticker-lufs" title="Drag me around the desk!">-14 LUFS · SYNC</div>
 
         <div class="hero-top-row">
-          <span class="desk-stamp">EZ STUDIO · OPEN EDIT BENCH</span>
-          <span class="hand-callout">psst — drag the stickers or scrub the cut below ↓</span>
+          <span class="desk-stamp">SPAC · OPEN CREATIVE ARCHIVE</span>
+          <span class="hand-callout">psst — drag the stickers around the desk ↗</span>
         </div>
 
         <div class="hero-headline-wrap">
@@ -1628,10 +186,12 @@
 
           <div class="hero-sub-row">
             <p class="hero-lead">
-              A creative workbench for editors, sound nerds, and frontend builders. <strong>No paywalled fluff</strong>—just real timelines, audio fixes, and copy-ready code recipes you can actually poke at.
+              A creative workbench for filmmakers, designers, editors, and frontend builders. <strong>No paywalled
+                fluff</strong>—just real field notes, workflows, and copy-ready recipes organized across nine studio
+              disciplines.
             </p>
             <div class="hero-cta-group">
-              <a href="#archive" class="btn-chunky">Dig into the notes ↓</a>
+              <a href="#sections" class="btn-chunky">Explore 9 sections ↓</a>
               <button type="button" class="btn-chunky btn-chunky--ghost" id="hero-search-trigger">
                 <span>Quick find</span>
                 <span class="kbd-shortcut">⌘K</span>
@@ -1639,271 +199,860 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- PLAYABLE MINI EDIT BENCH (Scrubbable Timeline + Live Monitor + Splice Button) -->
-        <div class="edit-bench" aria-label="Interactive Splice Academy workflow sandbox">
-          <div class="edit-bench__top">
-            <div class="stage-jumps" role="group" aria-label="Jump to workflow stage">
-              <button type="button" class="stage-jump-btn" data-stage="raw" data-pct="12">01 Raw Log</button>
-              <button type="button" class="stage-jump-btn is-active" data-stage="grade" data-pct="38">02 Grade</button>
-              <button type="button" class="stage-jump-btn" data-stage="audio" data-pct="64">03 Audio</button>
-              <button type="button" class="stage-jump-btn" data-stage="ship" data-pct="88">04 Web Ship</button>
+    <!-- ====================================================================
+         ABOUT SPLICE ACADEMY — TACTILE STUDIO DOSSIER
+         ==================================================================== -->
+    <section class="about-section container" id="about">
+      <div class="about-grid">
+        <div class="about-copy">
+          <span class="mono-label about-eyebrow">00 / About Splice Academy</span>
+          <h2 class="about-heading">
+            One open studio desk for people who <span class="about-brush">shoot, cut, design &amp; ship.</span>
+          </h2>
+          <p class="about-body">
+            Modern creative work refuses to stay inside one box. One afternoon you're exposing 10-bit camera log or
+            nudging a boom track into phase; the next morning you're refining a Swiss brand grid or tuning a 60fps CSS
+            spring.
+          </p>
+          <p class="about-body">
+            <strong>Splice Academy</strong> is a living creative field manual—built to replace fragmented playlists and
+            ad-heavy tutorials with calm, practical breakdowns you can bookmark, pin, and drop straight into real
+            projects.
+          </p>
+
+          <div class="about-stamps">
+            <div class="about-stamp">
+              <span class="about-stamp__num">09</span>
+              <span class="about-stamp__lbl">Dedicated Sections</span>
             </div>
-            <span class="mono-label" id="splice-cut-status">Scrub playhead or drop a splice cut</span>
+            <div class="about-stamp">
+              <span class="about-stamp__num">MIT</span>
+              <span class="about-stamp__lbl">Open Code Recipes</span>
+            </div>
+            <div class="about-stamp">
+              <span class="about-stamp__num">0%</span>
+              <span class="about-stamp__lbl">Ads or Paywalls</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Stacked Studio Cards Collage -->
+        <div class="about-collage" aria-label="Three creative lenses of Splice Academy">
+          <span class="about-hand-note font-hand">how the desk comes together ↓</span>
+
+          <article class="dossier-card dossier-card--paper">
+            <span class="tape-strip tape-strip--salmon" aria-hidden="true"></span>
+            <span class="dossier-card__tag">LENS 01 · PICTURE &amp; MOTION</span>
+            <h3 class="dossier-card__title">Frames that breathe.</h3>
+            <p class="dossier-card__desc">Craft &amp; Theory, Cinematography, Post &amp; Editing, and Motion &amp;
+              VFX—from sensor exposure to the final frame cut.</p>
+          </article>
+
+          <article class="dossier-card dossier-card--berry">
+            <span class="tape-strip tape-strip--cream" aria-hidden="true"></span>
+            <span class="dossier-card__tag">LENS 02 · IDENTITY &amp; INTERACTION</span>
+            <h3 class="dossier-card__title">Design you can feel.</h3>
+            <p class="dossier-card__desc">Brand Graphic and Creative Code working hand in hand—typography, tactile
+              grids, and responsive motion on the web.</p>
+          </article>
+
+          <article class="dossier-card dossier-card--dark">
+            <span class="tape-strip tape-strip--gray" aria-hidden="true"></span>
+            <span class="dossier-card__tag">LENS 03 · REAL-WORLD DELIVERY</span>
+            <h3 class="dossier-card__title">Built to ship cleanly.</h3>
+            <p class="dossier-card__desc">Marketing &amp; Strategic, Live Production, and Practice &amp; Legal—the
+              studio habits, sound setups, and rights that protect your craft.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SOFTWARE & LANGUAGES LOGO CAROUSEL (PURE LOGOS ONLY)
+         Swap or add more <div class="software-logo-tile"> items anytime
+         ==================================================================== -->
+    <section class="software-band" id="software" aria-label="Software and languages covered" data-reveal="fade-up">
+      <div class="software-marquee">
+        <div class="software-marquee__track">
+          <!-- Set 1 (10 logos: Adobe + HTML & CSS) -->
+          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-label="Adobe Premiere Pro">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5">
+              </rect>
+              <path
+                d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z"
+                fill="#9999FF"></path>
+              <path
+                d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z"
+                fill="#9999FF"></path>
+            </svg>
           </div>
 
-          <div class="bench-grid">
-            <!-- Left: Live Monitor -->
-            <div class="bench-monitor monitor--grade" id="bench-monitor">
-              <div class="monitor-hud">
-                <span id="bench-stage-badge">STAGE 02 · COLOR GRADE</span>
-                <span id="bench-timecode">00:00:24:04</span>
-              </div>
+          <div class="software-logo-tile" title="Adobe After Effects" aria-label="Adobe After Effects">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5">
+              </rect>
+              <path
+                d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z"
+                fill="#9A9BFF"></path>
+              <path
+                d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z"
+                fill="#9A9BFF"></path>
+            </svg>
+          </div>
 
-              <div class="monitor-center">
-                <h2 class="monitor-title" id="bench-stage-title">DaVinci Resolve · ACEScct → Rec.709</h2>
-                <p class="monitor-caption" id="bench-stage-caption">
-                  Rich shadows, balanced skin tones, and subtle halation locked to the brand palette.
-                </p>
-                <div class="monitor-waves" aria-hidden="true">
-                  <span style="animation-delay:0.05s"></span>
-                  <span style="animation-delay:0.15s"></span>
-                  <span style="animation-delay:0.25s"></span>
-                  <span style="animation-delay:0.1s"></span>
-                  <span style="animation-delay:0.35s"></span>
-                  <span style="animation-delay:0.2s"></span>
-                  <span style="animation-delay:0.4s"></span>
-                  <span style="animation-delay:0.12s"></span>
-                  <span style="animation-delay:0.3s"></span>
-                  <span style="animation-delay:0.08s"></span>
-                  <span style="animation-delay:0.22s"></span>
-                  <span style="animation-delay:0.18s"></span>
-                </div>
-              </div>
+          <div class="software-logo-tile" title="Adobe Photoshop" aria-label="Adobe Photoshop">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#0B1E36" stroke="#31A8FF" stroke-width="2.5">
+              </rect>
+              <path
+                d="M13.5 33V15H20.8C24.8 15 27.2 17.2 27.2 20.8C27.2 24.4 24.7 26.6 20.7 26.6H17.1V33H13.5ZM17.1 23.6H20.3C22.3 23.6 23.5 22.6 23.5 20.8C23.5 19 22.3 18 20.3 18H17.1V23.6Z"
+                fill="#31A8FF"></path>
+              <path
+                d="M33.6 33.3C30.8 33.3 28.8 32.3 27.7 31L29.5 28.7C30.6 29.7 32 30.4 33.7 30.4C35.2 30.4 36.1 29.9 36.1 29C36.1 28.2 35.4 27.8 33.4 27.4C30.1 26.7 28.3 25.6 28.3 23.2C28.3 20.9 30.4 19.5 33.4 19.5C35.8 19.5 37.6 20.3 38.8 21.5L37.1 23.8C36.1 22.9 34.8 22.3 33.4 22.3C32.1 22.3 31.4 22.8 31.4 23.5C31.4 24.2 32.1 24.6 34.2 25.1C37.4 25.7 39.2 26.8 39.2 29.2C39.2 31.8 37 33.3 33.6 33.3Z"
+                fill="#31A8FF"></path>
+            </svg>
+          </div>
 
-              <div class="monitor-code-strip" id="bench-stage-code">
-                node_04: CST(S-Gamut3 -&gt; ACEScct) -&gt; SplitTone(Berry/Salmon)
-              </div>
-            </div>
+          <div class="software-logo-tile" title="Adobe Illustrator" aria-label="Adobe Illustrator">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#2B1206" stroke="#FF9A00" stroke-width="2.5">
+              </rect>
+              <path d="M19.8 15H23.6L30 33H26.2L24.8 28.8H18.4L17 33H13.4L19.8 15ZM19.3 25.8H23.9L21.6 18.8L19.3 25.8Z"
+                fill="#FF9A00"></path>
+              <rect x="32.2" y="19.8" width="3.5" height="13.2" rx="0.8" fill="#FF9A00"></rect>
+              <circle cx="34" cy="16.2" r="2.1" fill="#FF9A00"></circle>
+            </svg>
+          </div>
 
-            <!-- Right: Scrubbable Multi-Track Timeline -->
-            <div class="bench-timeline-panel">
-              <div class="timeline-stage">
-                <div class="timeline-ruler" aria-hidden="true">
-                  <span>00:00</span>
-                  <span>00:20</span>
-                  <span>00:40</span>
-                  <span>01:00</span>
-                </div>
+          <div class="software-logo-tile" title="HTML5" aria-label="HTML5">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
+              <path
+                d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
+                fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z"
+                fill="#FFFFFF"></path>
+            </svg>
+          </div>
 
-                <div class="tracks-canvas">
-                  <div class="bench-playhead" id="bench-playhead"></div>
-                  <div class="splice-marks-layer" id="splice-marks-layer"></div>
+          <div class="software-logo-tile" title="CSS3" aria-label="CSS3">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
+              <path
+                d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
+                fill="#EBEBEB"></path>
+              <path
+                d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z"
+                fill="#FFFFFF"></path>
+            </svg>
+          </div>
 
-                  <div class="mini-track">
-                    <span class="mini-track__lbl">V1</span>
-                    <div class="t-clip t-clip--raw">S-Log3_Raw</div>
-                    <div class="t-clip t-clip--grade">ACES_Grade</div>
-                  </div>
-                  <div class="mini-track">
-                    <span class="mini-track__lbl">A1</span>
-                    <div class="t-clip t-clip--audio">Lav + Boom Sync (-14 LUFS)</div>
-                  </div>
-                  <div class="mini-track">
-                    <span class="mini-track__lbl">DOM</span>
-                    <div class="t-clip t-clip--raw" style="flex: 0.9;">AV1 Encode</div>
-                    <div class="t-clip t-clip--ship" style="flex: 1.1;">&lt;video /&gt; + Scroll</div>
-                  </div>
-                </div>
-              </div>
+          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-label="Adobe Premiere Pro">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5">
+              </rect>
+              <path
+                d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z"
+                fill="#9999FF"></path>
+              <path
+                d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z"
+                fill="#9999FF"></path>
+            </svg>
+          </div>
 
-              <div class="scrubber-controls">
-                <input
-                  type="range"
-                  id="timeline-scrubber"
-                  class="timeline-range"
-                  min="0"
-                  max="100"
-                  value="38"
-                  aria-label="Scrub workflow timeline"
-                >
-                <div class="scrubber-bottom-bar">
-                  <button type="button" class="btn-splice-cut" id="btn-splice-cut">✂ Drop splice cut</button>
-                  <span class="mono-label">Drag slider to scrub</span>
-                </div>
-              </div>
-            </div>
+          <div class="software-logo-tile" title="Adobe After Effects" aria-label="Adobe After Effects">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5">
+              </rect>
+              <path
+                d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z"
+                fill="#9A9BFF"></path>
+              <path
+                d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z"
+                fill="#9A9BFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="HTML5" aria-label="HTML5">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
+              <path
+                d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
+                fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z"
+                fill="#FFFFFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="CSS3" aria-label="CSS3">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
+              <path
+                d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
+                fill="#EBEBEB"></path>
+              <path
+                d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z"
+                fill="#FFFFFF"></path>
+            </svg>
+          </div>
+
+          <!-- Set 2 (Seamless infinite loop mirror) -->
+          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5"></rect>
+              <path d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z" fill="#9999FF"></path>
+              <path d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z" fill="#9999FF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="Adobe After Effects" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5"></rect>
+              <path d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z" fill="#9A9BFF"></path>
+              <path d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z" fill="#9A9BFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="Adobe Photoshop" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#0B1E36" stroke="#31A8FF" stroke-width="2.5"></rect>
+              <path d="M13.5 33V15H20.8C24.8 15 27.2 17.2 27.2 20.8C27.2 24.4 24.7 26.6 20.7 26.6H17.1V33H13.5ZM17.1 23.6H20.3C22.3 23.6 23.5 22.6 23.5 20.8C23.5 19 22.3 18 20.3 18H17.1V23.6Z" fill="#31A8FF"></path>
+              <path d="M33.6 33.3C30.8 33.3 28.8 32.3 27.7 31L29.5 28.7C30.6 29.7 32 30.4 33.7 30.4C35.2 30.4 36.1 29.9 36.1 29C36.1 28.2 35.4 27.8 33.4 27.4C30.1 26.7 28.3 25.6 28.3 23.2C28.3 20.9 30.4 19.5 33.4 19.5C35.8 19.5 37.6 20.3 38.8 21.5L37.1 23.8C36.1 22.9 34.8 22.3 33.4 22.3C32.1 22.3 31.4 22.8 31.4 23.5C31.4 24.2 32.1 24.6 34.2 25.1C37.4 25.7 39.2 26.8 39.2 29.2C39.2 31.8 37 33.3 33.6 33.3Z" fill="#31A8FF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="Adobe Illustrator" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#2B1206" stroke="#FF9A00" stroke-width="2.5"></rect>
+              <path d="M19.8 15H23.6L30 33H26.2L24.8 28.8H18.4L17 33H13.4L19.8 15ZM19.3 25.8H23.9L21.6 18.8L19.3 25.8Z" fill="#FF9A00"></path>
+              <rect x="32.2" y="19.8" width="3.5" height="13.2" rx="0.8" fill="#FF9A00"></rect>
+              <circle cx="34" cy="16.2" r="2.1" fill="#FF9A00"></circle>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="HTML5" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
+              <path d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z" fill="#FFFFFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="CSS3" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
+              <path d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z" fill="#FFFFFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5"></rect>
+              <path d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z" fill="#9999FF"></path>
+              <path d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z" fill="#9999FF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="Adobe After Effects" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5"></rect>
+              <path d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z" fill="#9A9BFF"></path>
+              <path d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z" fill="#9A9BFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="HTML5" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
+              <path d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z" fill="#FFFFFF"></path>
+            </svg>
+          </div>
+
+          <div class="software-logo-tile" title="CSS3" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
+              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
+              <path d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
+              <path d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z" fill="#FFFFFF"></path>
+            </svg>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         KINETIC GAFFER-TAPE RIBBON
+         TESTIMONIALS — PINNED NOTES FROM THE COMMUNITY
+         ==================================================================== -->
+    <section class="testimonials-section container" id="testimonials">
+      <div class="testimonials-header" data-reveal="fade-up">
+        <div>
+          <span class="mono-label testimonials-eyebrow">01 / Voices from the Desk</span>
+          <h2 class="section-title-big">Creatives who keep it open.</h2>
+        </div>
+        <span class="testimonials-hand font-hand">notes taped right off the studio wall ↗</span>
+      </div>
+
+      <div class="testimonials-grid">
+        <article class="testimonial-card" data-reveal="tilt-in" data-delay="0">
+          <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
+          <span class="testimonial-quote-mark" aria-hidden="true">“</span>
+          <p class="testimonial-quote">
+            Finally a place where I can grab a clean camera-log workflow and an HTML5 video export recipe in the same
+            five minutes—without sitting through a 20-minute sponsor read.
+          </p>
+          <footer class="testimonial-author">
+            <span class="testimonial-avatar testimonial-avatar--salmon" aria-hidden="true">AR</span>
+            <div>
+              <strong class="testimonial-name">Aiman Razif</strong>
+              <span class="testimonial-role">Commercial Editor · Premiere &amp; Resolve</span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="testimonial-card testimonial-card--paper" data-reveal="tilt-in" data-delay="120">
+          <span class="tape-strip tape-strip--salmon" aria-hidden="true"></span>
+          <span class="testimonial-quote-mark" aria-hidden="true">“</span>
+          <p class="testimonial-quote">
+            The way Splice bridges After Effects easing curves and actual CSS spring code completely changed how I hand
+            off motion prototypes. I keep half the notes pinned in my workspace.
+          </p>
+          <footer class="testimonial-author">
+            <span class="testimonial-avatar testimonial-avatar--berry" aria-hidden="true">NK</span>
+            <div>
+              <strong class="testimonial-name">Nadia Khairul</strong>
+              <span class="testimonial-role">Motion &amp; Brand Designer · Ae &amp; Ai</span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="testimonial-card testimonial-card--violet" data-reveal="tilt-in" data-delay="240">
+          <span class="tape-strip tape-strip--cream" aria-hidden="true"></span>
+          <span class="testimonial-quote-mark" aria-hidden="true">“</span>
+          <p class="testimonial-quote">
+            It feels like borrowing the sharpest notebook in the studio. Tactile, straight to the point, and the free
+            LUT and SFX packs actually hold up on real client shoots.
+          </p>
+          <footer class="testimonial-author">
+            <span class="testimonial-avatar testimonial-avatar--dark" aria-hidden="true">DL</span>
+            <div>
+              <strong class="testimonial-name">Daniel Lim</strong>
+              <span class="testimonial-role">Creative Developer · HTML, CSS &amp; Audio</span>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         KINETIC GAFFER-TAPE RIBBON (INFINITE CAROUSEL)
          ==================================================================== -->
     <div class="tape-marquee-band" aria-hidden="true">
       <div class="tape-marquee-track">
         <span>FRAMES · FREQUENCIES · FRONTEND</span>
         <span>✂</span>
-        <span>REAL TIMELINES, ZERO FLUFF</span>
+        <span>NINE STUDIO SECTIONS</span>
         <span>✂</span>
-        <span>DAVINCI RESOLVE · WEB AUDIO · GSAP · SANITY</span>
+        <span>CINEMATOGRAPHY · EDITING · MOTION · BRAND · CODE</span>
         <span>✂</span>
-        <span>MIT CODE RECIPES</span>
+        <span>PIN YOUR FAVORITE FIELD NOTES</span>
         <span>✂</span>
         <span>FRAMES · FREQUENCIES · FRONTEND</span>
         <span>✂</span>
-        <span>REAL TIMELINES, ZERO FLUFF</span>
+        <span>NINE STUDIO SECTIONS</span>
         <span>✂</span>
-        <span>DAVINCI RESOLVE · WEB AUDIO · GSAP · SANITY</span>
+        <span>CINEMATOGRAPHY · EDITING · MOTION · BRAND · CODE</span>
         <span>✂</span>
-        <span>MIT CODE RECIPES</span>
+        <span>PIN YOUR FAVORITE FIELD NOTES</span>
         <span>✂</span>
       </div>
     </div>
 
     <!-- ====================================================================
-         PINNED NOTES PINBOARD (TACTILE CARDS + PEELING CORNERS)
+         UNIFIED ARCHIVE: COMPACT TITLE-ONLY PINNED NOTES + TACTILE 9 SECTIONS
          ==================================================================== -->
     <section class="archive-section container" id="archive">
-      <div class="archive-header">
+      <div class="archive-header" data-reveal="fade-up">
         <div>
-          <span class="mono-label">01 / Studio Pinboard</span>
-          <h2 class="section-title-big">Pinned Field Notes</h2>
+          <span class="mono-label">02 / The Archive</span>
+          <h2 class="section-title-big">Browse by Section</h2>
         </div>
-        <span class="mono-label" id="archive-count">06 NOTES</span>
+        <span class="archive-hand-note font-hand">pick a lane, pin your faves inside ↓</span>
       </div>
 
-      <div class="filter-keycaps" role="group" aria-label="Filter notes by discipline">
-        <button type="button" class="filter-keycap is-active" data-pillar="all" aria-pressed="true">All Notes</button>
-        <button type="button" class="filter-keycap" data-pillar="video" aria-pressed="false">
-          <span class="pillar-swatch swatch-video"></span>Video &amp; Motion
-        </button>
-        <button type="button" class="filter-keycap" data-pillar="coding" aria-pressed="false">
-          <span class="pillar-swatch swatch-coding"></span>Frontend
-        </button>
-        <button type="button" class="filter-keycap" data-pillar="audio" aria-pressed="false">
-          <span class="pillar-swatch swatch-audio"></span>Audio Sync
-        </button>
-        <button type="button" class="filter-keycap" data-pillar="workflow" aria-pressed="false">
-          <span class="pillar-swatch swatch-workflow"></span>Workflows
-        </button>
+      <!-- Compact Admin-Pinned Notes Strip (Title Only — Never Overpowers Sections) -->
+      <div class="pinned-strip-wrap">
+        <div class="pinned-strip__head">
+          <span class="mono-label archive-subbar__title">📌 Pinned Notes</span>
+          <span class="mono-label" id="archive-count">03 PINNED</span>
+        </div>
+
+        <div class="pinboard-grid pinned-tickets-row">
+          <a href="#entry-camera-log" class="pinned-ticket pinned-ticket--paper" data-pillar="post-editing"
+            data-note-id="entry-camera-log">
+            <span class="pinned-ticket__pin" aria-hidden="true">📌</span>
+            <span class="pinned-ticket__title">From Camera Log to Web-Ready Video Component</span>
+            <span class="pinned-ticket__arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="#entry-audio-cuts" class="pinned-ticket" data-pillar="creative-code" data-note-id="entry-audio-cuts">
+            <span class="pinned-ticket__pin" aria-hidden="true">📌</span>
+            <span class="pinned-ticket__title">Matching Audio Cuts with Interactive Scroll Timelines</span>
+            <span class="pinned-ticket__arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="#entry-shiki-code" class="pinned-ticket pinned-ticket--berry" data-pillar="creative-code"
+            data-note-id="entry-shiki-code">
+            <span class="pinned-ticket__pin" aria-hidden="true">📌</span>
+            <span class="pinned-ticket__title">Zero-JS Syntax Highlighting with Shiki &amp; Portable Text</span>
+            <span class="pinned-ticket__arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
-      <div class="pinboard-grid">
-        <!-- Card 1 (Warm Paper Hero Card) -->
-        <a href="#entry-camera-log" class="pinned-card pinned-card--paper" data-pillar="video" data-note-id="entry-camera-log">
-          <span class="tape-strip tape-strip--salmon" style="--tape-tilt: -3deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch swatch-video"></span>Video &amp; Motion</span>
-              <span class="card-id">SPAC-014</span>
+      <!-- Organic, Imperfect, Mixed-Material 9-Section Pinboard -->
+      <div class="sections-directory" id="sections">
+        <div class="directory-grid">
+          <a href="notes/craft-theory.html" class="dir-card">
+            <span class="tape-strip tape-strip--salmon dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--salmon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <line x1="9" y1="4" x2="9" y2="20"></line>
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                </svg>
+              </div>
+              <span class="dir-card__num">01</span>
             </div>
-            <h3 class="pinned-card__title">From Camera Log to Web-Ready Video Component</h3>
-            <p class="pinned-card__summary">
-              DaVinci Resolve ACES color transforms, clean AV1 &amp; H.264 ladders, and zero-shift HTML5 playback.
-            </p>
-          </div>
-          <div class="pinned-card__meta">
-            <span>12 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
-          </div>
-        </a>
+            <h3 class="dir-card__title">Craft &amp; Theory</h3>
+            <p class="dir-card__desc">Visual storytelling, rhythm, eye-trace continuity, and framing fundamentals.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
 
-        <!-- Card 2 -->
-        <a href="#entry-audio-cuts" class="pinned-card" data-pillar="coding" data-note-id="entry-audio-cuts">
-          <span class="tape-strip tape-strip--berry" style="--tape-tilt: 2deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch swatch-coding"></span>Frontend</span>
-              <span class="card-id">SPAC-013</span>
+          <a href="notes/cinematography.html" class="dir-card dir-card--paper">
+            <span class="tape-strip tape-strip--salmon dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--salmon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z"></path>
+                  <rect x="1" y="5" width="15" height="14" rx="2"></rect>
+                </svg>
+              </div>
+              <span class="dir-card__num">02</span>
             </div>
-            <h3 class="pinned-card__title">Matching Audio Cuts with Interactive Scroll Timelines</h3>
-            <p class="pinned-card__summary">
-              Borrow edit-bay timing: sync beat markers from your NLE straight to GSAP ScrollTrigger pins at 60fps.
-            </p>
-          </div>
-          <div class="pinned-card__meta">
-            <span>8 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
-          </div>
-        </a>
+            <h3 class="dir-card__title">Cinematography</h3>
+            <p class="dir-card__desc">Log exposure, false color, lighting ratios, lenses, and on-set camera craft.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
 
-        <!-- Card 3 -->
-        <a href="#entry-dialogue-norm" class="pinned-card" data-pillar="audio" data-note-id="entry-dialogue-norm">
-          <span class="tape-strip tape-strip--gray" style="--tape-tilt: -2deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch swatch-audio"></span>Audio Sync</span>
-              <span class="card-id">SPAC-012</span>
+          <a href="notes/post-editing.html" class="dir-card">
+            <span class="tape-strip tape-strip--cream dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--salmon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                  <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                  <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <span class="dir-card__num">03</span>
             </div>
-            <h3 class="pinned-card__title">Dialogue Normalization &amp; Multi-Mic Phase Alignment</h3>
-            <p class="pinned-card__summary">
-              Stop hollow boom-plus-lav recordings in 3 minutes flat and hit clean -14 LUFS web loudness.
-            </p>
-          </div>
-          <div class="pinned-card__meta">
-            <span>15 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
-          </div>
-        </a>
+            <h3 class="dir-card__title">Post &amp; Editing</h3>
+            <p class="dir-card__desc">Timeline assembly, match cuts, ACES color pipelines, and crisp web exports.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
 
-        <!-- Card 4 -->
-        <a href="#entry-sanity-r2" class="pinned-card" data-pillar="workflow" data-note-id="entry-sanity-r2">
-          <span class="tape-strip tape-strip--violet" style="--tape-tilt: 3deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch swatch-workflow"></span>Workflows</span>
-              <span class="card-id">SPAC-011</span>
+          <a href="notes/motion-vfx.html" class="dir-card">
+            <span class="tape-strip tape-strip--berry dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--berry" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 19c4 0 5-14 9-14s5 14 9 14"></path>
+                  <circle cx="12" cy="5" r="2"></circle>
+                </svg>
+              </div>
+              <span class="dir-card__num">04</span>
             </div>
-            <h3 class="pinned-card__title">Zero-Egress Media Pipelines with Sanity &amp; Cloudflare R2</h3>
-            <p class="pinned-card__summary">
-              Serve heavy studio video clips for pennies with R2 buckets, Sanity TypeGen, and instant webhooks.
-            </p>
-          </div>
-          <div class="pinned-card__meta">
-            <span>6 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
-          </div>
-        </a>
+            <h3 class="dir-card__title">Motion &amp; VFX</h3>
+            <p class="dir-card__desc">Speed graph easing, spring physics, kinetic typography, and compositing.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
 
-        <!-- Card 5 (Berry Pop Card) -->
-        <a href="#entry-shiki-code" class="pinned-card pinned-card--berry" data-pillar="coding" data-note-id="entry-shiki-code">
-          <span class="tape-strip tape-strip--cream" style="--tape-tilt: -2.5deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch" style="background: var(--color-paper);"></span>Frontend</span>
-              <span class="card-id">SPAC-010</span>
+          <a href="notes/brand-graphic.html" class="dir-card">
+            <span class="tape-strip tape-strip--cream dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--berry" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                  <circle cx="11" cy="11" r="2"></circle>
+                </svg>
+              </div>
+              <span class="dir-card__num">05</span>
             </div>
-            <h3 class="pinned-card__title">Zero-JS Syntax Highlighting with Shiki &amp; Portable Text</h3>
-            <p class="pinned-card__summary">
-              Render crisp TextMate-accurate code snippets on the server with tactile one-click copy controls.
-            </p>
-          </div>
-          <div class="pinned-card__meta">
-            <span>9 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
-          </div>
-        </a>
+            <h3 class="dir-card__title">Brand Graphic</h3>
+            <p class="dir-card__desc">Identity systems, Swiss grids, typography hierarchies, and tactile print/UI.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
 
-        <!-- Card 6 -->
-        <a href="#entry-match-cutting" class="pinned-card" data-pillar="video" data-note-id="entry-match-cutting">
-          <span class="tape-strip tape-strip--salmon" style="--tape-tilt: 1.5deg;" aria-hidden="true"></span>
-          <div>
-            <div class="pinned-card__head">
-              <span class="card-pillar"><span class="pillar-swatch swatch-video"></span>Video &amp; Motion</span>
-              <span class="card-id">SPAC-009</span>
+          <a href="notes/creative-code.html" class="dir-card dir-card--berry">
+            <span class="tape-strip tape-strip--cream dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--light" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                  <line x1="14" y1="4" x2="10" y2="20"></line>
+                </svg>
+              </div>
+              <span class="dir-card__num">06</span>
             </div>
-            <h3 class="pinned-card__title">Visual Cadence, Eye-Trace, and Match Cutting Mechanics</h3>
-            <p class="pinned-card__summary">
-              Why a great jump cut and a great UI spring feel identical—and how to design motion people feel.
+            <h3 class="dir-card__title">Creative Code</h3>
+            <p class="dir-card__desc">Interactive frontend architecture, scroll choreography, audio sync, and Shiki.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
+
+          <a href="notes/marketing-strategic.html" class="dir-card dir-card--violet">
+            <span class="tape-strip tape-strip--salmon dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--light" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+              </div>
+              <span class="dir-card__num">07</span>
+            </div>
+            <h3 class="dir-card__title">Marketing &amp; Strategic</h3>
+            <p class="dir-card__desc">Launch hooks, creative positioning, storytelling frameworks, and distribution.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
+
+          <a href="notes/live-production.html" class="dir-card">
+            <span class="tape-strip tape-strip--gray dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--gray" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </div>
+              <span class="dir-card__num">08</span>
+            </div>
+            <h3 class="dir-card__title">Live Production</h3>
+            <p class="dir-card__desc">Dialogue sync, multi-mic phase alignment, live switching, and field audio.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
+
+          <a href="notes/practice-legal.html" class="dir-card">
+            <span class="tape-strip tape-strip--violet dir-tape" aria-hidden="true"></span>
+            <div class="dir-card__top">
+              <div class="dir-icon dir-icon--violet" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <span class="dir-card__num">09</span>
+            </div>
+            <h3 class="dir-card__title">Practice &amp; Legal</h3>
+            <p class="dir-card__desc">Cloud pipelines, project scoping, MIT code licensing, and media rights.</p>
+            <span class="dir-card__arrow">Explore section →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FEATURED DOWNLOADABLE ASSETS BAND (DOTTED STUDIO SHELF)
+         ==================================================================== -->
+    <section class="assets-band" id="assets">
+      <div class="container">
+        <div class="assets-header" data-reveal="fade-up">
+          <div>
+            <span class="mono-label assets-eyebrow">03 / Featured Resource Vault</span>
+            <h2 class="section-title-big">Pinned Assets</h2>
+            <p class="assets-lead">
+              Hand-picked LUT packs, sound kits, and templates pinned from the vault—open the full library for
+              everything else.
             </p>
           </div>
-          <div class="pinned-card__meta">
-            <span>14 min read</span>
-            <span class="card-open-cue">Open note ↗</span>
+          <div class="assets-header__actions">
+            <span class="mono-label" id="assets-count">03 FEATURED</span>
+            <a href="assets.html" class="btn-chunky">Browse all assets →</a>
           </div>
-        </a>
+        </div>
+
+        <div class="assets-grid" id="assets-grid">
+          <article class="asset-card asset-card--paper">
+            <span class="tape-strip tape-strip--salmon" aria-hidden="true"></span>
+            <div>
+              <div class="asset-card__top">
+                <span class="asset-cat-pill">★ LUTs</span>
+                <span class="asset-spec-tag">CUBE / ZIP · 14 MB</span>
+              </div>
+              <h3 class="asset-card__title">S-Log3 → Rec.709 Base LUT Pack</h3>
+              <p class="asset-card__desc">
+                Three clean technical conversion LUTs plus a subtle film-print split-tone curve tuned for mirrorless
+                10-bit log footage.
+              </p>
+            </div>
+            <div class="asset-card__footer">
+              <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="asset-dl-btn">Download
+                via Drive ↗</a>
+            </div>
+          </article>
+
+          <article class="asset-card">
+            <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
+            <div>
+              <div class="asset-card__top">
+                <span class="asset-cat-pill">★ SFX &amp; Audio</span>
+                <span class="asset-spec-tag">WAV · 48kHz · 38 MB</span>
+              </div>
+              <h3 class="asset-card__title">Tactile UI &amp; Edit Bay SFX Kit</h3>
+              <p class="asset-card__desc">
+                42 crisp film-splice clicks, analog fader ticks, camera shutters, and subtle room-tone loops mastered to
+                -14 LUFS.
+              </p>
+            </div>
+            <div class="asset-card__footer">
+              <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="asset-dl-btn">Download
+                via Drive ↗</a>
+            </div>
+          </article>
+
+          <article class="asset-card">
+            <span class="tape-strip tape-strip--gray" aria-hidden="true"></span>
+            <div>
+              <div class="asset-card__top">
+                <span class="asset-cat-pill">★ Templates</span>
+                <span class="asset-spec-tag">FIG / PDF · 19 MB</span>
+              </div>
+              <h3 class="asset-card__title">Editorial Swiss Grid &amp; Storyboard Deck</h3>
+              <p class="asset-card__desc">
+                Printable shot-list sheets, 16:9 storyboard frames, and 12-column web layout grids ready to duplicate.
+              </p>
+            </div>
+            <div class="asset-card__footer">
+              <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="asset-dl-btn">Download
+                via Drive ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CREATIVE LAB / INTERACTIVE EXPERIMENTS (UNDER MAINTENANCE)
+         ==================================================================== -->
+    <section class="lab-section container" id="lab">
+      <div class="lab-bench" data-reveal="fade-up">
+        <div class="lab-hazard-strip" aria-hidden="true"></div>
+
+        <div class="lab-top">
+          <div>
+            <span class="mono-label lab-eyebrow">04 / Interactive Playground</span>
+            <h2 class="section-title-big">Creative Lab &amp; Tools</h2>
+            <p class="lab-lead">
+              Hands-on mini experiments—color palette randomizers, easing curve testers, and framing overlays—built
+              right into the browser.
+            </p>
+          </div>
+
+          <div class="lab-maint-sticker">
+            <span class="lab-maint-sticker__badge">UNDER MAINTENANCE</span>
+            <span class="lab-maint-sticker__hand font-hand">currently tinkering in the backroom ✂</span>
+          </div>
+        </div>
+
+        <div class="lab-preview-grid">
+          <article class="lab-wip-card">
+            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
+            <span class="mono-label">TOOL 01</span>
+            <h3 class="lab-wip-card__title">Color Palette Randomizer</h3>
+            <p class="lab-wip-card__desc">Spin darkroom, cinema, and editorial palettes with live contrast checks and
+              CSS variable copy.</p>
+          </article>
+
+          <article class="lab-wip-card">
+            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
+            <span class="mono-label">TOOL 02</span>
+            <h3 class="lab-wip-card__title">Easing &amp; Spring Tester</h3>
+            <p class="lab-wip-card__desc">Compare cubic-bezier and spring curves side-by-side before pasting into CSS or
+              After Effects.</p>
+          </article>
+
+          <article class="lab-wip-card">
+            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
+            <span class="mono-label">TOOL 03</span>
+            <h3 class="lab-wip-card__title">Aspect &amp; Safe-Zone Guide</h3>
+            <p class="lab-wip-card__desc">Toggle 16:9, 9:16, and 2.39:1 framing overlays to plan multi-platform shoots
+              cleanly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CONTACT DESK (WHITE DOTTED DRAFTING BAND + AUTH-GATED FORM)
+         ==================================================================== -->
+    <section class="contact-band" id="contact">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-info">
+            <span class="mono-label contact-eyebrow">05 / Direct Dispatch</span>
+            <h2 class="section-title-big contact-heading">Drop a note on the desk.</h2>
+            <p class="contact-lead">
+              Have a workflow question, want to suggest a field note, or request a resource pack? Sign in with your
+              Splice Academy account and send a message straight to the desk.
+            </p>
+
+            <div class="contact-meta-card">
+              <span class="tape-strip tape-strip--gray" aria-hidden="true"></span>
+              <div class="contact-meta-row">
+                <span class="mono-label">ACCESS</span>
+                <span class="contact-meta-val">Signed-in members</span>
+              </div>
+              <div class="contact-meta-row">
+                <span class="mono-label">DELIVERY</span>
+                <span class="contact-meta-val">Preview mode (offline)</span>
+              </div>
+              <div class="contact-meta-row">
+                <span class="mono-label">VALIDATION</span>
+                <span class="contact-meta-val">Live client checks</span>
+              </div>
+            </div>
+
+            <span class="contact-hand font-hand">sign in first so we know who dropped by ↗</span>
+          </div>
+
+          <div class="contact-card" data-reveal="tilt-in" data-delay="120">
+            <span class="tape-strip tape-strip--salmon tape-strip--tl" aria-hidden="true"></span>
+            <span class="tape-strip tape-strip--berry tape-strip--tr" aria-hidden="true"></span>
+
+            <!-- Signed-Out Auth Gate -->
+            <div class="contact-gate" id="contact-auth-gate">
+              <span class="contact-lock-pill">LOCKED · SIGN IN REQUIRED</span>
+              <h3 class="contact-gate__title">Sign in to send an email.</h3>
+              <p class="contact-gate__desc">
+                To keep the studio inbox spam-free, only signed-in Splice Academy members can compose and send messages
+                from here.
+              </p>
+              <div class="contact-gate__actions">
+                <a href="login.html?next=index.html%23contact" class="btn-chunky btn-chunky--dark">Sign In to Unlock
+                  →</a>
+                <a href="login.html?next=index.html%23contact" class="contact-gate__sublink">No account yet? Create one
+                  free</a>
+              </div>
+            </div>
+
+            <!-- Signed-In Contact Form -->
+            <div class="contact-form-wrap" id="contact-form-wrap" hidden>
+              <div class="contact-signed-bar">
+                <span class="contact-signed-dot" aria-hidden="true"></span>
+                <span class="mono-label">SIGNED IN AS <strong
+                    id="contact-user-email">member@splice.academy</strong></span>
+              </div>
+
+              <form class="contact-form" id="contact-dispatch-form" novalidate>
+                <div class="contact-form__row">
+                  <div class="contact-field">
+                    <label class="contact-label" for="contact-name">Your Name</label>
+                    <input class="contact-input" id="contact-name" name="name" type="text"
+                      placeholder="e.g. Aiman Razif" autocomplete="name" required>
+                    <span class="field-error" id="contact-name-error" role="alert" aria-live="polite"></span>
+                  </div>
+
+                  <div class="contact-field">
+                    <label class="contact-label" for="contact-email">Reply Email</label>
+                    <input class="contact-input" id="contact-email" name="email" type="email"
+                      placeholder="you@domain.com" autocomplete="email" required>
+                    <span class="field-error" id="contact-email-error" role="alert" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="contact-form__row">
+                  <div class="contact-field">
+                    <label class="contact-label" for="contact-topic">Topic</label>
+                    <select class="contact-input contact-select" id="contact-topic" name="topic" required>
+                      <option value="">Choose a topic…</option>
+                      <option value="Field Note Request">Field Note Request</option>
+                      <option value="Asset Pack Idea">Asset Pack Idea</option>
+                      <option value="Creative Lab Feedback">Creative Lab Feedback</option>
+                      <option value="Collaboration">Collaboration</option>
+                      <option value="General Hello">General Hello</option>
+                    </select>
+                    <span class="field-error" id="contact-topic-error" role="alert" aria-live="polite"></span>
+                  </div>
+
+                  <div class="contact-field">
+                    <label class="contact-label" for="contact-subject">Subject</label>
+                    <input class="contact-input" id="contact-subject" name="subject" type="text"
+                      placeholder="Short headline for your note" required>
+                    <span class="field-error" id="contact-subject-error" role="alert" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="contact-field">
+                  <div class="contact-label-row">
+                    <label class="contact-label" for="contact-message">Message</label>
+                    <span class="contact-char-count" id="contact-char-count">0 / 1000</span>
+                  </div>
+                  <textarea class="contact-input contact-textarea" id="contact-message" name="message" rows="4"
+                    maxlength="1000" placeholder="Write your message here (at least 15 characters)…"
+                    required></textarea>
+                  <span class="field-error" id="contact-message-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="contact-form__footer">
+                  <span class="contact-demo-note">Form preview · not connected to an email service yet</span>
+                  <button type="submit" class="btn-chunky btn-chunky--dark" id="contact-submit-btn">Send Email
+                    →</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Validated Local Confirmation State -->
+            <div class="contact-success" id="contact-success" hidden>
+              <span class="contact-success__stamp">VALIDATED · DRAFT QUEUED</span>
+              <h3 class="contact-success__title">Message checked &amp; ready!</h3>
+              <p class="contact-success__desc">
+                Your note "<strong id="contact-success-subject"></strong>" from <strong
+                  id="contact-success-email"></strong> passed all form checks. Because no email backend is connected
+                yet, nothing was sent externally.
+              </p>
+              <button type="button" class="btn-chunky btn-chunky--dark" id="contact-reset-btn">Write another
+                note</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1911,19 +1060,21 @@
          WARM PAPER ZINE SPREAD — MANIFESTO
          ==================================================================== -->
     <section class="zine-section container" id="manifesto">
-      <div class="zine-sheet">
+      <div class="zine-sheet" data-reveal="fade-up">
         <span class="tape-strip tape-strip--salmon tape-strip--tl" aria-hidden="true"></span>
         <span class="tape-strip tape-strip--berry tape-strip--tr" aria-hidden="true"></span>
 
         <div class="zine-header">
           <div>
-            <span class="mono-label" style="color: var(--color-berry);">02 / Studio Zine · EZ Studio</span>
+            <span class="mono-label zine-eyebrow">06 / Manifesto · Splice Academy</span>
             <h2 class="zine-title">
               Built like an edit bay, <span class="zine-highlight">not a textbook.</span>
             </h2>
           </div>
           <p class="zine-intro">
-            Most creative tutorials live scattered across noisy playlists, paywalled courses, and stale forum threads. Splice Academy gathers the real stuff—footage, sound, and code—onto one open desk you actually want to hang out on.
+            Most creative tutorials live scattered across noisy playlists, paywalled courses, and stale forum threads.
+            Splice Academy gathers the real stuff—footage, sound, design, and code—onto one open desk you actually want
+            to hang out on.
           </p>
         </div>
 
@@ -1931,60 +1082,192 @@
           <div class="zine-value">
             <span class="zine-value__num">01 // CRAFT</span>
             <h3 class="zine-value__title">Dual Craftsmanship</h3>
-            <p class="zine-value__desc">A great cut on a timeline and a clean component in your editor obey the same laws: rhythm, spacing, and feel.</p>
+            <p class="zine-value__desc">A great cut on a timeline and a clean component in your editor obey the same
+              laws: rhythm, spacing, and feel.</p>
           </div>
 
           <div class="zine-value">
             <span class="zine-value__num">02 // HONESTY</span>
             <h3 class="zine-value__title">Utilitarian Transparency</h3>
-            <p class="zine-value__desc">Real project notes, honest workarounds, and working code snippets instead of watered-down theory.</p>
+            <p class="zine-value__desc">Real project notes, honest workarounds, and working code snippets instead of
+              watered-down theory.</p>
           </div>
 
           <div class="zine-value">
             <span class="zine-value__num">03 // LIVING ARCHIVE</span>
             <h3 class="zine-value__title">Continuous Iteration</h3>
-            <p class="zine-value__desc">Notes stay alive and get updated as cameras, codecs, and web APIs evolve—never frozen in 2021.</p>
+            <p class="zine-value__desc">Notes stay alive and get updated as cameras, codecs, and web APIs evolve—never
+              frozen in the past.</p>
           </div>
 
           <div class="zine-value">
             <span class="zine-value__num">04 // OPEN</span>
             <h3 class="zine-value__title">Zero Clutter, MIT Code</h3>
-            <p class="zine-value__desc">No pop-up course funnels or banner ads. Grab any code recipe under the MIT License and ship it today.</p>
+            <p class="zine-value__desc">No pop-up course funnels or banner ads. Grab any code recipe under the MIT
+              License and ship it today.</p>
           </div>
         </div>
       </div>
     </section>
+  </main>
 
-    <!-- ====================================================================
-         FOOTER
-         ==================================================================== -->
-    <footer class="site-footer container">
-      <div class="footer-top">
-        <div>
-          <strong style="color: var(--color-pure-white);">Splice Academy (SPAC)</strong> · Made at EZ Studio · © 2026
+  <!-- ======================================================================
+       STRUCTURED 4-COLUMN FOOTER
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Column 1: Brand Info & Socials -->
+        <div class="footer-brand-col">
+          <a href="#top" class="footer-logo-lockup">
+            <img src="assets/App%20Logo.png" alt="Splice Academy" class="footer-logo-img">
+            <span class="footer-logo-name">Splice Academy</span>
+          </a>
+
+          <p class="footer-about">
+            Splice Academy is an open creative archive helping filmmakers, editors, designers, and creative developers
+            master real-world production workflows through structured field notes and downloadable tools.
+          </p>
+
+          <div class="footer-meta-block">
+            <span class="footer-meta-title">Splice Academy Archive</span>
+            <span class="footer-meta-accent">SPAC · OPEN EDITION</span>
+          </div>
+
+          <p class="footer-subtext">
+            Frames, Frequencies, Frontend.<br>
+            Independent open creative hub
+          </p>
+
+          <div class="footer-socials" aria-label="Social links">
+            <a href="#top" class="footer-social-link" aria-label="YouTube">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z">
+                </path>
+                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+              </svg>
+            </a>
+            <a href="#top" class="footer-social-link" aria-label="Instagram">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+            <a href="#top" class="footer-social-link" aria-label="X">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4l16 16"></path>
+                <path d="M20 4L4 20"></path>
+              </svg>
+            </a>
+            <a href="#top" class="footer-social-link" aria-label="GitHub">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                </path>
+              </svg>
+            </a>
+          </div>
         </div>
-        <div class="footer-links">
-          <a href="#archive">Field Notes</a>
-          <a href="#manifesto">Manifesto</a>
-          <a href="#top">Rewind to top ↑</a>
+
+        <!-- Column 2: Picture, Motion & Design Sections -->
+        <div class="footer-col">
+          <div class="footer-group">
+            <h3 class="footer-col-title">Picture &amp; Motion</h3>
+            <ul class="footer-list">
+              <li><a href="notes/craft-theory.html">Craft &amp; Theory</a></li>
+              <li><a href="notes/cinematography.html">Cinematography</a></li>
+              <li><a href="notes/post-editing.html">Post &amp; Editing</a></li>
+              <li><a href="notes/motion-vfx.html">Motion &amp; VFX</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-group">
+            <h3 class="footer-col-title">Design &amp; Code</h3>
+            <ul class="footer-list">
+              <li><a href="notes/brand-graphic.html">Brand Graphic</a></li>
+              <li><a href="notes/creative-code.html">Creative Code</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Column 3: Strategy, Stage & Archive Links -->
+        <div class="footer-col">
+          <div class="footer-group">
+            <h3 class="footer-col-title">Stage &amp; Practice</h3>
+            <ul class="footer-list">
+              <li><a href="notes/marketing-strategic.html">Marketing &amp; Strategic</a></li>
+              <li><a href="notes/live-production.html">Live Production</a></li>
+              <li><a href="notes/practice-legal.html">Practice &amp; Legal</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-group">
+            <h3 class="footer-col-title">Explore</h3>
+            <ul class="footer-list">
+              <li><a href="#about">About Splice</a></li>
+              <li><a href="#archive">Pinned Field Notes</a></li>
+              <li><a href="assets.html">Downloadable Assets</a></li>
+              <li><a href="#lab">Creative Lab</a></li>
+              <li><a href="#contact">Contact Desk</a></li>
+              <li><a href="#manifesto">Manifesto</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Column 4: Workspace & Licensing -->
+        <div class="footer-col">
+          <div class="footer-group">
+            <h3 class="footer-col-title">Workspace</h3>
+            <ul class="footer-list">
+              <li><a href="login.html">Member Log In</a></li>
+              <li><a href="studio.html">Studio Workspace</a></li>
+              <li><a href="studio.html">Saved Field Notes</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-group">
+            <h3 class="footer-col-title">Open Standards</h3>
+            <ul class="footer-list">
+              <li><a href="notes/practice-legal.html">MIT Code License</a></li>
+              <li><a href="notes/practice-legal.html">Editorial Media Rights</a></li>
+              <li><a href="#top">Back to Top ↑</a></li>
+            </ul>
+          </div>
         </div>
       </div>
-      <div class="footer-giant-wordmark" aria-hidden="true">SPLICE ACADEMY</div>
-    </footer>
-  </main>
+
+      <div class="footer-bottom">
+        <span>© 2026 Splice Academy. All Rights Reserved.</span>
+        <div class="footer-legal">
+          <a href="notes/practice-legal.html">Terms Of Use</a>
+          <span class="footer-legal-dot" aria-hidden="true">·</span>
+          <a href="notes/practice-legal.html">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- ======================================================================
        COMMAND SEARCH MODAL (⌘K)
        ====================================================================== -->
-  <div class="overlay-modal" id="search-palette-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Search Archive">
+  <div class="overlay-modal" id="search-palette-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Search Archive">
     <div class="search-palette__card">
       <div class="search-palette__input-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-salmon); flex-shrink: 0;" aria-hidden="true">
+        <svg class="search-palette__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" class="search-palette__input" id="search-palette-input" placeholder="Search field notes, codecs, audio, or code..." autocomplete="off">
-        <button type="button" class="kbd-shortcut" id="close-modal-btn" style="cursor: pointer;">ESC</button>
+        <input type="text" class="search-palette__input" id="search-palette-input"
+          placeholder="Search field notes, codecs, audio, or code..." autocomplete="off">
+        <button type="button" class="kbd-shortcut kbd-shortcut--btn" id="close-modal-btn">ESC</button>
       </div>
 
       <ul class="search-palette__list">
@@ -2020,15 +1303,20 @@
   <!-- ======================================================================
        INTERACTIVE NOTE READER SHEET (Opens when clicking any pinned card)
        ====================================================================== -->
-  <div class="overlay-modal" id="note-reader-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Note Preview">
+  <div class="overlay-modal" id="note-reader-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Note Preview">
     <article class="reader-sheet">
       <div class="reader-top">
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span class="card-pillar"><span class="pillar-swatch swatch-video" id="reader-swatch"></span><span id="reader-pillar">Video &amp; Motion</span></span>
-          <span class="mono-label" id="reader-note-id" style="color: var(--color-ink-dark-muted);">SPAC-014</span>
-          <span class="mono-label" id="reader-meta" style="color: var(--color-ink-dark-muted);">05 Sep 2026 · 12 min read</span>
+        <div class="reader-meta-group">
+          <span class="card-pillar"><span class="pillar-swatch swatch-video" id="reader-swatch"></span><span
+              id="reader-pillar">Video &amp; Motion</span></span>
+          <span class="mono-label reader-meta-muted" id="reader-note-id">SPAC-014</span>
+          <span class="mono-label reader-meta-muted" id="reader-meta">05 Sep 2026 · 12 min read</span>
         </div>
-        <button type="button" class="reader-close-btn" id="reader-close-btn">CLOSE ×</button>
+        <div class="reader-top-actions">
+          <button type="button" class="reader-save-btn" id="reader-save-btn" aria-pressed="false" hidden>☆ Save</button>
+          <button type="button" class="reader-close-btn" id="reader-close-btn">CLOSE ×</button>
+        </div>
       </div>
 
       <h2 class="reader-title" id="reader-title">Note Title</h2>
@@ -2038,8 +1326,8 @@
 
       <ul class="reader-steps" id="reader-steps"></ul>
 
-      <div id="reader-video-wrap" hidden style="margin-bottom: 18px;">
-        <a id="reader-video-link" href="#" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; background: var(--color-ink-dark); color: var(--color-paper); font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-decoration: none;">
+      <div class="reader-video-wrap" id="reader-video-wrap" hidden>
+        <a class="reader-video-pill" id="reader-video-link" href="#" target="_blank" rel="noopener noreferrer">
           ▶ Watch Breakdown Video ↗
         </a>
       </div>
@@ -2057,5 +1345,9 @@
   <script src="js/navbar.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/notes-feed.js"></script>
+  <script type="module" src="js/assets-feed.js"></script>
+  <script type="module" src="js/contact-form.js"></script>
+  <script type="module" src="js/motion.js"></script>
 </body>
+
 </html>

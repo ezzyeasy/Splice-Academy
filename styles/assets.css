@@ -1,0 +1,326 @@
+/* ==========================================================================
+   SPLICE ACADEMY (SPAC) — DEDICATED DOWNLOADABLE ASSETS VAULT PAGE
+   Tactile, slightly imperfect studio resource crate aesthetic
+   ========================================================================== */
+
+.assets-page {
+  padding-top: 114px;
+  padding-bottom: 96px;
+}
+
+.vault-hero {
+  margin-bottom: 42px;
+}
+
+.vault-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.vault-back-link {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.vault-back-link:hover {
+  color: var(--color-pure-white);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.vault-hand-note {
+  font-size: 23px;
+  color: var(--color-salmon);
+  transform: rotate(-2deg);
+}
+
+.vault-eyebrow {
+  color: var(--color-salmon);
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.vault-title {
+  font-size: clamp(38px, 6vw, 66px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--color-pure-white);
+  margin-bottom: 16px;
+}
+
+.vault-tape-word {
+  display: inline-block;
+  background: var(--color-berry);
+  color: var(--color-pure-white);
+  padding: 2px 14px 6px;
+  border-radius: 9px;
+  transform: rotate(-1.5deg);
+  box-shadow: 4px 5px 0 var(--color-violet);
+}
+
+.vault-lead {
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+  max-width: 60ch;
+}
+
+/* Toolbar */
+.vault-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 0 22px;
+  margin-bottom: 34px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.vault-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.vault-filter-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: var(--color-card-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #0B0A0F;
+  transition: transform 0.16s var(--ease-spring), background-color 0.15s ease, color 0.15s ease;
+}
+
+.vault-filter-btn:hover {
+  color: var(--color-pure-white);
+  transform: translateY(-1px);
+}
+
+.vault-filter-btn.is-active {
+  background: var(--color-paper);
+  color: var(--color-off-black);
+  border-color: var(--color-paper);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9D968B;
+}
+
+.vault-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vault-search {
+  height: 36px;
+  width: 230px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--color-card-dark);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-pure-white);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+}
+
+.vault-search:focus {
+  outline: none;
+  border-color: var(--color-salmon);
+}
+
+/* Tactile Staggered Vault Cards */
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 26px;
+  align-items: start;
+}
+
+.vault-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 24px 22px;
+  border-radius: 16px;
+  background: var(--color-card-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-primary);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+  transform: rotate(var(--card-tilt, 0deg));
+  transition: transform 0.3s var(--ease-spring), border-color 0.18s ease, box-shadow 0.25s ease;
+}
+
+.vault-card:nth-child(3n+1) { --card-tilt: -0.9deg; }
+.vault-card:nth-child(3n+2) { --card-tilt: 0.7deg; margin-top: 12px; }
+.vault-card:nth-child(3n+3) { --card-tilt: -0.5deg; }
+
+.vault-card:hover {
+  transform: translateY(-6px) rotate(0deg);
+  border-color: var(--color-salmon);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.56);
+  z-index: 3;
+}
+
+.vault-card--featured {
+  background: var(--color-paper);
+  color: var(--color-ink-dark);
+  border-color: var(--color-paper);
+}
+
+.vault-card--featured .vault-card__desc,
+.vault-card--featured .vault-spec {
+  color: var(--color-ink-dark-muted);
+}
+
+.vault-card--featured .vault-card__title {
+  color: var(--color-ink-dark);
+}
+
+.vault-card--featured .vault-card__footer {
+  border-top-color: rgba(24, 23, 29, 0.15);
+}
+
+.vault-card .tape-strip {
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.vault-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.vault-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(174, 52, 123, 0.2);
+  border: 1px solid rgba(174, 52, 123, 0.42);
+  color: #F6C5E2;
+}
+
+.vault-card--featured .vault-pill {
+  background: var(--color-berry);
+  border-color: var(--color-berry);
+  color: var(--color-pure-white);
+}
+
+.vault-spec {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-text-muted);
+}
+
+.vault-card__title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--color-pure-white);
+  margin-bottom: 9px;
+}
+
+.vault-card__desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.vault-card__footer {
+  padding-top: 14px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.vault-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-salmon);
+  color: var(--color-off-black);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 3px 0 rgba(132, 34, 37, 0.9);
+  transition: transform 0.18s var(--ease-spring), background-color 0.15s ease;
+}
+
+.vault-dl-btn:hover {
+  transform: translateY(-1.5px);
+  background: #F46E71;
+}
+
+.vault-card--featured .vault-dl-btn {
+  background: var(--color-ink-dark);
+  color: var(--color-paper);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.vault-empty {
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 46px 20px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.vault-empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vault-card:nth-child(3n+2) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .assets-page {
+    padding-top: 94px;
+  }
+
+  .vault-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vault-search {
+    width: 100%;
+  }
+}

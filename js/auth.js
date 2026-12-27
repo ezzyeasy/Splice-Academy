@@ -153,6 +153,8 @@ export async function mountNavbarAuth() {
 
   if (!loginLink && !userMenuWrap) return;
 
+  const basePrefix = window.location.pathname.includes('/notes/') ? '../' : '';
+
   const renderUser = (user) => {
     if (user) {
       if (loginLink) loginLink.hidden = true;
@@ -166,14 +168,14 @@ export async function mountNavbarAuth() {
         userEmailEl.textContent = user.email || 'Signed in';
       }
       if (mobileAuthLink) {
-        mobileAuthLink.href = 'studio.html';
-        mobileAuthLink.innerHTML = 'Studio Account <span class="mono-label">↗</span>';
+        mobileAuthLink.href = `${basePrefix}studio.html`;
+        mobileAuthLink.textContent = 'Studio Workspace';
       }
     } else {
       if (loginLink) loginLink.hidden = false;
       if (userMenuWrap) userMenuWrap.hidden = true;
       if (mobileAuthLink) {
-        mobileAuthLink.href = 'login.html';
+        mobileAuthLink.href = `${basePrefix}login.html`;
         mobileAuthLink.innerHTML = 'Log In <span class="mono-label">→</span>';
       }
     }
@@ -195,7 +197,7 @@ export async function mountNavbarAuth() {
   }
 
   if (signOutBtn) {
-    signOutBtn.addEventListener('click', () => signOutAndRedirect('index.html'));
+    signOutBtn.addEventListener('click', () => signOutAndRedirect(`${basePrefix}index.html`));
   }
 
   if (!supabase || !isSupabaseConfigured()) {

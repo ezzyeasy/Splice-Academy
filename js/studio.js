@@ -5,12 +5,23 @@
 
 import { supabase } from './supabase-config.js';
 import { requireAuth, signOutAndRedirect } from './auth.js';
+import { fetchSavedNotes, toggleSaveNote } from './saved-notes.js';
+import { normalizeCategorySlug } from './categories.js';
 
 const PILLAR_LABELS = {
-  video: 'Video & Motion',
-  coding: 'Frontend',
-  audio: 'Audio Sync',
-  workflow: 'Workflows'
+  'craft-theory': 'Craft & Theory',
+  'cinematography': 'Cinematography',
+  'post-editing': 'Post & Editing',
+  'motion-vfx': 'Motion & VFX',
+  'brand-graphic': 'Brand Graphic',
+  'creative-code': 'Creative Code',
+  'marketing-strategic': 'Marketing & Strategic',
+  'live-production': 'Live Production',
+  'practice-legal': 'Practice & Legal',
+  video: 'Post & Editing',
+  coding: 'Creative Code',
+  audio: 'Live Production',
+  workflow: 'Practice & Legal'
 };
 
 const BLOCK_META = {
@@ -164,6 +175,7 @@ class StudioBlockCMS {
     this.cardStyleSelect = document.getElementById('note-card-style');
     this.readTimeInput = document.getElementById('note-read-time');
     this.publishedCheckbox = document.getElementById('note-is-published');
+    this.featuredCheckbox = document.getElementById('note-is-featured');
     this.settingsToggle = document.getElementById('btn-toggle-settings');
     this.settingsDrawer = document.getElementById('editor-settings-drawer');
     this.codeInput = document.getElementById('note-code');
@@ -388,10 +400,11 @@ class StudioBlockCMS {
     this.summaryInput.value = '';
     this.codeInput.value = code;
     this.slugInput.value = '';
-    this.pillarSelect.value = 'video';
+    this.pillarSelect.value = 'craft-theory';
     this.cardStyleSelect.value = 'dark';
     this.readTimeInput.value = '8';
     this.publishedCheckbox.checked = true;
+    if (this.featuredCheckbox) this.featuredCheckbox.checked = false;
 
     // Start with one clean Text block so the canvas feels immediately inviting
     this.blocks = [createEmptyBlock('text')];
@@ -417,10 +430,11 @@ class StudioBlockCMS {
     this.summaryInput.value = note.summary || '';
     this.codeInput.value = note.code || '';
     this.slugInput.value = note.slug || '';
-    this.pillarSelect.value = note.pillar || 'video';
+    this.pillarSelect.value = normalizeCategorySlug(note.pillar);
     this.cardStyleSelect.value = note.card_style || 'dark';
     this.readTimeInput.value = String(note.read_time_minutes || 5);
     this.publishedCheckbox.checked = Boolean(note.is_published);
+    if (this.featuredCheckbox) this.featuredCheckbox.checked = Boolean(note.is_featured);
 
     this.blocks = normalizeBlocksFromRow(note);
     this.deleteBtn.hidden = false;
@@ -656,91 +670,7 @@ class StudioBlockCMS {
     this.previewMeta.textContent = `${this.codeInput.value.trim().toUpperCase() || 'SPAC'} · ${this.readTimeInput.value || 5} min read`;
     this.previewTitle.textContent = this.titleInput.value.trim() || 'Untitled field note';
     this.previewSummary.textContent = this.summaryInput.value.trim() || '';
-    this.previewBlocks.innerHTML = '';
-
-    this.blocks.forEach((block) => {
-      if (block.type === 'heading' && block.text?.trim()) {
-        const wrap = document.createElement('div');
-        wrap.className = 'nb-heading';
-        if (block.timecode?.trim()) {
-          const t = document.createElement('span');
-          t.className = 'nb-heading__time';
-          t.textContent = block.timecode.trim();
-          wrap.appendChild(t);
-        }
-        const h = document.createElement('h3');
-        h.className = 'nb-heading__text';
-        h.textContent = block.text.trim();
-        wrap.appendChild(h);
-        this.previewBlocks.appendChild(wrap);
-      } else if (block.type === 'text' && block.text?.trim()) {
-        const p = document.createElement('p');
-        p.className = 'nb-text';
-        p.textContent = block.text.trim();
-        this.previewBlocks.appendChild(p);
-      } else if (block.type === 'callout' && block.text?.trim()) {
-        const box = document.createElement('div');
-        box.className = 'nb-callout';
-        box.textContent = block.text.trim();
-        this.previewBlocks.appendChild(box);
-      } else if (block.type === 'code' && block.code?.trim()) {
-        const wrap = document.createElement('div');
-        wrap.className = 'nb-code-wrap';
-        const head = document.createElement('div');
-        head.className = 'nb-code-head';
-        head.textContent = block.lang?.trim() || 'snippet';
-        const pre = document.createElement('pre');
-        pre.className = 'nb-code-pre';
-        const code = document.createElement('code');
-        code.textContent = block.code;
-        pre.appendChild(code);
-        wrap.append(head, pre);
-        this.previewBlocks.appendChild(wrap);
-      } else if (block.type === 'image' && isSafeMediaUrl(block.url)) {
-        const fig = document.createElement('figure');
-        fig.className = 'nb-figure';
-        const img = document.createElement('img');
-        img.src = block.url.trim();
-        img.alt = block.caption?.trim() || 'Note visual';
-        fig.appendChild(img);
-        if (block.caption?.trim()) {
-          const cap = document.createElement('figcaption');
-          cap.className = 'nb-caption';
-          cap.textContent = block.caption.trim();
-          fig.appendChild(cap);
-        }
-        this.previewBlocks.appendChild(fig);
-      } else if (block.type === 'video' && block.url?.trim()) {
-        const parsed = parseVideoEmbed(block.url);
-        if (!parsed) return;
-        const fig = document.createElement('figure');
-        fig.className = 'nb-figure';
-        if (parsed.kind === 'iframe' || parsed.kind === 'video') {
-          const frame = document.createElement('div');
-          frame.className = 'nb-video-frame';
-          if (parsed.kind === 'iframe') {
-            const iframe = document.createElement('iframe');
-            iframe.src = parsed.src;
-            iframe.allowFullscreen = true;
-            frame.appendChild(iframe);
-          } else {
-            const vid = document.createElement('video');
-            vid.src = parsed.src;
-            vid.controls = true;
-            vid.playsInline = true;
-            frame.appendChild(vid);
-          }
-          fig.appendChild(frame);
-        }
-        if (block.caption?.trim()) {
-          const cap = document.createElement('figcaption');
-          cap.className = 'nb-caption';
-          cap.textContent = block.caption.trim();
-          fig.appendChild(cap);
-        }
-        this.previewBlocks.appendChild(fig);
-      }
-    });
+    renderBlocksIntoContainer(this.previewBlocks, this.blocks, { enableCopy: false });
   }
 
   /* ------------------------------------------------------------------------
@@ -795,6 +725,7 @@ class StudioBlockCMS {
       code_snippet: firstCode?.code || null,
       video_url: firstVideo?.url?.trim() || null,
       is_published: this.publishedCheckbox.checked,
+      is_featured: Boolean(this.featuredCheckbox?.checked),
       author_id: this.user.id
     };
 
@@ -877,6 +808,596 @@ class StudioBlockCMS {
 }
 
 /* ==========================================================================
+   SHARED BLOCK RENDERER (Used by CMS Preview & Workspace Saved Note Reader)
+   ========================================================================== */
+function renderBlocksIntoContainer(container, blocks, { enableCopy = true } = {}) {
+  container.innerHTML = '';
+
+  blocks.forEach((block) => {
+    if (block.type === 'heading' && block.text?.trim()) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nb-heading';
+      if (block.timecode?.trim()) {
+        const t = document.createElement('span');
+        t.className = 'nb-heading__time';
+        t.textContent = block.timecode.trim();
+        wrap.appendChild(t);
+      }
+      const h = document.createElement('h3');
+      h.className = 'nb-heading__text';
+      h.textContent = block.text.trim();
+      wrap.appendChild(h);
+      container.appendChild(wrap);
+    } else if (block.type === 'text' && block.text?.trim()) {
+      const p = document.createElement('p');
+      p.className = 'nb-text';
+      p.textContent = block.text.trim();
+      container.appendChild(p);
+    } else if (block.type === 'callout' && block.text?.trim()) {
+      const box = document.createElement('div');
+      box.className = 'nb-callout';
+      box.textContent = block.text.trim();
+      container.appendChild(box);
+    } else if (block.type === 'code' && block.code?.trim()) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nb-code-wrap';
+      const head = document.createElement('div');
+      head.className = 'nb-code-head';
+      const langSpan = document.createElement('span');
+      langSpan.textContent = block.lang?.trim() || 'snippet';
+      head.appendChild(langSpan);
+
+      if (enableCopy) {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'nb-copy-btn';
+        copyBtn.textContent = 'Copy snippet';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(block.code);
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1600);
+          } catch {
+            copyBtn.textContent = 'Select & Copy';
+          }
+        });
+        head.appendChild(copyBtn);
+      }
+
+      const pre = document.createElement('pre');
+      pre.className = 'nb-code-pre';
+      const code = document.createElement('code');
+      code.textContent = block.code;
+      pre.appendChild(code);
+      wrap.append(head, pre);
+      container.appendChild(wrap);
+    } else if (block.type === 'image' && isSafeMediaUrl(block.url)) {
+      const fig = document.createElement('figure');
+      fig.className = 'nb-figure';
+      const img = document.createElement('img');
+      img.src = block.url.trim();
+      img.alt = block.caption?.trim() || 'Note visual';
+      img.loading = 'lazy';
+      fig.appendChild(img);
+      if (block.caption?.trim()) {
+        const cap = document.createElement('figcaption');
+        cap.className = 'nb-caption';
+        cap.textContent = block.caption.trim();
+        fig.appendChild(cap);
+      }
+      container.appendChild(fig);
+    } else if (block.type === 'video' && block.url?.trim()) {
+      const parsed = parseVideoEmbed(block.url);
+      if (!parsed) return;
+      const fig = document.createElement('figure');
+      fig.className = 'nb-figure';
+      if (parsed.kind === 'iframe' || parsed.kind === 'video') {
+        const frame = document.createElement('div');
+        frame.className = 'nb-video-frame';
+        if (parsed.kind === 'iframe') {
+          const iframe = document.createElement('iframe');
+          iframe.src = parsed.src;
+          iframe.allowFullscreen = true;
+          iframe.loading = 'lazy';
+          frame.appendChild(iframe);
+        } else {
+          const vid = document.createElement('video');
+          vid.src = parsed.src;
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          frame.appendChild(vid);
+        }
+        fig.appendChild(frame);
+      }
+      if (block.caption?.trim()) {
+        const cap = document.createElement('figcaption');
+        cap.className = 'nb-caption';
+        cap.textContent = block.caption.trim();
+        fig.appendChild(cap);
+      }
+      container.appendChild(fig);
+    }
+  });
+}
+
+/* ==========================================================================
+   SAVED NOTES WORKSPACE CONTROLLER (Members & Admins)
+   ========================================================================== */
+class SavedNotesWorkspace {
+  constructor(user, { onCountChange = null } = {}) {
+    this.user = user;
+    this.onCountChange = onCountChange;
+    this.items = [];
+    this.searchTerm = '';
+    this.activeNote = null;
+
+    this.gridEl = document.getElementById('saved-notes-grid');
+    this.emptyEl = document.getElementById('saved-empty-state');
+    this.bannerEl = document.getElementById('saved-banner');
+    this.countEl = document.getElementById('saved-count-label');
+    this.searchInput = document.getElementById('saved-search');
+
+    // Reader modal elements
+    this.modal = document.getElementById('studio-reader-modal');
+    this.srPillar = document.getElementById('sr-pillar');
+    this.srMeta = document.getElementById('sr-meta');
+    this.srTitle = document.getElementById('sr-title');
+    this.srSummary = document.getElementById('sr-summary');
+    this.srBlocks = document.getElementById('sr-blocks');
+    this.srCloseBtn = document.getElementById('sr-close-btn');
+    this.srRemoveBtn = document.getElementById('sr-remove-btn');
+
+    this.bindEvents();
+    this.load();
+  }
+
+  bindEvents() {
+    this.searchInput?.addEventListener('input', (e) => {
+      this.searchTerm = e.target.value.trim().toLowerCase();
+      this.render();
+    });
+
+    this.srCloseBtn?.addEventListener('click', () => this.closeReader());
+    this.modal?.addEventListener('click', (e) => {
+      if (e.target === this.modal) this.closeReader();
+    });
+
+    this.srRemoveBtn?.addEventListener('click', async () => {
+      if (!this.activeNote) return;
+      const targetId = this.activeNote.id;
+      this.closeReader();
+      await this.removeNote(targetId);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.modal?.classList.contains('is-active')) {
+        this.closeReader();
+      }
+    });
+  }
+
+  async load() {
+    if (!this.gridEl) return;
+    this.bannerEl.hidden = true;
+
+    const { items, tableReady, error } = await fetchSavedNotes(this.user.id);
+
+    if (!tableReady) {
+      this.items = [];
+      this.gridEl.innerHTML = '';
+      this.emptyEl.hidden = true;
+      this.bannerEl.className = 'cms-banner';
+      this.bannerEl.innerHTML =
+        'Run <code>sql/supabase-saved-notes.sql</code> in your Supabase SQL Editor to enable saving notes to your workspace.';
+      this.bannerEl.hidden = false;
+      this.updateCount(0);
+      return;
+    }
+
+    if (error) {
+      this.bannerEl.className = 'cms-banner cms-banner--error';
+      this.bannerEl.textContent = error.message || 'Could not load saved notes.';
+      this.bannerEl.hidden = false;
+      return;
+    }
+
+    this.items = items;
+    this.updateCount(items.length);
+    this.render();
+  }
+
+  updateCount(count) {
+    if (this.countEl) {
+      this.countEl.textContent = `${String(count).padStart(2, '0')} SAVED`;
+    }
+    if (typeof this.onCountChange === 'function') {
+      this.onCountChange(count);
+    }
+  }
+
+  async removeNote(noteId) {
+    const { error } = await toggleSaveNote(this.user.id, noteId, true);
+    if (error) {
+      this.bannerEl.className = 'cms-banner cms-banner--error';
+      this.bannerEl.textContent = error.message || 'Could not remove saved note.';
+      this.bannerEl.hidden = false;
+      return;
+    }
+    this.items = this.items.filter((item) => item.id !== noteId);
+    this.updateCount(this.items.length);
+    this.render();
+  }
+
+  openReader(note) {
+    if (!this.modal) return;
+    this.activeNote = note;
+    this.srPillar.textContent = PILLAR_LABELS[note.pillar] || note.pillar;
+    this.srMeta.textContent = `${note.code || 'SPAC'} · ${note.read_time_minutes || 5} min read`;
+    this.srTitle.textContent = note.title || 'Field Note';
+    this.srSummary.textContent = note.summary || '';
+
+    const blocks = normalizeBlocksFromRow(note);
+    renderBlocksIntoContainer(this.srBlocks, blocks, { enableCopy: true });
+
+    this.modal.classList.add('is-active');
+    this.modal.setAttribute('aria-hidden', 'false');
+  }
+
+  closeReader() {
+    if (!this.modal) return;
+    this.modal.classList.remove('is-active');
+    this.modal.setAttribute('aria-hidden', 'true');
+    this.activeNote = null;
+    if (this.srBlocks) this.srBlocks.innerHTML = '';
+  }
+
+  render() {
+    this.gridEl.innerHTML = '';
+
+    const filtered = this.items.filter((note) => {
+      if (!this.searchTerm) return true;
+      const hay = `${note.code} ${note.title} ${note.summary} ${note.pillar}`.toLowerCase();
+      return hay.includes(this.searchTerm);
+    });
+
+    if (this.items.length === 0) {
+      this.emptyEl.hidden = false;
+      return;
+    }
+
+    this.emptyEl.hidden = true;
+
+    if (filtered.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'cms-empty-list';
+      msg.textContent = 'No saved notes match your search.';
+      this.gridEl.appendChild(msg);
+      return;
+    }
+
+    filtered.forEach((note) => {
+      const card = document.createElement('article');
+      card.className = 'saved-card';
+
+      const body = document.createElement('div');
+      const head = document.createElement('div');
+      head.className = 'saved-card__head';
+
+      const pillarWrap = document.createElement('span');
+      pillarWrap.className = 'saved-card__pillar';
+      const dot = document.createElement('span');
+      dot.className = `pillar-dot dot-${note.pillar}`;
+      pillarWrap.append(dot, document.createTextNode(PILLAR_LABELS[note.pillar] || note.pillar));
+
+      const codeSpan = document.createElement('span');
+      codeSpan.textContent = note.code || 'SPAC';
+      head.append(pillarWrap, codeSpan);
+
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'saved-card__title';
+      titleEl.textContent = note.title;
+
+      const sumEl = document.createElement('p');
+      sumEl.className = 'saved-card__summary';
+      sumEl.textContent = note.summary;
+
+      body.append(head, titleEl, sumEl);
+
+      const footer = document.createElement('div');
+      footer.className = 'saved-card__footer';
+
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'saved-card__open';
+      openBtn.textContent = 'Open note ↗';
+      openBtn.addEventListener('click', () => this.openReader(note));
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'saved-card__remove';
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', () => this.removeNote(note.id));
+
+      footer.append(openBtn, removeBtn);
+      card.append(body, footer);
+      this.gridEl.appendChild(card);
+    });
+  }
+}
+
+/* ==========================================================================
+   ADMIN DOWNLOADABLE ASSETS MANAGER (GOOGLE DRIVE VAULT)
+   ========================================================================== */
+class StudioAssetsManager {
+  constructor(user, { onCountChange = null } = {}) {
+    this.user = user;
+    this.onCountChange = onCountChange;
+    this.items = [];
+    this.selectedId = null;
+    this.confirmDeleteArmed = false;
+
+    this.banner = document.getElementById('assets-banner');
+    this.listEl = document.getElementById('cms-assets-list');
+    this.countsEl = document.getElementById('assets-sidebar-counts');
+    this.newBtn = document.getElementById('btn-new-asset');
+    this.statusBadge = document.getElementById('asset-status-badge');
+    this.saveBtn = document.getElementById('btn-save-asset');
+    this.deleteBtn = document.getElementById('btn-delete-asset');
+
+    this.form = document.getElementById('asset-editor-form');
+    this.titleInput = document.getElementById('asset-title');
+    this.catSelect = document.getElementById('asset-category');
+    this.typeInput = document.getElementById('asset-file-type');
+    this.sizeInput = document.getElementById('asset-file-size');
+    this.urlInput = document.getElementById('asset-drive-url');
+    this.descInput = document.getElementById('asset-description');
+    this.pubCheckbox = document.getElementById('asset-is-published');
+    this.featuredCheckbox = document.getElementById('asset-is-featured');
+
+    this.bindEvents();
+    this.load();
+  }
+
+  showBanner(type, html) {
+    this.banner.className = `cms-banner${type ? ` cms-banner--${type}` : ''}`;
+    this.banner.innerHTML = html;
+    this.banner.hidden = false;
+  }
+
+  clearBanner() {
+    this.banner.hidden = true;
+    this.banner.textContent = '';
+  }
+
+  bindEvents() {
+    this.newBtn?.addEventListener('click', () => {
+      this.clearBanner();
+      this.startNew();
+    });
+
+    this.saveBtn?.addEventListener('click', () => this.save());
+    this.form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.save();
+    });
+
+    this.deleteBtn?.addEventListener('click', () => this.handleDelete());
+  }
+
+  async load() {
+    if (!this.listEl) return;
+    this.listEl.innerHTML = '<div class="cms-empty-list">Loading assets...</div>';
+
+    const { data, error } = await supabase
+      .from('assets')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      this.listEl.innerHTML = '<div class="cms-empty-list">Assets table not ready yet.</div>';
+      this.showBanner(
+        '',
+        'Run <code>sql/supabase-assets-table.sql</code> in your Supabase SQL Editor to activate the Downloadable Assets Vault.'
+      );
+      this.startNew();
+      return;
+    }
+
+    this.items = data || [];
+    if (this.countsEl) {
+      this.countsEl.textContent = `Assets Vault (${this.items.length})`;
+    }
+    if (typeof this.onCountChange === 'function') {
+      this.onCountChange(this.items.length);
+    }
+
+    this.renderList();
+
+    if (this.selectedId) {
+      const match = this.items.find((a) => a.id === this.selectedId);
+      if (match) {
+        this.select(match);
+        return;
+      }
+    }
+
+    if (this.items.length > 0) this.select(this.items[0]);
+    else this.startNew();
+  }
+
+  renderList() {
+    this.listEl.innerHTML = '';
+    if (this.items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'cms-empty-list';
+      empty.textContent = 'No assets yet. Click "+ New Asset" to add a Google Drive pack.';
+      this.listEl.appendChild(empty);
+      return;
+    }
+
+    this.items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cms-note-item${item.id === this.selectedId ? ' is-selected' : ''}`;
+
+      const top = document.createElement('div');
+      top.className = 'cms-note-item__top';
+      const cat = document.createElement('span');
+      cat.textContent = item.category || 'Resource';
+      const badge = document.createElement('span');
+      badge.className = `status-badge ${item.is_published ? 'status-badge--live' : 'status-badge--draft'}`;
+      badge.textContent = item.is_published ? (item.is_featured ? '★ FEATURED' : 'LIVE') : 'HIDDEN';
+      top.append(cat, badge);
+
+      const title = document.createElement('div');
+      title.className = 'cms-note-item__title';
+      title.textContent = item.title;
+
+      const meta = document.createElement('div');
+      meta.className = 'cms-note-item__meta';
+      meta.textContent = [item.file_type, item.file_size].filter(Boolean).join(' · ') || 'Google Drive';
+
+      btn.append(top, title, meta);
+      btn.addEventListener('click', () => {
+        this.clearBanner();
+        this.select(item);
+      });
+      this.listEl.appendChild(btn);
+    });
+  }
+
+  resetDelete() {
+    this.confirmDeleteArmed = false;
+    this.deleteBtn.textContent = 'Delete Asset';
+  }
+
+  startNew() {
+    this.selectedId = null;
+    this.resetDelete();
+    this.statusBadge.className = 'status-badge status-badge--draft';
+    this.statusBadge.textContent = 'NEW';
+    this.titleInput.value = '';
+    this.catSelect.value = 'LUTs';
+    this.typeInput.value = 'ZIP';
+    this.sizeInput.value = '';
+    this.urlInput.value = '';
+    this.descInput.value = '';
+    this.pubCheckbox.checked = true;
+    if (this.featuredCheckbox) this.featuredCheckbox.checked = true;
+    this.deleteBtn.hidden = true;
+    this.saveBtn.textContent = 'Add Asset';
+    this.renderList();
+    this.titleInput.focus();
+  }
+
+  select(item) {
+    this.selectedId = item.id;
+    this.resetDelete();
+    this.statusBadge.className = `status-badge ${item.is_published ? 'status-badge--live' : 'status-badge--draft'}`;
+    this.statusBadge.textContent = item.is_published ? 'LIVE' : 'HIDDEN';
+    this.titleInput.value = item.title || '';
+    this.catSelect.value = item.category || 'LUTs';
+    this.typeInput.value = item.file_type || 'ZIP';
+    this.sizeInput.value = item.file_size || '';
+    this.urlInput.value = item.drive_url || '';
+    this.descInput.value = item.description || '';
+    this.pubCheckbox.checked = Boolean(item.is_published);
+    if (this.featuredCheckbox) this.featuredCheckbox.checked = Boolean(item.is_featured);
+    this.deleteBtn.hidden = false;
+    this.saveBtn.textContent = 'Save Changes';
+    this.renderList();
+  }
+
+  async save() {
+    this.clearBanner();
+    const title = this.titleInput.value.trim();
+    const driveUrl = this.urlInput.value.trim();
+    const description = this.descInput.value.trim();
+
+    if (!title || !driveUrl || !description) {
+      this.showBanner('error', 'Asset Name, Google Drive Link, and Description are required.');
+      return;
+    }
+
+    if (!/^https?:\/\//i.test(driveUrl)) {
+      this.showBanner('error', 'Google Drive link must start with https://');
+      return;
+    }
+
+    const payload = {
+      title,
+      category: this.catSelect.value,
+      file_type: this.typeInput.value.trim() || 'ZIP',
+      file_size: this.sizeInput.value.trim() || null,
+      drive_url: driveUrl,
+      description,
+      is_published: this.pubCheckbox.checked,
+      is_featured: Boolean(this.featuredCheckbox?.checked),
+      created_by: this.user.id
+    };
+
+    this.saveBtn.disabled = true;
+    this.saveBtn.textContent = 'Saving...';
+
+    try {
+      let saved;
+      if (this.selectedId) {
+        const { data, error } = await supabase
+          .from('assets')
+          .update(payload)
+          .eq('id', this.selectedId)
+          .select()
+          .single();
+        if (error) throw error;
+        saved = data;
+      } else {
+        const { data, error } = await supabase
+          .from('assets')
+          .insert(payload)
+          .select()
+          .single();
+        if (error) throw error;
+        saved = data;
+      }
+      this.selectedId = saved.id;
+      await this.load();
+      this.showBanner('success', `Saved <strong>${saved.title}</strong> to the Downloadable Assets vault.`);
+    } catch (err) {
+      this.showBanner('error', err?.message || 'Could not save asset.');
+    } finally {
+      this.saveBtn.disabled = false;
+      this.saveBtn.textContent = this.selectedId ? 'Save Changes' : 'Add Asset';
+    }
+  }
+
+  async handleDelete() {
+    if (!this.selectedId) return;
+    if (!this.confirmDeleteArmed) {
+      this.confirmDeleteArmed = true;
+      this.deleteBtn.textContent = 'Click again to confirm';
+      setTimeout(() => { if (this.confirmDeleteArmed) this.resetDelete(); }, 4000);
+      return;
+    }
+
+    this.deleteBtn.disabled = true;
+    this.deleteBtn.textContent = 'Deleting...';
+    try {
+      const { error } = await supabase.from('assets').delete().eq('id', this.selectedId);
+      if (error) throw error;
+      this.selectedId = null;
+      await this.load();
+      this.showBanner('success', 'Asset removed from Supabase.');
+    } catch (err) {
+      this.showBanner('error', err?.message || 'Failed to delete asset.');
+    } finally {
+      this.deleteBtn.disabled = false;
+      this.resetDelete();
+    }
+  }
+}
+
+/* ==========================================================================
    BOOT STUDIO PAGE
    ========================================================================== */
 async function initStudio() {
@@ -885,6 +1406,12 @@ async function initStudio() {
   const rolePill = document.getElementById('studio-role-pill');
   const memberPanel = document.getElementById('member-panel');
   const cmsWorkspace = document.getElementById('cms-workspace');
+  const assetsWorkspace = document.getElementById('assets-workspace');
+  const savedWorkspace = document.getElementById('saved-workspace');
+  const adminTabs = document.getElementById('admin-workspace-tabs');
+  const tabAdminCms = document.getElementById('tab-admin-cms');
+  const tabAdminAssets = document.getElementById('tab-admin-assets');
+  const tabAdminSaved = document.getElementById('tab-admin-saved');
 
   const result = await requireAuth({ loginPath: 'login.html' });
 
@@ -907,20 +1434,70 @@ async function initStudio() {
   signOutBtn.hidden = false;
   signOutBtn.addEventListener('click', () => signOutAndRedirect('index.html'));
 
-  rolePill.textContent = isAdmin ? 'ADMIN · BLOCK CMS' : 'MEMBER · READ ACCESS';
+  rolePill.textContent = isAdmin ? 'ADMIN · BLOCK CMS' : 'MEMBER · WORKSPACE';
   rolePill.classList.toggle('studio-role-pill--admin', isAdmin);
+
+  const savedController = new SavedNotesWorkspace(user, {
+    onCountChange: (count) => {
+      if (tabAdminSaved) {
+        tabAdminSaved.textContent = count > 0 ? `Saved (${count})` : 'Saved Notes';
+      }
+    }
+  });
 
   if (isAdmin) {
     cmsWorkspace.hidden = false;
+    assetsWorkspace.hidden = true;
     memberPanel.hidden = true;
+    savedWorkspace.hidden = true;
+    savedWorkspace.classList.add('saved-workspace--solo');
+    adminTabs.hidden = false;
+
+    const assetsManager = new StudioAssetsManager(user, {
+      onCountChange: (count) => {
+        if (tabAdminAssets) tabAdminAssets.textContent = count > 0 ? `Assets (${count})` : 'Assets';
+      }
+    });
+
+    const setAdminTab = (tab) => {
+      const isCms = tab === 'cms';
+      const isAssets = tab === 'assets';
+      const isSaved = tab === 'saved';
+
+      tabAdminCms.classList.toggle('is-active', isCms);
+      tabAdminCms.setAttribute('aria-selected', String(isCms));
+      tabAdminAssets.classList.toggle('is-active', isAssets);
+      tabAdminAssets.setAttribute('aria-selected', String(isAssets));
+      tabAdminSaved.classList.toggle('is-active', isSaved);
+      tabAdminSaved.setAttribute('aria-selected', String(isSaved));
+
+      cmsWorkspace.hidden = !isCms;
+      assetsWorkspace.hidden = !isAssets;
+      savedWorkspace.hidden = !isSaved;
+
+      if (isAssets) assetsManager.load();
+      if (isSaved) savedController.load();
+    };
+
+    tabAdminCms.addEventListener('click', () => setAdminTab('cms'));
+    tabAdminAssets.addEventListener('click', () => setAdminTab('assets'));
+    tabAdminSaved.addEventListener('click', () => setAdminTab('saved'));
+
     window.spliceCms = new StudioBlockCMS(user, profile);
   } else {
     cmsWorkspace.hidden = true;
+    assetsWorkspace.hidden = true;
+    adminTabs.hidden = true;
     memberPanel.hidden = false;
+    savedWorkspace.hidden = false;
 
     const displayName = profile?.display_name || user.user_metadata?.display_name || '';
-    document.getElementById('meta-email').textContent = user.email || '—';
-    document.getElementById('meta-uid').textContent = user.id;
+    const emailEl = document.getElementById('meta-email');
+    const uidEl = document.getElementById('meta-uid');
+    emailEl.textContent = user.email || '—';
+    emailEl.title = user.email || '';
+    uidEl.textContent = user.id;
+    uidEl.title = user.id;
     document.getElementById('meta-role').textContent = (profile?.role || 'user').toUpperCase();
     document.getElementById('meta-provider').textContent = user.app_metadata?.provider || 'email';
 

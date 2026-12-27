@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand Graphic — Splice Academy</title>
+  <link rel="icon" type="image/png" href="../assets/App%20Logo.png">
+  <meta name="description" content="Visual identities, editorial grids, typography hierarchies, and tactile print/digital art direction.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/navbar.css">
+  <link rel="stylesheet" href="../styles/category.css">
+</head>
+<body data-category="brand-graphic">
+
+  <!-- Shared Floating Frosted Navbar -->
+  <header class="nav-wrapper" id="nav-wrapper">
+    <nav class="liquid-glass-nav" id="liquid-glass-nav" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="../assets/App%20Logo.png" alt="" class="brand-mark-img">
+        </div>
+        <div class="brand-wordmark">
+          <span class="brand-name-bold">SPLICE</span>
+          <span class="brand-name-sub">ACADEMY</span>
+        </div>
+        <span class="brand-collapsed-monogram">SPAC</span>
+      </a>
+
+      <div class="nav-links-container">
+        <a href="../index.html#about" class="nav-link-item">About</a>
+        <div class="nav-dropdown-wrap" id="nav-sections-wrap">
+          <button type="button" class="nav-link-item nav-dropdown-trigger is-active" id="nav-sections-btn" aria-expanded="false" aria-haspopup="true">
+            <span>Sections</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-sections-menu" id="nav-sections-menu" role="menu">
+            <a href="craft-theory.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">01</span> Craft &amp; Theory</a>
+            <a href="cinematography.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">02</span> Cinematography</a>
+            <a href="post-editing.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">03</span> Post &amp; Editing</a>
+            <a href="motion-vfx.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">04</span> Motion &amp; VFX</a>
+            <a href="brand-graphic.html" class="nav-section-link is-current" role="menuitem"><span class="nav-section-num">05</span> Brand Graphic</a>
+            <a href="creative-code.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">06</span> Creative Code</a>
+            <a href="marketing-strategic.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">07</span> Marketing &amp; Strategic</a>
+            <a href="live-production.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">08</span> Live Production</a>
+            <a href="practice-legal.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">09</span> Practice &amp; Legal</a>
+          </div>
+        </div>
+        <a href="../assets.html" class="nav-link-item">Assets</a>
+        <a href="../index.html#lab" class="nav-link-item">Lab</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="../login.html" class="nav-login-btn" id="nav-login-btn">Log In</a>
+
+        <div class="nav-user-menu" id="nav-user-menu" hidden>
+          <button type="button" class="nav-user-toggle" id="nav-user-toggle" aria-label="Account menu" aria-expanded="false">
+            <span id="nav-user-avatar">U</span>
+          </button>
+          <div class="nav-user-dropdown" id="nav-user-dropdown" role="menu">
+            <div class="nav-user-email" id="nav-user-email">Signed in</div>
+            <a href="../studio.html" class="nav-user-item" role="menuitem">Studio Workspace</a>
+            <button type="button" class="nav-user-item nav-user-item--danger" id="nav-signout-btn" role="menuitem">Sign Out</button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-hamburger-btn" id="nav-hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-scroll-progress" aria-hidden="true">
+        <div class="nav-scroll-progress__bar" id="nav-scroll-progress-bar"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Sheet -->
+  <div class="mobile-glass-sheet" id="mobile-glass-sheet" role="navigation" aria-label="Mobile Navigation">
+    <a href="../index.html" class="mobile-glass-link">Home <span class="mono-label">00</span></a>
+    <a href="craft-theory.html" class="mobile-glass-link">Craft &amp; Theory <span class="mono-label">01</span></a>
+    <a href="cinematography.html" class="mobile-glass-link">Cinematography <span class="mono-label">02</span></a>
+    <a href="post-editing.html" class="mobile-glass-link">Post &amp; Editing <span class="mono-label">03</span></a>
+    <a href="motion-vfx.html" class="mobile-glass-link">Motion &amp; VFX <span class="mono-label">04</span></a>
+    <a href="brand-graphic.html" class="mobile-glass-link is-active">Brand Graphic <span class="mono-label">05</span></a>
+    <a href="creative-code.html" class="mobile-glass-link">Creative Code <span class="mono-label">06</span></a>
+    <a href="marketing-strategic.html" class="mobile-glass-link">Marketing &amp; Strategic <span class="mono-label">07</span></a>
+    <a href="live-production.html" class="mobile-glass-link">Live Production <span class="mono-label">08</span></a>
+    <a href="practice-legal.html" class="mobile-glass-link">Practice &amp; Legal <span class="mono-label">09</span></a>
+    <a href="../assets.html" class="mobile-glass-link">Downloadable Assets <span class="mono-label">↓</span></a>
+    <a href="../login.html" class="mobile-glass-link" id="mobile-auth-link">Log In <span class="mono-label">→</span></a>
+  </div>
+
+  <!-- Main Category Content -->
+  <main class="cat-page container">
+    <header class="cat-hero">
+      <div class="cat-breadcrumb">
+        <a href="../index.html#sections" class="cat-back-link">← All 9 Sections</a>
+        <span class="mono-label">SECTION 05 / 09</span>
+      </div>
+
+      <div class="cat-title-row">
+        <h1 class="cat-title">Brand Graphic</h1>
+      </div>
+      <p class="cat-desc">Visual identities, editorial grids, typography hierarchies, and tactile print/digital art direction.</p>
+    </header>
+
+    <!-- 9-Section Horizontal Quick Switcher -->
+    <nav class="cat-switcher" id="cat-switcher" aria-label="Switch note section"></nav>
+
+    <!-- Pinned & Featured Notes Band -->
+    <section class="featured-band" aria-label="Pinned and Featured Notes">
+      <div class="band-header">
+        <div>
+          <span class="mono-label featured-eyebrow">📌 Pinned &amp; Featured</span>
+          <h2 class="band-title">Spotlight Notes</h2>
+        </div>
+        <span class="mono-label" id="featured-count">00 FEATURED</span>
+      </div>
+
+      <div class="featured-grid" id="featured-notes-grid"></div>
+      <div class="featured-empty" id="featured-empty" hidden>
+        No featured notes pinned in Brand Graphic yet. Click <strong>📌 Pin</strong> on any note below to feature it here.
+      </div>
+    </section>
+
+    <!-- All Notes in This Section -->
+    <section aria-label="All Notes in Brand Graphic">
+      <div class="band-header">
+        <div>
+          <span class="mono-label">Section Archive</span>
+          <h2 class="band-title">All Brand Graphic Notes</h2>
+        </div>
+        <div class="saved-controls">
+          <input type="search" class="cat-search" id="category-search" placeholder="Filter Brand Graphic notes...">
+          <span class="mono-label" id="category-count">00 NOTES</span>
+        </div>
+      </div>
+
+      <div class="cat-grid" id="category-notes-grid"></div>
+      <div class="cat-empty" id="category-empty" hidden>
+        No matching field notes in Brand Graphic yet. Admins can publish new ones anytime in Studio.
+      </div>
+    </section>
+  </main>
+
+  <!-- Archival-Paper Note Reader Modal -->
+  <div class="cat-reader-overlay" id="cat-reader-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Note Reader">
+    <article class="cat-reader-sheet">
+      <div class="cat-reader-top">
+        <div class="cat-reader-meta">
+          <span class="cat-reader-pillar" id="cr-pillar">Brand Graphic</span>
+          <span id="cr-meta">SPAC · 8 min read</span>
+        </div>
+        <div class="cat-reader-actions">
+          <button type="button" class="reader-action-btn reader-action-btn--pin" id="cr-pin-btn">📌 Pin</button>
+          <button type="button" class="reader-action-btn" id="cr-save-btn" hidden>☆ Save</button>
+          <button type="button" class="reader-close-btn" id="cr-close-btn">CLOSE ×</button>
+        </div>
+      </div>
+
+      <h2 class="cat-reader-title" id="cr-title">Note Title</h2>
+      <p class="cat-reader-summary" id="cr-summary"></p>
+      <div class="reader-blocks" id="cr-blocks"></div>
+    </article>
+  </div>
+
+  <script type="module" src="../js/auth.js"></script>
+  <script type="module" src="../js/category-page.js"></script>
+</body>
+</html>
