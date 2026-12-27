@@ -4,14 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio CMS — Splice Academy</title>
-  <link rel="icon" type="image/png" href="assets/App%20Logo.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=5">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles/style.css">
-  <link rel="stylesheet" href="styles/studio.css">
+  <link rel="stylesheet" href="styles/studio.css?v=3">
 </head>
 <body data-auth-state="checking">
   <div class="studio-gate" id="studio-gate">VERIFYING SUPABASE SESSION...</div>
@@ -21,7 +23,7 @@
     <header class="studio-top">
       <div class="studio-brand-row">
         <a href="index.html" class="studio-brand-mark" aria-label="Splice Academy Home">
-          <img src="assets/App%20Logo.png" alt="Splice Academy" class="studio-brand-img">
+          <img src="assets/App%20Logo.svg" alt="Splice Academy" class="studio-brand-img">
         </a>
         <div class="studio-title-stack">
           <div class="studio-brand-title">SPLICE ACADEMY // STUDIO</div>
@@ -42,51 +44,111 @@
     </header>
 
     <!-- ====================================================================
-         ADMIN MODULAR BLOCK CMS (Unlocked when public.profiles.role = 'admin')
+         ADMIN MODULAR BLOCK CMS (Scalable Library + Popup Editor Modal)
          ==================================================================== -->
     <section class="cms-workspace" id="cms-workspace" hidden>
       <div class="cms-banner" id="cms-banner" role="status" aria-live="polite" hidden></div>
 
-      <div class="cms-grid">
-        <!-- Left Sidebar: Notes Index -->
-        <aside class="cms-sidebar" aria-label="Field Notes Library">
-          <div class="cms-sidebar__top">
-            <span class="mono-label" id="sidebar-counts">Field Notes</span>
-            <button type="button" class="studio-btn studio-btn--paper studio-btn--compact" id="btn-new-note">
-              + New Note
-            </button>
+      <!-- Full-Width Notes Library Header -->
+      <div class="notes-hub-head">
+        <div>
+          <h1 class="notes-hub-title">Field Notes Library</h1>
+          <p class="mono-label notes-hub-stats" id="sidebar-counts">Loading notes...</p>
+        </div>
+
+        <button type="button" class="studio-btn studio-btn--salmon studio-btn--lg" id="btn-new-note">
+          + New Note
+        </button>
+      </div>
+
+      <!-- Scalable Filter, Search, Sort & View Toolbar (Built for 100+ Notes) -->
+      <div class="notes-toolbar" aria-label="Filter and sort field notes">
+        <div class="notes-toolbar__row">
+          <div class="notes-search-wrap">
+            <svg class="notes-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" class="cms-search notes-search-input" id="cms-search" placeholder="Search 100+ notes by title, code, or summary...">
           </div>
 
-          <input type="search" class="cms-search" id="cms-search" placeholder="Search notes...">
+          <div class="notes-toolbar__controls">
+            <select id="cms-pillar-filter" class="meta-pill-select notes-filter-select" aria-label="Filter by section">
+              <option value="all">All 9 Sections</option>
+              <option value="craft-theory">01 · Craft &amp; Theory</option>
+              <option value="cinematography">02 · Cinematography</option>
+              <option value="post-editing">03 · Post &amp; Editing</option>
+              <option value="motion-vfx">04 · Motion &amp; VFX</option>
+              <option value="brand-graphic">05 · Brand Graphic</option>
+              <option value="creative-code">06 · Creative Code</option>
+              <option value="marketing-strategic">07 · Marketing &amp; Strategic</option>
+              <option value="live-production">08 · Live Production</option>
+              <option value="practice-legal">09 · Practice &amp; Legal</option>
+            </select>
 
-          <div class="cms-filter-tabs" role="tablist" aria-label="Filter notes by status">
+            <select id="cms-sort-select" class="meta-pill-select notes-filter-select" aria-label="Sort notes">
+              <option value="updated">Sort: Recently Updated</option>
+              <option value="code_desc">Sort: Code (Newest)</option>
+              <option value="title_asc">Sort: Title (A → Z)</option>
+              <option value="pinned">Sort: Pinned First</option>
+            </select>
+
+            <div class="mode-switch notes-view-switch" role="group" aria-label="List layout">
+              <button type="button" class="mode-switch__btn is-active" id="cms-view-list" aria-pressed="true" title="Compact list view">List</button>
+              <button type="button" class="mode-switch__btn" id="cms-view-grid" aria-pressed="false" title="Card grid view">Grid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-toolbar__pills">
+          <div class="cms-filter-tabs notes-status-tabs" role="tablist" aria-label="Filter notes by status">
             <button type="button" class="cms-filter-tab is-active" data-filter="all">All</button>
             <button type="button" class="cms-filter-tab" data-filter="published">Live</button>
             <button type="button" class="cms-filter-tab" data-filter="drafts">Drafts</button>
+            <button type="button" class="cms-filter-tab" data-filter="pinned">★ Pinned</button>
+          </div>
+          <span class="mono-label notes-result-count" id="cms-result-count">0 NOTES</span>
+        </div>
+      </div>
+
+      <!-- Scannable Notes Directory (List or Grid) -->
+      <div class="notes-directory" id="cms-notes-list"></div>
+
+      <!-- Pagination Bar (Activates Automatically When Notes Grow) -->
+      <div class="notes-pagination" id="cms-pagination" hidden>
+        <span class="mono-label" id="cms-page-info">Showing 1–15</span>
+        <div class="notes-pagination__btns">
+          <button type="button" class="studio-btn studio-btn--compact" id="cms-page-prev">← Prev</button>
+          <span class="mono-label notes-page-num" id="cms-page-num">1 / 1</span>
+          <button type="button" class="studio-btn studio-btn--compact" id="cms-page-next">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         POPUP NOTE EDITOR MODAL (Opens on "+ New Note" or Clicking Any Note)
+         ==================================================================== -->
+    <div class="editor-modal-overlay" id="note-editor-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Modular Note Editor">
+      <section class="cms-editor-card editor-modal-sheet">
+        <div class="builder-topbar editor-modal-topbar">
+          <div class="builder-topbar__left">
+            <span class="mono-label editor-code-label" id="cms-editor-code-label">SPAC-015</span>
+            <span class="status-badge status-badge--draft" id="cms-editor-status-badge">DRAFT</span>
           </div>
 
-          <div class="cms-notes-list" id="cms-notes-list"></div>
-        </aside>
-
-        <!-- Right Panel: Behance-Style Block Builder -->
-        <section class="cms-editor-card" aria-label="Modular Note Editor">
-          <span class="tape-strip tape-strip--berry" aria-hidden="true"></span>
-
-          <div class="builder-topbar">
-            <div class="builder-topbar__left">
-              <span class="mono-label editor-code-label" id="cms-editor-code-label">SPAC-015</span>
-              <span class="status-badge status-badge--draft" id="cms-editor-status-badge">DRAFT</span>
+          <div class="builder-topbar__right">
+            <div class="mode-switch" role="tablist" aria-label="Editor view mode">
+              <button type="button" class="mode-switch__btn is-active" id="btn-mode-edit" role="tab" aria-selected="true">Build</button>
+              <button type="button" class="mode-switch__btn" id="btn-mode-preview" role="tab" aria-selected="false">Preview</button>
             </div>
-
-            <div class="builder-topbar__right">
-              <div class="mode-switch" role="tablist" aria-label="Editor view mode">
-                <button type="button" class="mode-switch__btn is-active" id="btn-mode-edit" role="tab" aria-selected="true">Build</button>
-                <button type="button" class="mode-switch__btn" id="btn-mode-preview" role="tab" aria-selected="false">Preview</button>
-              </div>
-              <button type="button" class="studio-btn studio-btn--salmon" id="btn-save-note">Save Note</button>
-            </div>
+            <button type="button" class="studio-btn studio-btn--salmon" id="btn-save-note">Save Note</button>
+            <button type="button" class="editor-close-btn" id="btn-close-editor" aria-label="Close editor">×</button>
           </div>
+        </div>
 
+        <div class="cms-banner editor-modal-banner" id="cms-modal-banner" role="alert" aria-live="polite" hidden></div>
+
+        <div class="editor-modal-body">
           <!-- BUILD CANVAS -->
           <div class="builder-canvas" id="builder-canvas">
             <!-- Clean Minimal Header -->
@@ -125,8 +187,10 @@
                   <option value="berry">Card: Berry</option>
                 </select>
 
-                <input type="number" id="note-read-time" class="meta-pill-input" min="1" max="120" value="8" title="Read time in minutes" aria-label="Read time in minutes">
-                <span class="mono-label meta-unit-label">min</span>
+                <div class="meta-readtime-wrap">
+                  <input type="number" id="note-read-time" class="meta-pill-input" min="1" max="120" value="8" title="Read time in minutes" aria-label="Read time in minutes">
+                  <span class="mono-label meta-unit-label">min</span>
+                </div>
 
                 <label class="meta-pill-toggle">
                   <input type="checkbox" id="note-is-published" checked>
@@ -188,21 +252,24 @@
           <!-- LIVE PAPER PREVIEW CANVAS -->
           <div class="preview-canvas" id="preview-canvas" hidden>
             <div class="preview-meta-row">
-              <span class="mono-label preview-pillar-label" id="preview-pillar">Video &amp; Motion</span>
+              <span class="mono-label preview-pillar-label" id="preview-pillar">Post &amp; Editing</span>
               <span class="mono-label preview-meta-muted" id="preview-meta">SPAC-015 · 8 min read</span>
             </div>
             <h2 class="preview-canvas__title" id="preview-title">Untitled field note</h2>
             <p class="preview-canvas__summary" id="preview-summary"></p>
             <div class="note-blocks-render" id="preview-blocks"></div>
           </div>
+        </div>
 
-          <div class="cms-editor-footer">
+        <div class="cms-editor-footer editor-modal-footer">
+          <div class="editor-footer-left">
             <button type="button" class="studio-btn studio-btn--danger" id="btn-delete-note" hidden>Delete Note</button>
             <span class="mono-label" id="block-count-label">0 SECTIONS</span>
           </div>
-        </section>
-      </div>
-    </section>
+          <button type="button" class="studio-btn" id="btn-cancel-editor">Cancel</button>
+        </div>
+      </section>
+    </div>
 
     <!-- ====================================================================
          ADMIN DOWNLOADABLE ASSETS MANAGER (GOOGLE DRIVE LINKS)

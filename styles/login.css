@@ -407,10 +407,11 @@
   color: var(--color-text-muted);
 }
 
-/* Responsive: collapse blank video column cleanly on smaller screens */
-@media (max-width: 900px) {
+/* Responsive: collapse blank video column cleanly on iPad portrait & mobile */
+@media (max-width: 960px) {
   .login-layout {
     grid-template-columns: 1fr;
+    min-height: 100dvh;
   }
 
   .login-media-pane {
@@ -418,10 +419,31 @@
   }
 
   .login-form-pane {
-    padding: 22px 20px 28px;
+    min-height: 100dvh;
+    padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px));
   }
 
   .auth-card {
     padding: 28px 22px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-center {
+    margin: 24px auto;
+  }
+
+  .auth-title {
+    font-size: 24px;
+  }
+
+  .auth-input {
+    font-size: 16px;
+  }
+
+  .auth-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }

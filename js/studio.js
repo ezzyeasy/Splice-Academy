@@ -149,17 +149,40 @@ class StudioBlockCMS {
     this.selectedId = null;
     this.blocks = [];
     this.filterMode = 'all';
+    this.pillarFilter = 'all';
+    this.sortMode = 'updated';
+    this.layoutMode = 'list'; // 'list' | 'grid'
+    this.page = 1;
+    this.pageSize = 15;
     this.searchTerm = '';
     this.viewMode = 'edit'; // 'edit' | 'preview'
     this.slugManuallyEdited = false;
     this.confirmDeleteArmed = false;
 
     this.banner = document.getElementById('cms-banner');
+    this.modalBanner = document.getElementById('cms-modal-banner');
     this.listEl = document.getElementById('cms-notes-list');
     this.sidebarCounts = document.getElementById('sidebar-counts');
+    this.resultCountEl = document.getElementById('cms-result-count');
     this.searchInput = document.getElementById('cms-search');
+    this.pillarFilterSelect = document.getElementById('cms-pillar-filter');
+    this.sortSelect = document.getElementById('cms-sort-select');
+    this.viewListBtn = document.getElementById('cms-view-list');
+    this.viewGridBtn = document.getElementById('cms-view-grid');
     this.filterTabs = document.querySelectorAll('.cms-filter-tab');
     this.newNoteBtn = document.getElementById('btn-new-note');
+
+    // Pagination
+    this.paginationEl = document.getElementById('cms-pagination');
+    this.pageInfoEl = document.getElementById('cms-page-info');
+    this.pageNumEl = document.getElementById('cms-page-num');
+    this.pagePrevBtn = document.getElementById('cms-page-prev');
+    this.pageNextBtn = document.getElementById('cms-page-next');
+
+    // Popup Editor Modal
+    this.editorModal = document.getElementById('note-editor-modal');
+    this.closeEditorBtn = document.getElementById('btn-close-editor');
+    this.cancelEditorBtn = document.getElementById('btn-cancel-editor');
 
     this.codeLabel = document.getElementById('cms-editor-code-label');
     this.statusBadge = document.getElementById('cms-editor-status-badge');
@@ -199,6 +222,24 @@ class StudioBlockCMS {
     this.loadNotes();
   }
 
+  openEditorModal() {
+    if (!this.editorModal) return;
+    this.clearModalBanner();
+    this.editorModal.classList.add('is-active');
+    this.editorModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('has-modal-open');
+    const bodyEl = this.editorModal.querySelector('.editor-modal-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
+
+  closeEditorModal() {
+    if (!this.editorModal) return;
+    this.editorModal.classList.remove('is-active');
+    this.editorModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('has-modal-open');
+    this.resetDeleteButton();
+  }
+
   showBanner(type, message) {
     this.banner.className = `cms-banner${type ? ` cms-banner--${type}` : ''}`;
     this.banner.innerHTML = message;
@@ -210,15 +251,62 @@ class StudioBlockCMS {
     this.banner.textContent = '';
   }
 
+  showModalBanner(type, message) {
+    if (!this.modalBanner) {
+      this.showBanner(type, message);
+      return;
+    }
+    this.modalBanner.className = `cms-banner editor-modal-banner${type ? ` cms-banner--${type}` : ''}`;
+    this.modalBanner.innerHTML = message;
+    this.modalBanner.hidden = false;
+  }
+
+  clearModalBanner() {
+    if (!this.modalBanner) return;
+    this.modalBanner.hidden = true;
+    this.modalBanner.textContent = '';
+  }
+
   bindEvents() {
     this.searchInput.addEventListener('input', (e) => {
       this.searchTerm = e.target.value.trim().toLowerCase();
+      this.page = 1;
       this.renderList();
+    });
+
+    this.pillarFilterSelect?.addEventListener('change', (e) => {
+      this.pillarFilter = e.target.value;
+      this.page = 1;
+      this.renderList();
+    });
+
+    this.sortSelect?.addEventListener('change', (e) => {
+      this.sortMode = e.target.value;
+      this.page = 1;
+      this.renderList();
+    });
+
+    this.viewListBtn?.addEventListener('click', () => this.setLayoutMode('list'));
+    this.viewGridBtn?.addEventListener('click', () => this.setLayoutMode('grid'));
+
+    this.pagePrevBtn?.addEventListener('click', () => {
+      if (this.page > 1) {
+        this.page -= 1;
+        this.renderList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    this.pageNextBtn?.addEventListener('click', () => {
+      this.page += 1;
+      this.renderList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     this.filterTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         this.filterMode = tab.dataset.filter;
+        this.page = 1;
         this.filterTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
         this.renderList();
       });
@@ -227,6 +315,18 @@ class StudioBlockCMS {
     this.newNoteBtn.addEventListener('click', () => {
       this.clearBanner();
       this.startNewNote();
+      this.openEditorModal();
+    });
+
+    this.closeEditorBtn?.addEventListener('click', () => this.closeEditorModal());
+    this.cancelEditorBtn?.addEventListener('click', () => this.closeEditorModal());
+    this.editorModal?.addEventListener('click', (e) => {
+      if (e.target === this.editorModal) this.closeEditorModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.editorModal?.classList.contains('is-active')) {
+        this.closeEditorModal();
+      }
     });
 
     this.titleInput.addEventListener('input', () => {
@@ -274,6 +374,16 @@ class StudioBlockCMS {
     this.deleteBtn.addEventListener('click', () => this.handleDelete());
   }
 
+  setLayoutMode(mode) {
+    this.layoutMode = mode === 'grid' ? 'grid' : 'list';
+    const isGrid = this.layoutMode === 'grid';
+    this.viewListBtn?.classList.toggle('is-active', !isGrid);
+    this.viewListBtn?.setAttribute('aria-pressed', String(!isGrid));
+    this.viewGridBtn?.classList.toggle('is-active', isGrid);
+    this.viewGridBtn?.setAttribute('aria-pressed', String(isGrid));
+    this.listEl.classList.toggle('is-grid-view', isGrid);
+  }
+
   setViewMode(mode) {
     this.viewMode = mode;
     const isPreview = mode === 'preview';
@@ -302,27 +412,42 @@ class StudioBlockCMS {
         '',
         'The <code>public.notes</code> table could not be loaded. Make sure you ran the SQL setup in Supabase SQL Editor, then refresh.'
       );
-      this.startNewNote();
       return;
     }
 
     this.notes = data || [];
     const liveCount = this.notes.filter((n) => n.is_published).length;
-    this.sidebarCounts.textContent = `Field Notes (${liveCount}/${this.notes.length} live)`;
+    const draftCount = this.notes.length - liveCount;
+    const pinnedCount = this.notes.filter((n) => n.is_featured).length;
+    this.sidebarCounts.textContent = `${this.notes.length} TOTAL · ${liveCount} LIVE · ${draftCount} DRAFTS · ${pinnedCount} PINNED`;
     this.renderList();
+  }
 
-    if (this.selectedId) {
-      const match = this.notes.find((n) => n.id === this.selectedId);
-      if (match) {
-        this.selectNote(match);
-        return;
-      }
-    }
-
-    if (this.notes.length > 0) {
-      this.selectNote(this.notes[0]);
-    } else {
-      this.startNewNote();
+  async toggleQuickPin(note, btnEl) {
+    const nextVal = !note.is_featured;
+    btnEl.disabled = true;
+    try {
+      const { error } = await supabase
+        .from('notes')
+        .update({ is_featured: nextVal })
+        .eq('id', note.id);
+      if (error) throw error;
+      note.is_featured = nextVal;
+      const liveCount = this.notes.filter((n) => n.is_published).length;
+      const draftCount = this.notes.length - liveCount;
+      const pinnedCount = this.notes.filter((n) => n.is_featured).length;
+      this.sidebarCounts.textContent = `${this.notes.length} TOTAL · ${liveCount} LIVE · ${draftCount} DRAFTS · ${pinnedCount} PINNED`;
+      this.renderList();
+      this.showBanner(
+        'success',
+        nextVal
+          ? `Pinned <strong>${note.code}</strong> to the homepage.`
+          : `Unpinned <strong>${note.code}</strong> from the homepage.`
+      );
+    } catch (err) {
+      this.showBanner('error', err?.message || 'Could not update pin state.');
+    } finally {
+      btnEl.disabled = false;
     }
   }
 
@@ -330,58 +455,155 @@ class StudioBlockCMS {
     const filtered = this.notes.filter((note) => {
       if (this.filterMode === 'published' && !note.is_published) return false;
       if (this.filterMode === 'drafts' && note.is_published) return false;
+      if (this.filterMode === 'pinned' && !note.is_featured) return false;
+      if (this.pillarFilter !== 'all' && normalizeCategorySlug(note.pillar) !== this.pillarFilter) {
+        return false;
+      }
       if (this.searchTerm) {
-        const hay = `${note.code} ${note.title} ${note.pillar} ${note.summary}`.toLowerCase();
+        const pillarLabel = PILLAR_LABELS[normalizeCategorySlug(note.pillar)] || note.pillar || '';
+        const hay = `${note.code} ${note.title} ${note.pillar} ${pillarLabel} ${note.summary}`.toLowerCase();
         if (!hay.includes(this.searchTerm)) return false;
       }
       return true;
     });
 
+    // Sort
+    filtered.sort((a, b) => {
+      if (this.sortMode === 'title_asc') {
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      }
+      if (this.sortMode === 'code_desc') {
+        return String(b.code || '').localeCompare(String(a.code || ''), undefined, { numeric: true });
+      }
+      if (this.sortMode === 'pinned') {
+        if (Boolean(b.is_featured) !== Boolean(a.is_featured)) {
+          return b.is_featured ? 1 : -1;
+        }
+      }
+      return new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime();
+    });
+
+    if (this.resultCountEl) {
+      this.resultCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'NOTE' : 'NOTES'}`;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / this.pageSize));
+    if (this.page > totalPages) this.page = totalPages;
+    const startIdx = (this.page - 1) * this.pageSize;
+    const pageItems = filtered.slice(startIdx, startIdx + this.pageSize);
+
+    if (this.paginationEl) {
+      this.paginationEl.hidden = filtered.length <= this.pageSize;
+      if (!this.paginationEl.hidden) {
+        const endIdx = Math.min(startIdx + this.pageSize, filtered.length);
+        if (this.pageInfoEl) this.pageInfoEl.textContent = `Showing ${startIdx + 1}–${endIdx} of ${filtered.length}`;
+        if (this.pageNumEl) this.pageNumEl.textContent = `${this.page} / ${totalPages}`;
+        if (this.pagePrevBtn) this.pagePrevBtn.disabled = this.page <= 1;
+        if (this.pageNextBtn) this.pageNextBtn.disabled = this.page >= totalPages;
+      }
+    }
+
     this.listEl.innerHTML = '';
 
-    if (filtered.length === 0) {
+    if (pageItems.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'cms-empty-list';
+      empty.className = 'cms-empty-list notes-empty-state';
       empty.textContent = this.notes.length === 0
-        ? 'No field notes yet. Click "+ New Note" to start.'
-        : 'No notes match this filter.';
+        ? 'No field notes yet. Click "+ New Note" above to start building.'
+        : 'No notes match your search or section filter.';
       this.listEl.appendChild(empty);
       return;
     }
 
-    filtered.forEach((note) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `cms-note-item${note.id === this.selectedId ? ' is-selected' : ''}`;
+    pageItems.forEach((note) => {
+      const row = document.createElement('article');
+      row.className = 'note-row-card';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-label', `Edit ${note.title || note.code}`);
 
-      const top = document.createElement('div');
-      top.className = 'cms-note-item__top';
+      const main = document.createElement('div');
+      main.className = 'note-row-card__main';
+
+      const topMeta = document.createElement('div');
+      topMeta.className = 'note-row-card__meta';
+
       const codeSpan = document.createElement('span');
-      codeSpan.textContent = note.code;
+      codeSpan.className = 'note-row-code';
+      codeSpan.textContent = note.code || 'NOTE';
+
       const statusSpan = document.createElement('span');
       statusSpan.className = `status-badge ${note.is_published ? 'status-badge--live' : 'status-badge--draft'}`;
       statusSpan.textContent = note.is_published ? 'LIVE' : 'DRAFT';
-      top.append(codeSpan, statusSpan);
 
-      const titleEl = document.createElement('div');
-      titleEl.className = 'cms-note-item__title';
-      titleEl.textContent = note.title;
-
-      const meta = document.createElement('div');
-      meta.className = 'cms-note-item__meta';
+      const pillarSlug = normalizeCategorySlug(note.pillar);
+      const pillarTag = document.createElement('span');
+      pillarTag.className = 'note-row-pillar';
       const dot = document.createElement('span');
-      dot.className = `pillar-dot dot-${note.pillar}`;
-      const info = document.createElement('span');
-      info.textContent = `${PILLAR_LABELS[note.pillar] || note.pillar} · ${note.read_time_minutes} min`;
-      meta.append(dot, info);
+      dot.className = `pillar-dot dot-${pillarSlug}`;
+      const pTxt = document.createElement('span');
+      pTxt.textContent = PILLAR_LABELS[pillarSlug] || note.pillar;
+      pillarTag.append(dot, pTxt);
 
-      btn.append(top, titleEl, meta);
-      btn.addEventListener('click', () => {
-        this.clearBanner();
-        this.selectNote(note);
+      const readSpan = document.createElement('span');
+      readSpan.className = 'note-row-read';
+      const blockCount = Array.isArray(note.blocks) ? note.blocks.length : 0;
+      readSpan.textContent = `${note.read_time_minutes || 5} min${blockCount ? ` · ${blockCount} blk` : ''}`;
+
+      topMeta.append(codeSpan, statusSpan, pillarTag, readSpan);
+
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'note-row-card__title';
+      titleEl.textContent = note.title || 'Untitled field note';
+
+      const summaryEl = document.createElement('p');
+      summaryEl.className = 'note-row-card__summary';
+      summaryEl.textContent = note.summary || 'No short summary added yet.';
+
+      main.append(topMeta, titleEl, summaryEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'note-row-card__actions';
+
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = `note-action-btn note-action-btn--pin${note.is_featured ? ' is-pinned' : ''}`;
+      pinBtn.textContent = note.is_featured ? '★ Pinned' : '☆ Pin';
+      pinBtn.title = note.is_featured ? 'Unpin from homepage' : 'Pin to homepage';
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleQuickPin(note, pinBtn);
       });
 
-      this.listEl.appendChild(btn);
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'note-action-btn note-action-btn--edit';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.clearBanner();
+        this.selectNote(note);
+        this.openEditorModal();
+      });
+
+      actions.append(pinBtn, editBtn);
+      row.append(main, actions);
+
+      const openThisNote = () => {
+        this.clearBanner();
+        this.selectNote(note);
+        this.openEditorModal();
+      };
+
+      row.addEventListener('click', openThisNote);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openThisNote();
+        }
+      });
+
+      this.listEl.appendChild(row);
     });
   }
 
@@ -412,8 +634,7 @@ class StudioBlockCMS {
     this.saveBtn.textContent = 'Publish Note';
 
     this.renderBlocks();
-    this.renderList();
-    this.titleInput.focus();
+    requestAnimationFrame(() => this.titleInput.focus());
   }
 
   selectNote(note) {
@@ -441,7 +662,6 @@ class StudioBlockCMS {
     this.saveBtn.textContent = 'Save Changes';
 
     this.renderBlocks();
-    this.renderList();
   }
 
   /* ------------------------------------------------------------------------
@@ -683,6 +903,7 @@ class StudioBlockCMS {
 
   async saveNote() {
     this.clearBanner();
+    this.clearModalBanner();
 
     const title = this.titleInput.value.trim();
     const summary = this.summaryInput.value.trim();
@@ -691,7 +912,7 @@ class StudioBlockCMS {
     const readTime = Math.max(1, parseInt(this.readTimeInput.value, 10) || 5);
 
     if (!title || !summary) {
-      this.showBanner('error', 'Please add at least a Title and a short Summary before saving.');
+      this.showModalBanner('error', 'Please add at least a Title and a short Summary before saving.');
       if (!title) this.titleInput.focus();
       else this.summaryInput.focus();
       return;
@@ -755,21 +976,22 @@ class StudioBlockCMS {
 
       this.selectedId = saved.id;
       await this.loadNotes();
+      this.closeEditorModal();
       this.showBanner(
         'success',
         saved.is_published
-          ? `Saved & published <strong>${saved.code}</strong> (${cleanedBlocks.length} sections) — live on the homepage.`
+          ? `Saved & published <strong>${saved.code}</strong> (${cleanedBlocks.length} sections) — live on the site.`
           : `Saved <strong>${saved.code}</strong> as a private draft.`
       );
     } catch (err) {
       const msg = err?.message || 'Could not save note.';
       if (msg.toLowerCase().includes('blocks')) {
-        this.showBanner(
+        this.showModalBanner(
           'error',
-          'Add the <code>blocks</code> column first by running <code>sql/supabase-add-blocks.sql</code> in Supabase SQL Editor: <code>alter table public.notes add column if not exists blocks jsonb not null default \'[]\'::jsonb;</code>'
+          'The <code>blocks</code> jsonb column is missing on <code>public.notes</code> in Supabase.'
         );
       } else {
-        this.showBanner('error', msg);
+        this.showModalBanner('error', msg);
       }
     } finally {
       this.saveBtn.disabled = false;
@@ -797,9 +1019,10 @@ class StudioBlockCMS {
       if (error) throw error;
       this.selectedId = null;
       await this.loadNotes();
+      this.closeEditorModal();
       this.showBanner('success', 'Note deleted from Supabase.');
     } catch (err) {
-      this.showBanner('error', err?.message || 'Failed to delete note.');
+      this.showModalBanner('error', err?.message || 'Failed to delete note.');
     } finally {
       this.deleteBtn.disabled = false;
       this.resetDeleteButton();
@@ -989,7 +1212,7 @@ class SavedNotesWorkspace {
       this.emptyEl.hidden = true;
       this.bannerEl.className = 'cms-banner';
       this.bannerEl.innerHTML =
-        'Run <code>sql/supabase-saved-notes.sql</code> in your Supabase SQL Editor to enable saving notes to your workspace.';
+        'The <code>public.saved_notes</code> table is not configured in Supabase yet.';
       this.bannerEl.hidden = false;
       this.updateCount(0);
       return;
@@ -1198,7 +1421,7 @@ class StudioAssetsManager {
       this.listEl.innerHTML = '<div class="cms-empty-list">Assets table not ready yet.</div>';
       this.showBanner(
         '',
-        'Run <code>sql/supabase-assets-table.sql</code> in your Supabase SQL Editor to activate the Downloadable Assets Vault.'
+        'The <code>public.assets</code> table is not configured in Supabase yet.'
       );
       this.startNew();
       return;

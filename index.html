@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Splice Academy — Frames, Frequencies, Frontend</title>
-  <link rel="icon" type="image/png" href="assets/App%20Logo.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=5">
   <meta name="description"
     content="Splice Academy is an open, tactile creative hub for cinematography, editing, motion, brand design, and creative frontend code.">
 
@@ -32,7 +34,7 @@
 
       <a href="#top" class="nav-brand" id="nav-brand-link">
         <div class="brand-mark" aria-hidden="true">
-          <img src="assets/App%20Logo.png" alt="" class="brand-mark-img">
+          <img src="assets/App%20Logo.svg" alt="" class="brand-mark-img">
         </div>
 
         <div class="brand-wordmark">
@@ -167,7 +169,7 @@
 
         <!-- Draggable Physical Studio Stickers -->
         <div class="studio-sticker sticker-logo" title="Drag me around the desk!">
-          <img src="assets/Logo.png" alt="Splice Academy" class="sticker-logo__img" draggable="false">
+          <img src="assets/Logo%20No%20Color.svg" alt="Splice Academy" class="sticker-logo__img" draggable="false">
         </div>
         <div class="studio-sticker sticker-fps" title="Drag me around the desk!">24 FPS · CUT</div>
         <div class="studio-sticker sticker-lufs" title="Drag me around the desk!">-14 LUFS · SYNC</div>
@@ -277,217 +279,102 @@
     <section class="software-band" id="software" aria-label="Software and languages covered" data-reveal="fade-up">
       <div class="software-marquee">
         <div class="software-marquee__track">
-          <!-- Set 1 (10 logos: Adobe + HTML & CSS) -->
-          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-label="Adobe Premiere Pro">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5">
-              </rect>
-              <path
-                d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z"
-                fill="#9999FF"></path>
-              <path
-                d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z"
-                fill="#9999FF"></path>
-            </svg>
+          <!-- Set 1 (12 logos) -->
+          <div class="software-logo-tile" title="Adobe Creative Cloud">
+            <img src="assets/CC_Logo.svg" alt="Adobe Creative Cloud" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe After Effects" aria-label="Adobe After Effects">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5">
-              </rect>
-              <path
-                d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z"
-                fill="#9A9BFF"></path>
-              <path
-                d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z"
-                fill="#9A9BFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Adobe Premiere Pro">
+            <img src="assets/PR_Logo.svg" alt="Adobe Premiere Pro" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe Photoshop" aria-label="Adobe Photoshop">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#0B1E36" stroke="#31A8FF" stroke-width="2.5">
-              </rect>
-              <path
-                d="M13.5 33V15H20.8C24.8 15 27.2 17.2 27.2 20.8C27.2 24.4 24.7 26.6 20.7 26.6H17.1V33H13.5ZM17.1 23.6H20.3C22.3 23.6 23.5 22.6 23.5 20.8C23.5 19 22.3 18 20.3 18H17.1V23.6Z"
-                fill="#31A8FF"></path>
-              <path
-                d="M33.6 33.3C30.8 33.3 28.8 32.3 27.7 31L29.5 28.7C30.6 29.7 32 30.4 33.7 30.4C35.2 30.4 36.1 29.9 36.1 29C36.1 28.2 35.4 27.8 33.4 27.4C30.1 26.7 28.3 25.6 28.3 23.2C28.3 20.9 30.4 19.5 33.4 19.5C35.8 19.5 37.6 20.3 38.8 21.5L37.1 23.8C36.1 22.9 34.8 22.3 33.4 22.3C32.1 22.3 31.4 22.8 31.4 23.5C31.4 24.2 32.1 24.6 34.2 25.1C37.4 25.7 39.2 26.8 39.2 29.2C39.2 31.8 37 33.3 33.6 33.3Z"
-                fill="#31A8FF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Adobe After Effects">
+            <img src="assets/AE_Logo.svg" alt="Adobe After Effects" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe Illustrator" aria-label="Adobe Illustrator">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#2B1206" stroke="#FF9A00" stroke-width="2.5">
-              </rect>
-              <path d="M19.8 15H23.6L30 33H26.2L24.8 28.8H18.4L17 33H13.4L19.8 15ZM19.3 25.8H23.9L21.6 18.8L19.3 25.8Z"
-                fill="#FF9A00"></path>
-              <rect x="32.2" y="19.8" width="3.5" height="13.2" rx="0.8" fill="#FF9A00"></rect>
-              <circle cx="34" cy="16.2" r="2.1" fill="#FF9A00"></circle>
-            </svg>
+          <div class="software-logo-tile" title="Adobe Photoshop">
+            <img src="assets/PS_Logo.svg" alt="Adobe Photoshop" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="HTML5" aria-label="HTML5">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
-              <path
-                d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
-                fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z"
-                fill="#FFFFFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Adobe Illustrator">
+            <img src="assets/AI_Logo.svg" alt="Adobe Illustrator" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="CSS3" aria-label="CSS3">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
-              <path
-                d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
-                fill="#EBEBEB"></path>
-              <path
-                d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z"
-                fill="#FFFFFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Adobe InDesign">
+            <img src="assets/ID_Logo.svg" alt="Adobe InDesign" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-label="Adobe Premiere Pro">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5">
-              </rect>
-              <path
-                d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z"
-                fill="#9999FF"></path>
-              <path
-                d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z"
-                fill="#9999FF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Blender">
+            <img src="assets/Blender_logo.svg" alt="Blender" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe After Effects" aria-label="Adobe After Effects">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5">
-              </rect>
-              <path
-                d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z"
-                fill="#9A9BFF"></path>
-              <path
-                d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z"
-                fill="#9A9BFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="Figma">
+            <img src="assets/Figma_logo.svg" alt="Figma" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="HTML5" aria-label="HTML5">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
-              <path
-                d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
-                fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z"
-                fill="#FFFFFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="OBS Studio">
+            <img src="assets/OBS_Logo.svg" alt="OBS Studio" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="CSS3" aria-label="CSS3">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
-              <path
-                d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z"
-                fill="#EBEBEB"></path>
-              <path
-                d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z"
-                fill="#FFFFFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="HTML5">
+            <img src="assets/HTML_Logo.svg" alt="HTML5" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="CSS3">
+            <img src="assets/CSS_Logo.svg" alt="CSS3" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="JavaScript">
+            <img src="assets/JS_Logo.svg" alt="JavaScript" loading="lazy" decoding="async">
           </div>
 
           <!-- Set 2 (Seamless infinite loop mirror) -->
+          <div class="software-logo-tile" title="Adobe Creative Cloud" aria-hidden="true">
+            <img src="assets/CC_Logo.svg" alt="" loading="lazy" decoding="async">
+          </div>
+
           <div class="software-logo-tile" title="Adobe Premiere Pro" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5"></rect>
-              <path d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z" fill="#9999FF"></path>
-              <path d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z" fill="#9999FF"></path>
-            </svg>
+            <img src="assets/PR_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
           <div class="software-logo-tile" title="Adobe After Effects" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5"></rect>
-              <path d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z" fill="#9A9BFF"></path>
-              <path d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z" fill="#9A9BFF"></path>
-            </svg>
+            <img src="assets/AE_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
           <div class="software-logo-tile" title="Adobe Photoshop" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#0B1E36" stroke="#31A8FF" stroke-width="2.5"></rect>
-              <path d="M13.5 33V15H20.8C24.8 15 27.2 17.2 27.2 20.8C27.2 24.4 24.7 26.6 20.7 26.6H17.1V33H13.5ZM17.1 23.6H20.3C22.3 23.6 23.5 22.6 23.5 20.8C23.5 19 22.3 18 20.3 18H17.1V23.6Z" fill="#31A8FF"></path>
-              <path d="M33.6 33.3C30.8 33.3 28.8 32.3 27.7 31L29.5 28.7C30.6 29.7 32 30.4 33.7 30.4C35.2 30.4 36.1 29.9 36.1 29C36.1 28.2 35.4 27.8 33.4 27.4C30.1 26.7 28.3 25.6 28.3 23.2C28.3 20.9 30.4 19.5 33.4 19.5C35.8 19.5 37.6 20.3 38.8 21.5L37.1 23.8C36.1 22.9 34.8 22.3 33.4 22.3C32.1 22.3 31.4 22.8 31.4 23.5C31.4 24.2 32.1 24.6 34.2 25.1C37.4 25.7 39.2 26.8 39.2 29.2C39.2 31.8 37 33.3 33.6 33.3Z" fill="#31A8FF"></path>
-            </svg>
+            <img src="assets/PS_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
           <div class="software-logo-tile" title="Adobe Illustrator" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#2B1206" stroke="#FF9A00" stroke-width="2.5"></rect>
-              <path d="M19.8 15H23.6L30 33H26.2L24.8 28.8H18.4L17 33H13.4L19.8 15ZM19.3 25.8H23.9L21.6 18.8L19.3 25.8Z" fill="#FF9A00"></path>
-              <rect x="32.2" y="19.8" width="3.5" height="13.2" rx="0.8" fill="#FF9A00"></rect>
-              <circle cx="34" cy="16.2" r="2.1" fill="#FF9A00"></circle>
-            </svg>
+            <img src="assets/AI_Logo.svg" alt="" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="Adobe InDesign" aria-hidden="true">
+            <img src="assets/ID_Logo.svg" alt="" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="Blender" aria-hidden="true">
+            <img src="assets/Blender_logo.svg" alt="" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="Figma" aria-hidden="true">
+            <img src="assets/Figma_logo.svg" alt="" loading="lazy" decoding="async">
+          </div>
+
+          <div class="software-logo-tile" title="OBS Studio" aria-hidden="true">
+            <img src="assets/OBS_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
           <div class="software-logo-tile" title="HTML5" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
-              <path d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z" fill="#FFFFFF"></path>
-            </svg>
+            <img src="assets/HTML_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
           <div class="software-logo-tile" title="CSS3" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
-              <path d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z" fill="#FFFFFF"></path>
-            </svg>
+            <img src="assets/CSS_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
 
-          <div class="software-logo-tile" title="Adobe Premiere Pro" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#130E3B" stroke="#9999FF" stroke-width="2.5"></rect>
-              <path d="M14 33V15H21.2C25.2 15 27.6 17.2 27.6 20.8C27.6 24.4 25.1 26.6 21.1 26.6H17.6V33H14ZM17.6 23.6H20.8C22.8 23.6 24 22.6 24 20.8C24 19 22.8 18 20.8 18H17.6V23.6Z" fill="#9999FF"></path>
-              <path d="M30 33V19.8H33.2V22.1C34 20.4 35.4 19.5 37.2 19.5H37.8V22.9H36.8C34.7 22.9 33.5 24 33.5 26.3V33H30Z" fill="#9999FF"></path>
-            </svg>
-          </div>
-
-          <div class="software-logo-tile" title="Adobe After Effects" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="42" height="42" rx="10" fill="#120B38" stroke="#9A9BFF" stroke-width="2.5"></rect>
-              <path d="M18.6 15H22.4L28.8 33H25L23.6 28.8H17.2L15.8 33H12.2L18.6 15ZM18.1 25.8H22.7L20.4 18.8L18.1 25.8Z" fill="#9A9BFF"></path>
-              <path d="M35.5 33.3C31.4 33.3 28.8 30.6 28.8 26.4C28.8 22.2 31.4 19.5 35.2 19.5C39 19.5 41.2 22.1 41.2 26V27.4H32.2C32.4 29.4 33.7 30.6 35.7 30.6C37.1 30.6 38.2 30.1 39.2 29.4L40.5 31.6C39.2 32.7 37.5 33.3 35.5 33.3ZM32.2 25H37.8C37.7 23.2 36.7 22.1 35.1 22.1C33.5 22.1 32.5 23.2 32.2 25Z" fill="#9A9BFF"></path>
-            </svg>
-          </div>
-
-          <div class="software-logo-tile" title="HTML5" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#E44D26"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#F16529"></path>
-              <path d="M24 18.5H17.3L16.9 14H24V10H12.6L13.7 22.5H24V18.5ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.7L29.1 30L24 31.3V35.6L32.4 33.2L33.5 18.5H24ZM24 10V14H34.9L35.3 10H24Z" fill="#FFFFFF"></path>
-            </svg>
-          </div>
-
-          <div class="software-logo-tile" title="CSS3" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 6H40L37 38.5L24 42.5L11 38.5L8 6Z" fill="#264DE4"></path>
-              <path d="M24 9V39.5L34.5 36.4L36.9 9H24Z" fill="#2965F1"></path>
-              <path d="M24 18.5H15.2L15.6 22.5H24V18.5ZM24 10H13.5L13.9 14H24V10ZM24 31.3L19.4 30L19.1 26.5H15L15.6 33.2L24 35.6V31.3Z" fill="#EBEBEB"></path>
-              <path d="M24 18.5V22.5H29.6L29.1 30L24 31.3V35.6L32.4 33.2L33.8 18.5H24ZM24 10V14H34.2L33.8 18.5H24V14H30.3L30.6 10H24Z" fill="#FFFFFF"></path>
-            </svg>
+          <div class="software-logo-tile" title="JavaScript" aria-hidden="true">
+            <img src="assets/JS_Logo.svg" alt="" loading="lazy" decoding="async">
           </div>
         </div>
       </div>
@@ -1120,7 +1007,7 @@
         <!-- Column 1: Brand Info & Socials -->
         <div class="footer-brand-col">
           <a href="#top" class="footer-logo-lockup">
-            <img src="assets/App%20Logo.png" alt="Splice Academy" class="footer-logo-img">
+            <img src="assets/App%20Logo.svg" alt="Splice Academy" class="footer-logo-img">
             <span class="footer-logo-name">Splice Academy</span>
           </a>
 

@@ -43,7 +43,7 @@ async function handleToggleSave(noteUuid) {
 
     const msg = String(error.message || '');
     if (msg.toLowerCase().includes('saved_notes')) {
-      window.alert('Run sql/supabase-saved-notes.sql in your Supabase SQL Editor first to enable saving notes.');
+      window.alert('The public.saved_notes table is not set up in Supabase yet.');
     } else {
       window.alert(msg || 'Could not update saved note.');
     }

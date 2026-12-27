@@ -301,7 +301,11 @@
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .assets-page {
+    padding-top: 102px;
+  }
+
   .vault-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -311,16 +315,52 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .assets-page {
-    padding-top: 94px;
+    padding-top: 88px;
+    padding-bottom: 68px;
   }
 
-  .vault-grid {
-    grid-template-columns: 1fr;
+  .vault-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vault-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .vault-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vault-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .vault-search-wrap {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .vault-search {
     width: 100%;
+    font-size: 16px;
+  }
+
+  .vault-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .vault-card {
+    transform: rotate(0deg);
   }
 }

@@ -68,15 +68,18 @@ html {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-desk);
   color: var(--color-text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -109,6 +112,18 @@ body::before {
   padding: 0 28px;
   position: relative;
   z-index: 1;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
 }
 
 /* Typography Helpers */
