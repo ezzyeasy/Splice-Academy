@@ -7,6 +7,7 @@ import { supabase } from './supabase-config.js';
 import { requireAuth, signOutAndRedirect } from './auth.js';
 import { fetchSavedNotes, toggleSaveNote } from './saved-notes.js';
 import { normalizeCategorySlug } from './categories.js';
+import { renderRichTextInto, createRichTextToolbar } from './rich-text.js';
 
 const PILLAR_LABELS = {
   'craft-theory': 'Craft & Theory',
@@ -158,6 +159,7 @@ class StudioBlockCMS {
     this.viewMode = 'edit'; // 'edit' | 'preview'
     this.slugManuallyEdited = false;
     this.confirmDeleteArmed = false;
+    this.isDirty = false;
 
     this.banner = document.getElementById('cms-banner');
     this.modalBanner = document.getElementById('cms-modal-banner');
@@ -232,8 +234,13 @@ class StudioBlockCMS {
     if (bodyEl) bodyEl.scrollTop = 0;
   }
 
-  closeEditorModal() {
+  closeEditorModal({ force = false } = {}) {
     if (!this.editorModal) return;
+    if (!force && this.isDirty) {
+      const ok = window.confirm('You have unsaved changes in this note. Close without saving?');
+      if (!ok) return;
+    }
+    this.isDirty = false;
     this.editorModal.classList.remove('is-active');
     this.editorModal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('has-modal-open');
@@ -320,14 +327,10 @@ class StudioBlockCMS {
 
     this.closeEditorBtn?.addEventListener('click', () => this.closeEditorModal());
     this.cancelEditorBtn?.addEventListener('click', () => this.closeEditorModal());
-    this.editorModal?.addEventListener('click', (e) => {
-      if (e.target === this.editorModal) this.closeEditorModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.editorModal?.classList.contains('is-active')) {
-        this.closeEditorModal();
-      }
-    });
+
+    // Mark dirty on any edit inside the modal so accidental close never loses work
+    this.builderCanvas?.addEventListener('input', () => { this.isDirty = true; });
+    this.builderCanvas?.addEventListener('change', () => { this.isDirty = true; });
 
     this.titleInput.addEventListener('input', () => {
       if (!this.selectedId && !this.slugManuallyEdited) {
@@ -362,6 +365,7 @@ class StudioBlockCMS {
       btn.addEventListener('click', () => {
         const type = btn.dataset.addBlock;
         this.blocks.push(createEmptyBlock(type));
+        this.isDirty = true;
         this.renderBlocks();
         // Focus first input of newly added block
         const lastBlock = this.blocksStack.lastElementChild;
@@ -632,6 +636,7 @@ class StudioBlockCMS {
     this.blocks = [createEmptyBlock('text')];
     this.deleteBtn.hidden = true;
     this.saveBtn.textContent = 'Publish Note';
+    this.isDirty = false;
 
     this.renderBlocks();
     requestAnimationFrame(() => this.titleInput.focus());
@@ -660,6 +665,7 @@ class StudioBlockCMS {
     this.blocks = normalizeBlocksFromRow(note);
     this.deleteBtn.hidden = false;
     this.saveBtn.textContent = 'Save Changes';
+    this.isDirty = false;
 
     this.renderBlocks();
   }
@@ -767,11 +773,12 @@ class StudioBlockCMS {
         const ta = document.createElement('textarea');
         ta.className = 'block-textarea';
         ta.placeholder = block.type === 'callout'
-          ? 'Write a key studio tip, warning, or takeaway...'
-          : 'Write your explanation or breakdown here...';
+          ? 'Write a key studio tip, warning, or takeaway... (supports **bold**, *italic*, - bullets)'
+          : 'Write your explanation or breakdown here... (select text & use B, I, • List above)';
         ta.value = block.text || '';
         ta.addEventListener('input', (e) => { block.text = e.target.value; });
-        body.appendChild(ta);
+        const toolbar = createRichTextToolbar(ta);
+        body.append(toolbar, ta);
       } else if (block.type === 'code') {
         const langInput = document.createElement('input');
         langInput.type = 'text';
@@ -976,7 +983,7 @@ class StudioBlockCMS {
 
       this.selectedId = saved.id;
       await this.loadNotes();
-      this.closeEditorModal();
+      this.closeEditorModal({ force: true });
       this.showBanner(
         'success',
         saved.is_published
@@ -1019,7 +1026,7 @@ class StudioBlockCMS {
       if (error) throw error;
       this.selectedId = null;
       await this.loadNotes();
-      this.closeEditorModal();
+      this.closeEditorModal({ force: true });
       this.showBanner('success', 'Note deleted from Supabase.');
     } catch (err) {
       this.showModalBanner('error', err?.message || 'Failed to delete note.');
@@ -1052,14 +1059,14 @@ function renderBlocksIntoContainer(container, blocks, { enableCopy = true } = {}
       wrap.appendChild(h);
       container.appendChild(wrap);
     } else if (block.type === 'text' && block.text?.trim()) {
-      const p = document.createElement('p');
-      p.className = 'nb-text';
-      p.textContent = block.text.trim();
-      container.appendChild(p);
+      const wrap = document.createElement('div');
+      wrap.className = 'nb-text rt-content';
+      renderRichTextInto(wrap, block.text);
+      container.appendChild(wrap);
     } else if (block.type === 'callout' && block.text?.trim()) {
       const box = document.createElement('div');
-      box.className = 'nb-callout';
-      box.textContent = block.text.trim();
+      box.className = 'nb-callout rt-content';
+      renderRichTextInto(box, block.text);
       container.appendChild(box);
     } else if (block.type === 'code' && block.code?.trim()) {
       const wrap = document.createElement('div');
@@ -1632,6 +1639,7 @@ class StudioCommunityManager {
     this.filterMode = 'all';
     this.searchTerm = '';
     this.confirmDeleteArmed = false;
+    this.isDirty = false;
 
     this.banner = document.getElementById('community-banner');
     this.modalBanner = document.getElementById('comm-modal-banner');
@@ -1660,6 +1668,10 @@ class StudioCommunityManager {
     this.deleteBtn = document.getElementById('btn-delete-comm-post');
 
     if (!this.listEl) return;
+    if (this.bodyInput && !this.bodyInput.previousElementSibling?.classList?.contains('rt-toolbar')) {
+      const commToolbar = createRichTextToolbar(this.bodyInput);
+      this.bodyInput.parentNode.insertBefore(commToolbar, this.bodyInput);
+    }
     this.bindEvents();
     this.load();
   }
@@ -1674,8 +1686,13 @@ class StudioCommunityManager {
     if (bodyEl) bodyEl.scrollTop = 0;
   }
 
-  closeModal() {
+  closeModal({ force = false } = {}) {
     if (!this.modal) return;
+    if (!force && this.isDirty) {
+      const ok = window.confirm('You have unsaved changes in this post. Close without saving?');
+      if (!ok) return;
+    }
+    this.isDirty = false;
     this.modal.classList.remove('is-active');
     this.modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('has-modal-open');
@@ -1730,14 +1747,10 @@ class StudioCommunityManager {
 
     this.closeBtn?.addEventListener('click', () => this.closeModal());
     this.cancelBtn?.addEventListener('click', () => this.closeModal());
-    this.modal?.addEventListener('click', (e) => {
-      if (e.target === this.modal) this.closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal?.classList.contains('is-active')) {
-        this.closeModal();
-      }
-    });
+
+    const commForm = document.getElementById('comm-editor-form');
+    commForm?.addEventListener('input', () => { this.isDirty = true; });
+    commForm?.addEventListener('change', () => { this.isDirty = true; });
 
     this.saveBtn?.addEventListener('click', () => this.save());
     this.deleteBtn?.addEventListener('click', () => this.handleDelete());
@@ -1922,6 +1935,7 @@ class StudioCommunityManager {
     this.pinnedCheckbox.checked = false;
     this.deleteBtn.hidden = true;
     this.saveBtn.textContent = 'Publish Post';
+    this.isDirty = false;
     requestAnimationFrame(() => this.titleInput.focus());
   }
 
@@ -1942,6 +1956,7 @@ class StudioCommunityManager {
     this.pinnedCheckbox.checked = Boolean(post.is_pinned);
     this.deleteBtn.hidden = false;
     this.saveBtn.textContent = 'Save Changes';
+    this.isDirty = false;
   }
 
   resetDelete() {
@@ -2009,7 +2024,7 @@ class StudioCommunityManager {
 
       this.selectedId = saved.id;
       await this.load();
-      this.closeModal();
+      this.closeModal({ force: true });
       this.showBanner(
         'success',
         `Saved <strong>${saved.title}</strong> (${saved.post_type.toUpperCase()}) — ${saved.is_published ? 'live on homepage.' : 'saved as draft.'}`
@@ -2038,7 +2053,7 @@ class StudioCommunityManager {
       if (error) throw error;
       this.selectedId = null;
       await this.load();
-      this.closeModal();
+      this.closeModal({ force: true });
       this.showBanner('success', 'Post deleted from Supabase.');
     } catch (err) {
       this.showModalBanner('error', err?.message || 'Failed to delete post.');

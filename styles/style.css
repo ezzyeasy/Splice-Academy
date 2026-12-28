@@ -173,6 +173,75 @@ body::before {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
+/* ==========================================================================
+   SHARED RICH-TEXT CONTENT STYLING (Bold, Italic, Lists, Inline Code, Links)
+   ========================================================================== */
+.rt-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rt-para {
+  margin: 0;
+}
+
+.rt-content strong {
+  font-weight: 800;
+  color: inherit;
+}
+
+.rt-content em {
+  font-style: italic;
+}
+
+.rt-content u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.rt-list {
+  margin: 2px 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rt-list--ul {
+  list-style-type: disc;
+}
+
+.rt-list--ol {
+  list-style-type: decimal;
+}
+
+.rt-list li::marker {
+  color: var(--color-berry);
+  font-weight: 700;
+}
+
+.rt-inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(24, 23, 29, 0.1);
+  color: var(--color-berry);
+}
+
+.rt-link {
+  color: var(--color-berry);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rt-link:hover {
+  color: var(--color-violet);
+}
+
 .tape-strip--cream {
   background: rgba(244, 239, 230, 0.65);
   border-color: rgba(24, 23, 29, 0.12);

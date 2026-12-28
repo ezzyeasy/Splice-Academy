@@ -11,6 +11,7 @@ import { getVerifiedAuth } from './auth.js';
 import { CATEGORIES, getCategoryMeta, normalizeCategorySlug, FALLBACK_NOTES } from './categories.js';
 import { fetchSavedNoteIds, toggleSaveNote } from './saved-notes.js';
 import { fetchPinnedNoteIds, togglePinNote } from './pinned-notes.js';
+import { renderRichTextInto } from './rich-text.js';
 
 function isUuid(val) {
   return typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
@@ -432,14 +433,14 @@ class CategoryPageApp {
         wrap.appendChild(h);
         this.readerBlocks.appendChild(wrap);
       } else if (b.type === 'text' && b.text?.trim()) {
-        const p = document.createElement('p');
-        p.className = 'rb-text';
-        p.textContent = b.text.trim();
-        this.readerBlocks.appendChild(p);
+        const wrap = document.createElement('div');
+        wrap.className = 'rb-text rt-content';
+        renderRichTextInto(wrap, b.text);
+        this.readerBlocks.appendChild(wrap);
       } else if (b.type === 'callout' && b.text?.trim()) {
         const box = document.createElement('div');
-        box.className = 'rb-callout';
-        box.textContent = b.text.trim();
+        box.className = 'rb-callout rt-content';
+        renderRichTextInto(box, b.text);
         this.readerBlocks.appendChild(box);
       } else if (b.type === 'code' && b.code?.trim()) {
         const wrap = document.createElement('div');

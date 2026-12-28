@@ -5,6 +5,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from './supabase-config.js';
+import { renderRichTextInto } from './rich-text.js';
 
 const FALLBACK_POSTS = [
   {
@@ -210,13 +211,8 @@ class CommunityBulletinPage {
 
     if (this.modalBody) {
       this.modalBody.innerHTML = '';
-      const rawBody = String(post.body || '').trim();
-      const paragraphs = rawBody ? rawBody.split(/\n{2,}/) : [];
-      paragraphs.forEach((para) => {
-        const p = document.createElement('p');
-        p.textContent = para.trim();
-        this.modalBody.appendChild(p);
-      });
+      this.modalBody.classList.add('rt-content');
+      renderRichTextInto(this.modalBody, post.body || '');
     }
 
     if (this.modalLinkWrap && this.modalLink) {

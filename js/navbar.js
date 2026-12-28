@@ -576,6 +576,94 @@ class SpliceStudioApp {
       return /^https?:\/\//i.test(t) || /^assets\/[a-zA-Z0-9._/-]+$/.test(t);
     };
 
+    const renderInlineRich = (str) => {
+      const frag = document.createDocumentFragment();
+      const re = /(\*\*[^*\n]+?\*\*|__[^_\n]+?__|`[^`\n]+?`|\*[^*\n]+?\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+      let last = 0;
+      let m;
+      while ((m = re.exec(str)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(str.slice(last, m.index)));
+        const tok = m[0];
+        if (tok.startsWith('**') && tok.endsWith('**')) {
+          const el = document.createElement('strong');
+          el.textContent = tok.slice(2, -2);
+          frag.appendChild(el);
+        } else if (tok.startsWith('__') && tok.endsWith('__')) {
+          const el = document.createElement('u');
+          el.textContent = tok.slice(2, -2);
+          frag.appendChild(el);
+        } else if (tok.startsWith('`') && tok.endsWith('`')) {
+          const el = document.createElement('code');
+          el.className = 'rt-inline-code';
+          el.textContent = tok.slice(1, -1);
+          frag.appendChild(el);
+        } else if (tok.startsWith('*') && tok.endsWith('*')) {
+          const el = document.createElement('em');
+          el.textContent = tok.slice(1, -1);
+          frag.appendChild(el);
+        } else if (tok.startsWith('[')) {
+          const lm = tok.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+          if (lm) {
+            const a = document.createElement('a');
+            a.className = 'rt-link';
+            a.href = lm[2].trim();
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = lm[1];
+            frag.appendChild(a);
+          } else {
+            frag.appendChild(document.createTextNode(tok));
+          }
+        }
+        last = re.lastIndex;
+      }
+      if (last < str.length) frag.appendChild(document.createTextNode(str.slice(last)));
+      return frag;
+    };
+
+    const renderRichBlock = (container, rawText) => {
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').trim().split('\n');
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        if (!line.trim()) { i += 1; continue; }
+        if (/^\s*[-•*]\s+/.test(line)) {
+          const ul = document.createElement('ul');
+          ul.className = 'rt-list rt-list--ul';
+          while (i < lines.length && /^\s*[-•*]\s+/.test(lines[i])) {
+            const li = document.createElement('li');
+            li.appendChild(renderInlineRich(lines[i].replace(/^\s*[-•*]\s+/, '')));
+            ul.appendChild(li);
+            i += 1;
+          }
+          container.appendChild(ul);
+          continue;
+        }
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const ol = document.createElement('ol');
+          ol.className = 'rt-list rt-list--ol';
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            const li = document.createElement('li');
+            li.appendChild(renderInlineRich(lines[i].replace(/^\s*\d+\.\s+/, '')));
+            ol.appendChild(li);
+            i += 1;
+          }
+          container.appendChild(ol);
+          continue;
+        }
+        const p = document.createElement('p');
+        p.className = 'rt-para';
+        let first = true;
+        while (i < lines.length && lines[i].trim() && !/^\s*[-•*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+          if (!first) p.appendChild(document.createElement('br'));
+          p.appendChild(renderInlineRich(lines[i]));
+          first = false;
+          i += 1;
+        }
+        container.appendChild(p);
+      }
+    };
+
     const renderModularBlocks = (blocks) => {
       blocksContainer.innerHTML = '';
       blocks.forEach((block) => {
@@ -594,14 +682,14 @@ class SpliceStudioApp {
           wrap.appendChild(h3);
           blocksContainer.appendChild(wrap);
         } else if (block.type === 'text' && block.text?.trim()) {
-          const p = document.createElement('p');
-          p.className = 'reader-block-text';
-          p.textContent = block.text.trim();
-          blocksContainer.appendChild(p);
+          const wrap = document.createElement('div');
+          wrap.className = 'reader-block-text rt-content';
+          renderRichBlock(wrap, block.text);
+          blocksContainer.appendChild(wrap);
         } else if (block.type === 'callout' && block.text?.trim()) {
           const box = document.createElement('div');
-          box.className = 'reader-block-callout';
-          box.textContent = block.text.trim();
+          box.className = 'reader-block-callout rt-content';
+          renderRichBlock(box, block.text);
           blocksContainer.appendChild(box);
         } else if (block.type === 'code' && block.code?.trim()) {
           const wrap = document.createElement('div');
