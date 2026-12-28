@@ -249,4 +249,8 @@ function initContactDesk() {
   syncAuth();
 }
 
-document.addEventListener('DOMContentLoaded', initContactDesk);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initContactDesk);
+} else {
+  initContactDesk();
+}

@@ -237,6 +237,12 @@ class AssetsVaultPage {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootAssetsVault() {
   window.spacAssetsVault = new AssetsVaultPage();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootAssetsVault);
+} else {
+  bootAssetsVault();
+}

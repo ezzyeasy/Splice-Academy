@@ -76,6 +76,7 @@
         </div>
         <a href="assets.html" class="nav-link-item">Assets</a>
         <a href="#lab" class="nav-link-item">Lab</a>
+        <a href="community.html" class="nav-link-item">Forum &amp; News</a>
       </div>
 
       <div class="nav-actions">
@@ -138,6 +139,7 @@
     <a href="notes/practice-legal.html" class="mobile-glass-link">Practice &amp; Legal <span
         class="mono-label">09</span></a>
     <a href="assets.html" class="mobile-glass-link">Downloadable Assets <span class="mono-label">↓</span></a>
+    <a href="community.html" class="mobile-glass-link">Forum &amp; News <span class="mono-label">✦</span></a>
     <a href="login.html" class="mobile-glass-link" id="mobile-auth-link">Log In <span class="mono-label">→</span></a>
   </div>
 
@@ -401,7 +403,7 @@
             five minutes—without sitting through a 20-minute sponsor read.
           </p>
           <footer class="testimonial-author">
-            <span class="testimonial-avatar testimonial-avatar--salmon" aria-hidden="true">AR</span>
+            <img src="assets/avatar-1.svg" alt="Aiman Razif" class="testimonial-avatar-img" width="44" height="44" loading="lazy">
             <div>
               <strong class="testimonial-name">Aiman Razif</strong>
               <span class="testimonial-role">Commercial Editor · Premiere &amp; Resolve</span>
@@ -417,7 +419,7 @@
             off motion prototypes. I keep half the notes pinned in my workspace.
           </p>
           <footer class="testimonial-author">
-            <span class="testimonial-avatar testimonial-avatar--berry" aria-hidden="true">NK</span>
+            <img src="assets/avatar-2.svg" alt="Nadia Khairul" class="testimonial-avatar-img" width="44" height="44" loading="lazy">
             <div>
               <strong class="testimonial-name">Nadia Khairul</strong>
               <span class="testimonial-role">Motion &amp; Brand Designer · Ae &amp; Ai</span>
@@ -433,7 +435,7 @@
             LUT and SFX packs actually hold up on real client shoots.
           </p>
           <footer class="testimonial-author">
-            <span class="testimonial-avatar testimonial-avatar--dark" aria-hidden="true">DL</span>
+            <img src="assets/avatar-3.svg" alt="Daniel Lim" class="testimonial-avatar-img" width="44" height="44" loading="lazy">
             <div>
               <strong class="testimonial-name">Daniel Lim</strong>
               <span class="testimonial-role">Creative Developer · HTML, CSS &amp; Audio</span>
@@ -779,31 +781,131 @@
           </div>
         </div>
 
-        <div class="lab-preview-grid">
-          <article class="lab-wip-card">
-            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
-            <span class="mono-label">TOOL 01</span>
-            <h3 class="lab-wip-card__title">Color Palette Randomizer</h3>
-            <p class="lab-wip-card__desc">Spin darkroom, cinema, and editorial palettes with live contrast checks and
-              CSS variable copy.</p>
-          </article>
+        <!-- Non-Column Horizontal Console + Patchbay Rack Layout -->
+        <div class="lab-console">
+          <!-- Left: Hardware Blueprint Mockup Stage -->
+          <div class="lab-stage" aria-hidden="true">
+            <span class="lab-stage__ribbon">OFFLINE · CALIBRATING TOOLS</span>
 
-          <article class="lab-wip-card">
-            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
-            <span class="mono-label">TOOL 02</span>
-            <h3 class="lab-wip-card__title">Easing &amp; Spring Tester</h3>
-            <p class="lab-wip-card__desc">Compare cubic-bezier and spring curves side-by-side before pasting into CSS or
-              After Effects.</p>
-          </article>
+            <div class="lab-stage__head">
+              <span class="mono-label">BENCH PREVIEW // 01–03</span>
+              <span class="lab-stage__dots"><span></span><span></span><span></span></span>
+            </div>
 
-          <article class="lab-wip-card">
-            <span class="lab-wip-tape">UNDER MAINTENANCE</span>
-            <span class="mono-label">TOOL 03</span>
-            <h3 class="lab-wip-card__title">Aspect &amp; Safe-Zone Guide</h3>
-            <p class="lab-wip-card__desc">Toggle 16:9, 9:16, and 2.39:1 framing overlays to plan multi-platform shoots
-              cleanly.</p>
-          </article>
+            <!-- Swatch Strip Blueprint -->
+            <div class="lab-stage__module">
+              <span class="mono-label">PALETTE RANDOMIZER</span>
+              <div class="lab-swatch-bar">
+                <span class="lab-swatch lab-swatch--1">#141318</span>
+                <span class="lab-swatch lab-swatch--2">#491578</span>
+                <span class="lab-swatch lab-swatch--3">#AE347B</span>
+                <span class="lab-swatch lab-swatch--4">#EE5B5E</span>
+                <span class="lab-swatch lab-swatch--5">#F4EFE6</span>
+              </div>
+            </div>
+
+            <!-- Curve + Viewfinder Split Blueprint -->
+            <div class="lab-stage__duo">
+              <div class="lab-stage__module">
+                <span class="mono-label">SPRING CURVE</span>
+                <svg class="lab-curve-svg" viewBox="0 0 180 72" fill="none">
+                  <path d="M10 62 C55 62, 58 10, 170 10" stroke="#EE5B5E" stroke-width="2.5" stroke-linecap="round"></path>
+                  <line x1="10" y1="62" x2="55" y2="62" stroke="rgba(255,255,255,0.28)" stroke-dasharray="3 3"></line>
+                  <line x1="170" y1="10" x2="115" y2="10" stroke="rgba(255,255,255,0.28)" stroke-dasharray="3 3"></line>
+                  <circle cx="55" cy="62" r="4" fill="#AE347B"></circle>
+                  <circle cx="115" cy="10" r="4" fill="#F4EFE6"></circle>
+                </svg>
+              </div>
+
+              <div class="lab-stage__module">
+                <span class="mono-label">SAFE-ZONE 2.39:1</span>
+                <div class="lab-frame-guide">
+                  <div class="lab-frame-guide__inner">16:9 · 2.39:1</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Stacked Horizontal Patchbay Rack Strips -->
+          <div class="lab-rack" aria-label="Upcoming interactive tools">
+            <article class="lab-rack-row">
+              <div class="lab-rack-row__index">
+                <span class="lab-led" aria-hidden="true"></span>
+                <span class="mono-label">01</span>
+              </div>
+              <div class="lab-rack-row__info">
+                <h3 class="lab-rack-row__title">Color Palette Randomizer</h3>
+                <p class="lab-rack-row__desc">Spin darkroom, cinema, and editorial color systems with live contrast checks and CSS variable copy.</p>
+              </div>
+              <span class="lab-rack-pill">UNDER MAINTENANCE</span>
+            </article>
+
+            <article class="lab-rack-row">
+              <div class="lab-rack-row__index">
+                <span class="lab-led" aria-hidden="true"></span>
+                <span class="mono-label">02</span>
+              </div>
+              <div class="lab-rack-row__info">
+                <h3 class="lab-rack-row__title">Easing &amp; Spring Tester</h3>
+                <p class="lab-rack-row__desc">Compare cubic-bezier and tactile spring curves side-by-side before pasting into CSS or After Effects.</p>
+              </div>
+              <span class="lab-rack-pill">UNDER MAINTENANCE</span>
+            </article>
+
+            <article class="lab-rack-row">
+              <div class="lab-rack-row__index">
+                <span class="lab-led" aria-hidden="true"></span>
+                <span class="mono-label">03</span>
+              </div>
+              <div class="lab-rack-row__info">
+                <h3 class="lab-rack-row__title">Aspect &amp; Safe-Zone Guide</h3>
+                <p class="lab-rack-row__desc">Toggle 16:9, 9:16, and 2.39:1 framing overlays to plan multi-platform shoots cleanly.</p>
+              </div>
+              <span class="lab-rack-pill">UNDER MAINTENANCE</span>
+            </article>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TACTILE CUTTING-MAT DIVIDER (SEPARATES LAB FROM FORUM & NEWS)
+         ==================================================================== -->
+    <div class="section-seam container" aria-hidden="true">
+      <span class="section-seam__line"></span>
+      <span class="section-seam__stamp">✂ STUDIO BULLETIN &amp; OPEN FORUM ✂</span>
+      <span class="section-seam__line"></span>
+    </div>
+
+    <!-- ====================================================================
+         FORUM & NEWS SECTION (MANAGED FROM ADMIN STUDIO)
+         ==================================================================== -->
+    <section class="community-section container" id="community">
+      <div class="community-header" data-reveal="fade-up">
+        <div>
+          <span class="mono-label community-eyebrow">05 / News &amp; Forum</span>
+          <h2 class="section-title-big">Studio Bulletin</h2>
+          <p class="community-lead">
+            Release notes, studio dispatches, and open workflow discussions—curated and updated straight from the desk.
+          </p>
+        </div>
+
+        <div class="community-controls">
+          <div class="community-tabs" role="tablist" aria-label="Filter bulletin posts">
+            <button type="button" class="community-tab is-active" data-community-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="community-tab" data-community-filter="news" role="tab" aria-selected="false">News</button>
+            <button type="button" class="community-tab" data-community-filter="forum" role="tab" aria-selected="false">Forum</button>
+          </div>
+          <span class="mono-label community-count" id="community-count">04 POSTS</span>
+          <a href="community.html" class="btn-chunky">View all posts →</a>
+        </div>
+      </div>
+
+      <div class="bulletin-layout" id="community-board">
+        <!-- Populated & hydrated by js/community-feed.js (Lead card + stacked dispatch rows) -->
+      </div>
+      <div class="community-empty" id="community-empty" hidden>
+        No news or forum posts in this tab yet.
       </div>
     </section>
 
@@ -814,7 +916,7 @@
       <div class="container">
         <div class="contact-grid">
           <div class="contact-info">
-            <span class="mono-label contact-eyebrow">05 / Direct Dispatch</span>
+            <span class="mono-label contact-eyebrow">06 / Direct Dispatch</span>
             <h2 class="section-title-big contact-heading">Drop a note on the desk.</h2>
             <p class="contact-lead">
               Have a workflow question, want to suggest a field note, or request a resource pack? Sign in with your
@@ -953,7 +1055,7 @@
 
         <div class="zine-header">
           <div>
-            <span class="mono-label zine-eyebrow">06 / Manifesto · Splice Academy</span>
+            <span class="mono-label zine-eyebrow">07 / Manifesto · Splice Academy</span>
             <h2 class="zine-title">
               Built like an edit bay, <span class="zine-highlight">not a textbook.</span>
             </h2>
@@ -1101,6 +1203,7 @@
               <li><a href="#archive">Pinned Field Notes</a></li>
               <li><a href="assets.html">Downloadable Assets</a></li>
               <li><a href="#lab">Creative Lab</a></li>
+              <li><a href="community.html">Forum &amp; News</a></li>
               <li><a href="#contact">Contact Desk</a></li>
               <li><a href="#manifesto">Manifesto</a></li>
             </ul>
@@ -1229,10 +1332,40 @@
     </article>
   </div>
 
+  <!-- ======================================================================
+       FORUM & NEWS READER MODAL (Opens when clicking any bulletin item)
+       ====================================================================== -->
+  <div class="overlay-modal" id="community-reader-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Bulletin Post">
+    <article class="reader-sheet">
+      <div class="reader-top">
+        <div class="reader-meta-group">
+          <span class="bulletin-type-pill" id="cr-post-type">NEWS</span>
+          <span class="mono-label reader-meta-muted" id="cr-post-tag">RELEASE</span>
+          <span class="mono-label reader-meta-muted" id="cr-post-meta">Splice Desk</span>
+        </div>
+        <div class="reader-top-actions">
+          <button type="button" class="reader-close-btn" id="cr-post-close">CLOSE ×</button>
+        </div>
+      </div>
+
+      <h2 class="reader-title" id="cr-post-title">Post Title</h2>
+      <p class="reader-intro" id="cr-post-summary"></p>
+      <div class="community-reader-body" id="cr-post-body"></div>
+
+      <div class="reader-video-wrap" id="cr-post-link-wrap" hidden>
+        <a class="reader-video-pill" id="cr-post-link" href="#" target="_blank" rel="noopener noreferrer">
+          Open Discussion / Link ↗
+        </a>
+      </div>
+    </article>
+  </div>
+
   <script src="js/navbar.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/notes-feed.js"></script>
   <script type="module" src="js/assets-feed.js"></script>
+  <script type="module" src="js/community-feed.js"></script>
   <script type="module" src="js/contact-form.js"></script>
   <script type="module" src="js/motion.js"></script>
 </body>

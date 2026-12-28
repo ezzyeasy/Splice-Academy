@@ -258,6 +258,7 @@ body[data-auth-state="unconfigured"] .studio-gate {
 .member-panel[hidden],
 .cms-workspace[hidden],
 .assets-workspace[hidden],
+.community-workspace[hidden],
 .cms-banner[hidden],
 .editor-settings-drawer[hidden],
 .preview-canvas[hidden],
@@ -1862,6 +1863,37 @@ body.has-modal-open {
 .editor-modal-sheet .doc-title-input {
   font-size: clamp(22px, 2.8vw, 30px);
   width: 100%;
+}
+
+.editor-modal-sheet--compact {
+  max-width: 760px;
+}
+
+.community-hub-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.comm-type-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+.comm-type-badge--news {
+  background: var(--color-salmon);
+  color: var(--color-off-black);
+}
+
+.comm-type-badge--forum {
+  background: var(--color-berry);
+  color: var(--color-pure-white);
 }
 
 /* ==========================================================================

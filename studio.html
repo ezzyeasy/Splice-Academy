@@ -35,6 +35,7 @@
         <div class="mode-switch" id="admin-workspace-tabs" role="tablist" aria-label="Workspace view" hidden>
           <button type="button" class="mode-switch__btn is-active" id="tab-admin-cms" role="tab" aria-selected="true">Notes CMS</button>
           <button type="button" class="mode-switch__btn" id="tab-admin-assets" role="tab" aria-selected="false">Assets</button>
+          <button type="button" class="mode-switch__btn" id="tab-admin-community" role="tab" aria-selected="false">Forum &amp; News</button>
           <button type="button" class="mode-switch__btn" id="tab-admin-saved" role="tab" aria-selected="false">Saved Notes</button>
         </div>
         <a href="index.html#archive" class="studio-btn">View Live Site ↗</a>
@@ -360,6 +361,125 @@
         </section>
       </div>
     </section>
+
+    <!-- ====================================================================
+         ADMIN FORUM & NEWS MANAGER (SCALABLE LIBRARY + POPUP EDITOR MODAL)
+         ==================================================================== -->
+    <section class="community-workspace" id="community-workspace" hidden>
+      <div class="cms-banner" id="community-banner" role="status" aria-live="polite" hidden></div>
+
+      <div class="notes-hub-head">
+        <div>
+          <h1 class="notes-hub-title">Forum &amp; News</h1>
+          <p class="mono-label notes-hub-stats" id="community-counts">Loading bulletin...</p>
+        </div>
+
+        <div class="community-hub-actions">
+          <a href="community.html" class="studio-btn">Open Forum &amp; News ↗</a>
+          <button type="button" class="studio-btn studio-btn--salmon studio-btn--lg" id="btn-new-community-post">
+            + New Post
+          </button>
+        </div>
+      </div>
+
+      <div class="notes-toolbar" aria-label="Filter forum and news posts">
+        <div class="notes-toolbar__row">
+          <div class="notes-search-wrap">
+            <svg class="notes-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" class="cms-search notes-search-input" id="community-search" placeholder="Search news announcements &amp; forum threads...">
+          </div>
+
+          <div class="cms-filter-tabs notes-status-tabs" role="tablist" aria-label="Filter bulletin by type">
+            <button type="button" class="cms-filter-tab is-active" data-comm-filter="all">All</button>
+            <button type="button" class="cms-filter-tab" data-comm-filter="news">News</button>
+            <button type="button" class="cms-filter-tab" data-comm-filter="forum">Forum</button>
+            <button type="button" class="cms-filter-tab" data-comm-filter="drafts">Drafts</button>
+            <button type="button" class="cms-filter-tab" data-comm-filter="pinned">★ Pinned</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-directory" id="cms-community-list"></div>
+    </section>
+
+    <!-- POPUP FORUM & NEWS EDITOR MODAL -->
+    <div class="editor-modal-overlay" id="community-editor-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Forum and News Editor">
+      <section class="cms-editor-card editor-modal-sheet editor-modal-sheet--compact">
+        <div class="builder-topbar editor-modal-topbar">
+          <div class="builder-topbar__left">
+            <span class="mono-label editor-code-label" id="comm-modal-label">FORUM &amp; NEWS</span>
+            <span class="status-badge status-badge--draft" id="comm-status-badge">NEW</span>
+          </div>
+          <div class="builder-topbar__right">
+            <button type="button" class="studio-btn studio-btn--salmon" id="btn-save-comm-post">Publish Post</button>
+            <button type="button" class="editor-close-btn" id="btn-close-comm-editor" aria-label="Close editor">×</button>
+          </div>
+        </div>
+
+        <div class="cms-banner editor-modal-banner" id="comm-modal-banner" role="alert" aria-live="polite" hidden></div>
+
+        <div class="editor-modal-body">
+          <form class="asset-form" id="comm-editor-form" novalidate>
+            <div class="asset-row-3">
+              <div class="asset-field">
+                <label class="asset-label" for="comm-type">Category</label>
+                <select id="comm-type" class="meta-pill-select asset-select">
+                  <option value="news">News / Update</option>
+                  <option value="forum">Forum Thread</option>
+                </select>
+              </div>
+              <div class="asset-field">
+                <label class="asset-label" for="comm-tag">Tag</label>
+                <input type="text" id="comm-tag" class="block-input font-mono" placeholder="Release, Workflow, Critique...">
+              </div>
+              <div class="asset-field">
+                <label class="asset-label" for="comm-author">Author / Desk</label>
+                <input type="text" id="comm-author" class="block-input" placeholder="Splice Desk">
+              </div>
+            </div>
+
+            <div class="asset-field">
+              <label class="asset-label" for="comm-title">Headline Title</label>
+              <input type="text" id="comm-title" class="block-input block-input--heading" placeholder="e.g. Splice Academy V1.2 Update or Forum Discussion Topic" required>
+            </div>
+
+            <div class="asset-field">
+              <label class="asset-label" for="comm-summary">Short Summary (shown on homepage)</label>
+              <textarea id="comm-summary" class="block-textarea" rows="2" placeholder="1–2 sentence preview displayed on the homepage bulletin..." required></textarea>
+            </div>
+
+            <div class="asset-field">
+              <label class="asset-label" for="comm-body">Full Post Content (shown when opened)</label>
+              <textarea id="comm-body" class="block-textarea" rows="6" placeholder="Write the full news update or forum prompt here..."></textarea>
+            </div>
+
+            <div class="asset-field">
+              <label class="asset-label" for="comm-url">Optional Link URL</label>
+              <input type="url" id="comm-url" class="block-input" placeholder="https://... (optional link to resource or discussion)">
+            </div>
+
+            <div class="doc-meta-strip">
+              <label class="meta-pill-toggle asset-pub-toggle">
+                <input type="checkbox" id="comm-is-published" checked>
+                <span>Publish live</span>
+              </label>
+              <label class="meta-pill-toggle asset-pub-toggle">
+                <input type="checkbox" id="comm-is-pinned">
+                <span>Pin as featured lead</span>
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <div class="cms-editor-footer editor-modal-footer">
+          <button type="button" class="studio-btn studio-btn--danger" id="btn-delete-comm-post" hidden>Delete Post</button>
+          <button type="button" class="studio-btn" id="btn-cancel-comm-editor">Cancel</button>
+        </div>
+      </section>
+    </div>
 
     <!-- ====================================================================
          STANDARD MEMBER DESK (Signed-in non-admin users)

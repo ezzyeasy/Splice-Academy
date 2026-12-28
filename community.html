@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum &amp; News — Splice Academy</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=5">
+  <meta name="description" content="Studio release dispatches, creative workflow news, and open forum threads curated by Splice Academy.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/navbar.css">
+  <link rel="stylesheet" href="styles/community.css">
+</head>
+<body>
+
+  <!-- Shared Floating Frosted Navbar -->
+  <header class="nav-wrapper" id="nav-wrapper">
+    <nav class="liquid-glass-nav" id="liquid-glass-nav" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/App%20Logo.svg" alt="" class="brand-mark-img">
+        </div>
+        <div class="brand-wordmark">
+          <span class="brand-name-bold">SPLICE</span>
+          <span class="brand-name-sub">ACADEMY</span>
+        </div>
+        <span class="brand-collapsed-monogram">SPAC</span>
+      </a>
+
+      <div class="nav-links-container">
+        <a href="index.html#about" class="nav-link-item">About</a>
+        <div class="nav-dropdown-wrap" id="nav-sections-wrap">
+          <button type="button" class="nav-link-item nav-dropdown-trigger" id="nav-sections-btn" aria-expanded="false" aria-haspopup="true">
+            <span>Sections</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-sections-menu" id="nav-sections-menu" role="menu">
+            <a href="notes/craft-theory.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">01</span> Craft &amp; Theory</a>
+            <a href="notes/cinematography.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">02</span> Cinematography</a>
+            <a href="notes/post-editing.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">03</span> Post &amp; Editing</a>
+            <a href="notes/motion-vfx.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">04</span> Motion &amp; VFX</a>
+            <a href="notes/brand-graphic.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">05</span> Brand Graphic</a>
+            <a href="notes/creative-code.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">06</span> Creative Code</a>
+            <a href="notes/marketing-strategic.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">07</span> Marketing &amp; Strategic</a>
+            <a href="notes/live-production.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">08</span> Live Production</a>
+            <a href="notes/practice-legal.html" class="nav-section-link" role="menuitem"><span class="nav-section-num">09</span> Practice &amp; Legal</a>
+          </div>
+        </div>
+        <a href="assets.html" class="nav-link-item">Assets</a>
+        <a href="index.html#lab" class="nav-link-item">Lab</a>
+        <a href="community.html" class="nav-link-item is-active">Forum &amp; News</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="login.html" class="nav-login-btn" id="nav-login-btn">Log In</a>
+
+        <div class="nav-user-menu" id="nav-user-menu" hidden>
+          <button type="button" class="nav-user-toggle" id="nav-user-toggle" aria-label="Account menu" aria-expanded="false">
+            <span id="nav-user-avatar">U</span>
+          </button>
+          <div class="nav-user-dropdown" id="nav-user-dropdown" role="menu">
+            <div class="nav-user-email" id="nav-user-email">Signed in</div>
+            <a href="studio.html" class="nav-user-item" role="menuitem">Studio Workspace</a>
+            <button type="button" class="nav-user-item nav-user-item--danger" id="nav-signout-btn" role="menuitem">Sign Out</button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-hamburger-btn" id="nav-hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-scroll-progress" aria-hidden="true">
+        <div class="nav-scroll-progress__bar" id="nav-scroll-progress-bar"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Sheet -->
+  <div class="mobile-glass-sheet" id="mobile-glass-sheet" role="navigation" aria-label="Mobile Navigation">
+    <a href="index.html" class="mobile-glass-link">Home <span class="mono-label">00</span></a>
+    <a href="index.html#sections" class="mobile-glass-link">All 9 Sections <span class="mono-label">09</span></a>
+    <a href="assets.html" class="mobile-glass-link">Downloadable Assets <span class="mono-label">↓</span></a>
+    <a href="community.html" class="mobile-glass-link is-active">Forum &amp; News <span class="mono-label">✦</span></a>
+    <a href="login.html" class="mobile-glass-link" id="mobile-auth-link">Log In <span class="mono-label">→</span></a>
+  </div>
+
+  <!-- Main Bulletin Content -->
+  <main class="comm-page container">
+    <header class="comm-hero">
+      <div class="comm-hero__top">
+        <a href="index.html" class="comm-back-link">← Back to Home</a>
+        <span class="comm-hand-note font-hand">studio updates &amp; open desk threads ↓</span>
+      </div>
+
+      <span class="mono-label comm-eyebrow">Studio Bulletin · Community Desk</span>
+      <h1 class="comm-title">Forum &amp; <span class="comm-tape-word">News.</span></h1>
+      <p class="comm-lead">
+        Release notes, tool roadmaps, workflow discussions, and critique swaps—published directly from the Splice Academy studio desk.
+      </p>
+    </header>
+
+    <!-- Filter Tabs & Live Search Toolbar -->
+    <div class="comm-toolbar">
+      <div class="comm-filters" role="tablist" aria-label="Filter forum and news posts">
+        <button type="button" class="comm-filter-btn is-active" data-comm-tab="all" role="tab" aria-selected="true">All Posts</button>
+        <button type="button" class="comm-filter-btn" data-comm-tab="news" role="tab" aria-selected="false">News</button>
+        <button type="button" class="comm-filter-btn" data-comm-tab="forum" role="tab" aria-selected="false">Forum</button>
+        <button type="button" class="comm-filter-btn" data-comm-tab="pinned" role="tab" aria-selected="false">★ Pinned</button>
+      </div>
+
+      <div class="comm-search-wrap">
+        <input type="search" id="comm-search" class="comm-search" placeholder="Search releases, topics, threads...">
+        <span class="mono-label comm-count" id="comm-count">04 POSTS</span>
+      </div>
+    </div>
+
+    <!-- Pinned Lead Dispatches -->
+    <section class="comm-pinned-band" id="comm-pinned-band" aria-label="Pinned dispatches" hidden>
+      <div class="comm-band-head">
+        <span class="mono-label comm-band-eyebrow">★ PINNED DISPATCHES</span>
+      </div>
+      <div class="comm-pinned-grid" id="comm-pinned-grid"></div>
+    </section>
+
+    <!-- All News & Forum Feed -->
+    <section aria-label="All News and Forum Posts">
+      <div class="comm-feed-grid" id="comm-feed-grid"></div>
+      <div class="comm-empty" id="comm-empty" hidden>
+        No news or forum posts match that filter yet.
+      </div>
+    </section>
+  </main>
+
+  <!-- Full Post Reader Modal -->
+  <div class="comm-reader-overlay" id="comm-reader-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Bulletin Post Reader">
+    <article class="comm-reader-sheet">
+      <div class="comm-reader-top">
+        <div class="comm-reader-meta">
+          <span class="comm-type-pill" id="cr-type">NEWS</span>
+          <span class="mono-label" id="cr-tag">RELEASE</span>
+          <span class="mono-label" id="cr-meta">Splice Desk</span>
+        </div>
+        <button type="button" class="comm-reader-close" id="cr-close">CLOSE ×</button>
+      </div>
+
+      <h2 class="comm-reader-title" id="cr-title">Post Title</h2>
+      <p class="comm-reader-summary" id="cr-summary"></p>
+      <div class="comm-reader-body" id="cr-body"></div>
+
+      <div class="comm-reader-link-wrap" id="cr-link-wrap" hidden>
+        <a class="comm-reader-link" id="cr-link" href="#" target="_blank" rel="noopener noreferrer">
+          Open External Link / Discussion ↗
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/community-page.js"></script>
+</body>
+</html>

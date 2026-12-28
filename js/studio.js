@@ -1621,6 +1621,435 @@ class StudioAssetsManager {
 }
 
 /* ==========================================================================
+   ADMIN FORUM & NEWS MANAGER (`public.community_posts`)
+   ========================================================================== */
+class StudioCommunityManager {
+  constructor(user, { onCountChange = null } = {}) {
+    this.user = user;
+    this.onCountChange = onCountChange;
+    this.posts = [];
+    this.selectedId = null;
+    this.filterMode = 'all';
+    this.searchTerm = '';
+    this.confirmDeleteArmed = false;
+
+    this.banner = document.getElementById('community-banner');
+    this.modalBanner = document.getElementById('comm-modal-banner');
+    this.countsEl = document.getElementById('community-counts');
+    this.listEl = document.getElementById('cms-community-list');
+    this.searchInput = document.getElementById('community-search');
+    this.filterTabs = document.querySelectorAll('[data-comm-filter]');
+    this.newBtn = document.getElementById('btn-new-community-post');
+
+    this.modal = document.getElementById('community-editor-modal');
+    this.closeBtn = document.getElementById('btn-close-comm-editor');
+    this.cancelBtn = document.getElementById('btn-cancel-comm-editor');
+    this.statusBadge = document.getElementById('comm-status-badge');
+    this.modalLabel = document.getElementById('comm-modal-label');
+
+    this.typeInput = document.getElementById('comm-type');
+    this.tagInput = document.getElementById('comm-tag');
+    this.authorInput = document.getElementById('comm-author');
+    this.titleInput = document.getElementById('comm-title');
+    this.summaryInput = document.getElementById('comm-summary');
+    this.bodyInput = document.getElementById('comm-body');
+    this.urlInput = document.getElementById('comm-url');
+    this.publishedCheckbox = document.getElementById('comm-is-published');
+    this.pinnedCheckbox = document.getElementById('comm-is-pinned');
+    this.saveBtn = document.getElementById('btn-save-comm-post');
+    this.deleteBtn = document.getElementById('btn-delete-comm-post');
+
+    if (!this.listEl) return;
+    this.bindEvents();
+    this.load();
+  }
+
+  openModal() {
+    if (!this.modal) return;
+    this.clearModalBanner();
+    this.modal.classList.add('is-active');
+    this.modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('has-modal-open');
+    const bodyEl = this.modal.querySelector('.editor-modal-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
+
+  closeModal() {
+    if (!this.modal) return;
+    this.modal.classList.remove('is-active');
+    this.modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('has-modal-open');
+    this.resetDelete();
+  }
+
+  showBanner(type, html) {
+    if (!this.banner) return;
+    this.banner.className = `cms-banner${type ? ` cms-banner--${type}` : ''}`;
+    this.banner.innerHTML = html;
+    this.banner.hidden = false;
+  }
+
+  clearBanner() {
+    if (!this.banner) return;
+    this.banner.hidden = true;
+    this.banner.textContent = '';
+  }
+
+  showModalBanner(type, html) {
+    if (!this.modalBanner) return;
+    this.modalBanner.className = `cms-banner editor-modal-banner${type ? ` cms-banner--${type}` : ''}`;
+    this.modalBanner.innerHTML = html;
+    this.modalBanner.hidden = false;
+  }
+
+  clearModalBanner() {
+    if (!this.modalBanner) return;
+    this.modalBanner.hidden = true;
+    this.modalBanner.textContent = '';
+  }
+
+  bindEvents() {
+    this.searchInput?.addEventListener('input', (e) => {
+      this.searchTerm = e.target.value.trim().toLowerCase();
+      this.renderList();
+    });
+
+    this.filterTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        this.filterMode = tab.dataset.commFilter || 'all';
+        this.filterTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        this.renderList();
+      });
+    });
+
+    this.newBtn?.addEventListener('click', () => {
+      this.clearBanner();
+      this.startNew();
+      this.openModal();
+    });
+
+    this.closeBtn?.addEventListener('click', () => this.closeModal());
+    this.cancelBtn?.addEventListener('click', () => this.closeModal());
+    this.modal?.addEventListener('click', (e) => {
+      if (e.target === this.modal) this.closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.modal?.classList.contains('is-active')) {
+        this.closeModal();
+      }
+    });
+
+    this.saveBtn?.addEventListener('click', () => this.save());
+    this.deleteBtn?.addEventListener('click', () => this.handleDelete());
+  }
+
+  async load() {
+    this.listEl.innerHTML = '<div class="cms-empty-list notes-empty-state">Loading forum &amp; news...</div>';
+    const { data, error } = await supabase
+      .from('community_posts')
+      .select('*')
+      .order('is_pinned', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      this.listEl.innerHTML = '<div class="cms-empty-list notes-empty-state">Run <code>sql/supabase-community-posts.sql</code> in Supabase SQL Editor first to activate Forum &amp; News management.</div>';
+      this.showBanner(
+        '',
+        'Run <code>sql/supabase-community-posts.sql</code> in your Supabase SQL Editor to create <code>public.community_posts</code>.'
+      );
+      if (this.countsEl) this.countsEl.textContent = 'SETUP REQUIRED';
+      return;
+    }
+
+    this.posts = data || [];
+    this.updateCounts();
+    if (typeof this.onCountChange === 'function') this.onCountChange(this.posts.length);
+    this.renderList();
+  }
+
+  updateCounts() {
+    const newsCount = this.posts.filter((p) => p.post_type === 'news').length;
+    const forumCount = this.posts.filter((p) => p.post_type === 'forum').length;
+    const pinnedCount = this.posts.filter((p) => p.is_pinned).length;
+    if (this.countsEl) {
+      this.countsEl.textContent = `${this.posts.length} TOTAL · ${newsCount} NEWS · ${forumCount} FORUM · ${pinnedCount} PINNED`;
+    }
+  }
+
+  async toggleQuickPin(post, btnEl) {
+    const nextVal = !post.is_pinned;
+    btnEl.disabled = true;
+    try {
+      const { error } = await supabase
+        .from('community_posts')
+        .update({ is_pinned: nextVal })
+        .eq('id', post.id);
+      if (error) throw error;
+      post.is_pinned = nextVal;
+      this.updateCounts();
+      this.renderList();
+      this.showBanner(
+        'success',
+        nextVal
+          ? `Pinned <strong>${post.title}</strong> as the lead dispatch.`
+          : `Unpinned <strong>${post.title}</strong>.`
+      );
+    } catch (err) {
+      this.showBanner('error', err?.message || 'Could not update pin state.');
+    } finally {
+      btnEl.disabled = false;
+    }
+  }
+
+  renderList() {
+    const filtered = this.posts.filter((p) => {
+      if (this.filterMode === 'news' && p.post_type !== 'news') return false;
+      if (this.filterMode === 'forum' && p.post_type !== 'forum') return false;
+      if (this.filterMode === 'drafts' && p.is_published) return false;
+      if (this.filterMode === 'pinned' && !p.is_pinned) return false;
+      if (this.searchTerm) {
+        const hay = `${p.title} ${p.tag} ${p.post_type} ${p.summary} ${p.author_name}`.toLowerCase();
+        if (!hay.includes(this.searchTerm)) return false;
+      }
+      return true;
+    });
+
+    this.listEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'cms-empty-list notes-empty-state';
+      empty.textContent = this.posts.length === 0
+        ? 'No news or forum posts yet. Click "+ New Post" above to add one.'
+        : 'No posts match this filter.';
+      this.listEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((post) => {
+      const row = document.createElement('article');
+      row.className = 'note-row-card';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+
+      const main = document.createElement('div');
+      main.className = 'note-row-card__main';
+
+      const meta = document.createElement('div');
+      meta.className = 'note-row-card__meta';
+
+      const typeTag = document.createElement('span');
+      typeTag.className = `comm-type-badge ${post.post_type === 'forum' ? 'comm-type-badge--forum' : 'comm-type-badge--news'}`;
+      typeTag.textContent = post.post_type === 'forum' ? 'FORUM' : 'NEWS';
+
+      const status = document.createElement('span');
+      status.className = `status-badge ${post.is_published ? 'status-badge--live' : 'status-badge--draft'}`;
+      status.textContent = post.is_published ? 'LIVE' : 'DRAFT';
+
+      const tagTxt = document.createElement('span');
+      tagTxt.className = 'note-row-pillar';
+      tagTxt.textContent = `${post.tag || 'Update'} · ${post.author_name || 'Splice Desk'}`;
+
+      meta.append(typeTag, status, tagTxt);
+
+      const title = document.createElement('h3');
+      title.className = 'note-row-card__title';
+      title.textContent = post.title;
+
+      const summary = document.createElement('p');
+      summary.className = 'note-row-card__summary';
+      summary.textContent = post.summary || '';
+
+      main.append(meta, title, summary);
+
+      const actions = document.createElement('div');
+      actions.className = 'note-row-card__actions';
+
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = `note-action-btn note-action-btn--pin${post.is_pinned ? ' is-pinned' : ''}`;
+      pinBtn.textContent = post.is_pinned ? '★ Pinned' : '☆ Pin';
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleQuickPin(post, pinBtn);
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'note-action-btn note-action-btn--edit';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.clearBanner();
+        this.select(post);
+        this.openModal();
+      });
+
+      actions.append(pinBtn, editBtn);
+      row.append(main, actions);
+
+      const openThis = () => {
+        this.clearBanner();
+        this.select(post);
+        this.openModal();
+      };
+      row.addEventListener('click', openThis);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openThis();
+        }
+      });
+
+      this.listEl.appendChild(row);
+    });
+  }
+
+  startNew() {
+    this.selectedId = null;
+    this.resetDelete();
+    this.modalLabel.textContent = 'NEW BULLETIN POST';
+    this.statusBadge.className = 'status-badge status-badge--draft';
+    this.statusBadge.textContent = 'NEW';
+    this.typeInput.value = 'news';
+    this.tagInput.value = 'Update';
+    this.authorInput.value = 'Splice Desk';
+    this.titleInput.value = '';
+    this.summaryInput.value = '';
+    this.bodyInput.value = '';
+    this.urlInput.value = '';
+    this.publishedCheckbox.checked = true;
+    this.pinnedCheckbox.checked = false;
+    this.deleteBtn.hidden = true;
+    this.saveBtn.textContent = 'Publish Post';
+    requestAnimationFrame(() => this.titleInput.focus());
+  }
+
+  select(post) {
+    this.selectedId = post.id;
+    this.resetDelete();
+    this.modalLabel.textContent = post.post_type === 'forum' ? 'EDIT FORUM THREAD' : 'EDIT NEWS POST';
+    this.statusBadge.className = `status-badge ${post.is_published ? 'status-badge--live' : 'status-badge--draft'}`;
+    this.statusBadge.textContent = post.is_published ? 'LIVE' : 'DRAFT';
+    this.typeInput.value = post.post_type === 'forum' ? 'forum' : 'news';
+    this.tagInput.value = post.tag || 'Update';
+    this.authorInput.value = post.author_name || 'Splice Desk';
+    this.titleInput.value = post.title || '';
+    this.summaryInput.value = post.summary || '';
+    this.bodyInput.value = post.body || '';
+    this.urlInput.value = post.external_url || '';
+    this.publishedCheckbox.checked = Boolean(post.is_published);
+    this.pinnedCheckbox.checked = Boolean(post.is_pinned);
+    this.deleteBtn.hidden = false;
+    this.saveBtn.textContent = 'Save Changes';
+  }
+
+  resetDelete() {
+    this.confirmDeleteArmed = false;
+    if (this.deleteBtn) this.deleteBtn.textContent = 'Delete Post';
+  }
+
+  async save() {
+    this.clearBanner();
+    this.clearModalBanner();
+
+    const title = this.titleInput.value.trim();
+    const summary = this.summaryInput.value.trim();
+    const externalUrl = this.urlInput.value.trim();
+
+    if (!title || !summary) {
+      this.showModalBanner('error', 'Please fill in both a Headline Title and Short Summary.');
+      if (!title) this.titleInput.focus();
+      else this.summaryInput.focus();
+      return;
+    }
+
+    if (externalUrl && !/^https?:\/\//i.test(externalUrl)) {
+      this.showModalBanner('error', 'Optional link URL must start with https:// or http://');
+      this.urlInput.focus();
+      return;
+    }
+
+    const payload = {
+      post_type: this.typeInput.value === 'forum' ? 'forum' : 'news',
+      tag: this.tagInput.value.trim() || 'Update',
+      author_name: this.authorInput.value.trim() || 'Splice Desk',
+      title,
+      summary,
+      body: this.bodyInput.value.trim(),
+      external_url: externalUrl || null,
+      is_published: this.publishedCheckbox.checked,
+      is_pinned: this.pinnedCheckbox.checked,
+      author_id: this.user.id
+    };
+
+    this.saveBtn.disabled = true;
+    this.saveBtn.textContent = 'Saving...';
+
+    try {
+      let saved;
+      if (this.selectedId) {
+        const { data, error } = await supabase
+          .from('community_posts')
+          .update(payload)
+          .eq('id', this.selectedId)
+          .select()
+          .single();
+        if (error) throw error;
+        saved = data;
+      } else {
+        const { data, error } = await supabase
+          .from('community_posts')
+          .insert(payload)
+          .select()
+          .single();
+        if (error) throw error;
+        saved = data;
+      }
+
+      this.selectedId = saved.id;
+      await this.load();
+      this.closeModal();
+      this.showBanner(
+        'success',
+        `Saved <strong>${saved.title}</strong> (${saved.post_type.toUpperCase()}) — ${saved.is_published ? 'live on homepage.' : 'saved as draft.'}`
+      );
+    } catch (err) {
+      this.showModalBanner('error', err?.message || 'Could not save post.');
+    } finally {
+      this.saveBtn.disabled = false;
+      this.saveBtn.textContent = this.selectedId ? 'Save Changes' : 'Publish Post';
+    }
+  }
+
+  async handleDelete() {
+    if (!this.selectedId) return;
+    if (!this.confirmDeleteArmed) {
+      this.confirmDeleteArmed = true;
+      this.deleteBtn.textContent = 'Click again to confirm';
+      setTimeout(() => { if (this.confirmDeleteArmed) this.resetDelete(); }, 4000);
+      return;
+    }
+
+    this.deleteBtn.disabled = true;
+    this.deleteBtn.textContent = 'Deleting...';
+    try {
+      const { error } = await supabase.from('community_posts').delete().eq('id', this.selectedId);
+      if (error) throw error;
+      this.selectedId = null;
+      await this.load();
+      this.closeModal();
+      this.showBanner('success', 'Post deleted from Supabase.');
+    } catch (err) {
+      this.showModalBanner('error', err?.message || 'Failed to delete post.');
+    } finally {
+      this.deleteBtn.disabled = false;
+      this.resetDelete();
+    }
+  }
+}
+
+/* ==========================================================================
    BOOT STUDIO PAGE
    ========================================================================== */
 async function initStudio() {
@@ -1630,10 +2059,12 @@ async function initStudio() {
   const memberPanel = document.getElementById('member-panel');
   const cmsWorkspace = document.getElementById('cms-workspace');
   const assetsWorkspace = document.getElementById('assets-workspace');
+  const communityWorkspace = document.getElementById('community-workspace');
   const savedWorkspace = document.getElementById('saved-workspace');
   const adminTabs = document.getElementById('admin-workspace-tabs');
   const tabAdminCms = document.getElementById('tab-admin-cms');
   const tabAdminAssets = document.getElementById('tab-admin-assets');
+  const tabAdminCommunity = document.getElementById('tab-admin-community');
   const tabAdminSaved = document.getElementById('tab-admin-saved');
 
   const result = await requireAuth({ loginPath: 'login.html' });
@@ -1671,6 +2102,7 @@ async function initStudio() {
   if (isAdmin) {
     cmsWorkspace.hidden = false;
     assetsWorkspace.hidden = true;
+    if (communityWorkspace) communityWorkspace.hidden = true;
     memberPanel.hidden = true;
     savedWorkspace.hidden = true;
     savedWorkspace.classList.add('saved-workspace--solo');
@@ -1682,34 +2114,51 @@ async function initStudio() {
       }
     });
 
+    const communityManager = new StudioCommunityManager(user, {
+      onCountChange: (count) => {
+        if (tabAdminCommunity) {
+          tabAdminCommunity.textContent = count > 0 ? `Forum & News (${count})` : 'Forum & News';
+        }
+      }
+    });
+
     const setAdminTab = (tab) => {
       const isCms = tab === 'cms';
       const isAssets = tab === 'assets';
+      const isCommunity = tab === 'community';
       const isSaved = tab === 'saved';
 
       tabAdminCms.classList.toggle('is-active', isCms);
       tabAdminCms.setAttribute('aria-selected', String(isCms));
       tabAdminAssets.classList.toggle('is-active', isAssets);
       tabAdminAssets.setAttribute('aria-selected', String(isAssets));
+      if (tabAdminCommunity) {
+        tabAdminCommunity.classList.toggle('is-active', isCommunity);
+        tabAdminCommunity.setAttribute('aria-selected', String(isCommunity));
+      }
       tabAdminSaved.classList.toggle('is-active', isSaved);
       tabAdminSaved.setAttribute('aria-selected', String(isSaved));
 
       cmsWorkspace.hidden = !isCms;
       assetsWorkspace.hidden = !isAssets;
+      if (communityWorkspace) communityWorkspace.hidden = !isCommunity;
       savedWorkspace.hidden = !isSaved;
 
       if (isAssets) assetsManager.load();
+      if (isCommunity) communityManager.load();
       if (isSaved) savedController.load();
     };
 
     tabAdminCms.addEventListener('click', () => setAdminTab('cms'));
     tabAdminAssets.addEventListener('click', () => setAdminTab('assets'));
+    tabAdminCommunity?.addEventListener('click', () => setAdminTab('community'));
     tabAdminSaved.addEventListener('click', () => setAdminTab('saved'));
 
     window.spliceCms = new StudioBlockCMS(user, profile);
   } else {
     cmsWorkspace.hidden = true;
     assetsWorkspace.hidden = true;
+    if (communityWorkspace) communityWorkspace.hidden = true;
     adminTabs.hidden = true;
     memberPanel.hidden = false;
     savedWorkspace.hidden = false;

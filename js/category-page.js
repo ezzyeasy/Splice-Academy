@@ -530,6 +530,12 @@ class CategoryPageApp {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootCategoryPage() {
   window.spacCategory = new CategoryPageApp();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootCategoryPage);
+} else {
+  bootCategoryPage();
+}

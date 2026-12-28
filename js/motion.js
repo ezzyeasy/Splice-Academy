@@ -36,7 +36,9 @@ function initMotion() {
     { selector: '.directory-grid .dir-card', effect: 'tilt-in', step: 90, mod: 3 },
     { selector: '.assets-grid .asset-card', effect: 'tilt-in', step: 110, mod: 3 },
     { selector: '.lab-top > *', effect: 'fade-up', step: 110, mod: 2 },
-    { selector: '.lab-preview-grid .lab-wip-card', effect: 'tilt-in', step: 110, mod: 3 },
+    { selector: '.lab-stage', effect: 'fade-up', step: 0, mod: 1 },
+    { selector: '.lab-rack .lab-rack-row', effect: 'fade-up', step: 95, mod: 3 },
+    { selector: '.section-seam', effect: 'fade-up', step: 0, mod: 1 },
     { selector: '.contact-info > *', effect: 'fade-up', step: 85, mod: 5 },
     { selector: '.zine-header > *', effect: 'fade-up', step: 110, mod: 2 },
     { selector: '.zine-values .zine-value', effect: 'fade-up', step: 95, mod: 4 },
@@ -97,7 +99,7 @@ function initMotion() {
     revealTargets.forEach(revealEl);
   }
 
-  // 3. Observe dynamically re-rendered cards (e.g. Supabase-hydrated featured assets)
+  // 3. Observe dynamically re-rendered cards (e.g. Supabase-hydrated assets & bulletin)
   const assetsGrid = document.getElementById('assets-grid');
   if (assetsGrid && 'MutationObserver' in window) {
     const mo = new MutationObserver(() => {
@@ -108,6 +110,18 @@ function initMotion() {
       });
     });
     mo.observe(assetsGrid, { childList: true });
+  }
+
+  const communityBoard = document.getElementById('community-board');
+  if (communityBoard && 'MutationObserver' in window) {
+    const cmo = new MutationObserver(() => {
+      communityBoard.querySelectorAll('.bulletin-lead-card, .bulletin-row').forEach((item, idx) => {
+        item.setAttribute('data-reveal', 'fade-up');
+        item.style.setProperty('--reveal-delay', `${(idx % 4) * 85}ms`);
+        requestAnimationFrame(() => item.classList.add('is-revealed'));
+      });
+    });
+    cmo.observe(communityBoard, { childList: true });
   }
 
   // 4. Subtle scroll-linked kinetic parallax (ribbon & About stack)
@@ -180,4 +194,8 @@ function initMotion() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', initMotion);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMotion);
+} else {
+  initMotion();
+}
