@@ -147,8 +147,75 @@ function buildNestedList(lines, startIndex) {
   return { el: rootList, nextIndex: i };
 }
 
+function isTableSeparator(line) {
+  if (!line || !line.includes('|')) return false;
+  const cells = line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|');
+  return cells.length >= 2 && cells.every((c) => /^\s*:?-{2,}:?\s*$/.test(c));
+}
+
+function splitTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
+}
+
+function buildTableElement(lines, startIndex) {
+  const headers = splitTableRow(lines[startIndex]);
+  const sepCells = splitTableRow(lines[startIndex + 1]);
+  const aligns = sepCells.map((c) => {
+    const t = c.trim();
+    if (t.startsWith(':') && t.endsWith(':')) return 'center';
+    if (t.endsWith(':')) return 'right';
+    return 'left';
+  });
+
+  const wrap = document.createElement('div');
+  wrap.className = 'rt-table-wrap';
+
+  const table = document.createElement('table');
+  table.className = 'rt-table';
+
+  const thead = document.createElement('thead');
+  const headTr = document.createElement('tr');
+  headers.forEach((cell, idx) => {
+    const th = document.createElement('th');
+    if (aligns[idx] && aligns[idx] !== 'left') th.className = `rt-align-${aligns[idx]}`;
+    th.appendChild(renderInlineTokens(cell));
+    headTr.appendChild(th);
+  });
+  thead.appendChild(headTr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  let i = startIndex + 2;
+  while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+    const rowCells = splitTableRow(lines[i]);
+    const tr = document.createElement('tr');
+    const colCount = Math.max(headers.length, rowCells.length);
+    for (let c = 0; c < colCount; c += 1) {
+      const td = document.createElement('td');
+      if (aligns[c] && aligns[c] !== 'left') td.className = `rt-align-${aligns[c]}`;
+      td.appendChild(renderInlineTokens(rowCells[c] || ''));
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+    i += 1;
+  }
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  return { el: wrap, nextIndex: i };
+}
+
 /**
- * Renders multi-line rich text (paragraphs + nested bullet & numbered lists + inline formatting)
+ * Renders multi-line rich text (paragraphs + nested lists + pipe tables + inline formatting)
  * safely into a wrapper element.
  */
 export function renderRichTextInto(container, rawText) {
@@ -167,6 +234,14 @@ export function renderRichTextInto(container, rawText) {
       continue;
     }
 
+    // Markdown pipe table (header row + separator row)
+    if (line.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const { el, nextIndex } = buildTableElement(lines, i);
+      container.appendChild(el);
+      i = nextIndex;
+      continue;
+    }
+
     // Bullet or numbered list (supports Tab-indented sub-bullets & nested sub-lists)
     if (/^\s*[-•*◦▪]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
       const { el, nextIndex } = buildNestedList(lines, i);
@@ -175,7 +250,7 @@ export function renderRichTextInto(container, rawText) {
       continue;
     }
 
-    // Regular paragraph (combine consecutive non-empty, non-list lines with <br>)
+    // Regular paragraph (combine consecutive non-empty, non-list/non-table lines with <br>)
     const p = document.createElement('p');
     p.className = 'rt-para';
     let first = true;
@@ -183,7 +258,8 @@ export function renderRichTextInto(container, rawText) {
       i < lines.length &&
       lines[i].trim() &&
       !/^\s*[-•*◦▪]\s+/.test(lines[i]) &&
-      !/^\s*\d+\.\s+/.test(lines[i])
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !(lines[i].includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {
       if (!first) p.appendChild(document.createElement('br'));
       p.appendChild(renderInlineTokens(lines[i]));
@@ -321,6 +397,22 @@ export function applyTextareaFormat(textarea, action) {
     return;
   }
 
+  if (action === 'table') {
+    const needsLeadingNl = start > 0 && val[start - 1] !== '\n';
+    const prefix = needsLeadingNl ? '\n\n' : '';
+    const template =
+      '| Column 1 | Column 2 | Column 3 |\n' +
+      '| --- | --- | --- |\n' +
+      '| Value 1 | Value 2 | Value 3 |\n' +
+      '| Value 4 | Value 5 | Value 6 |';
+    const suffix = end < val.length && val[end] !== '\n' ? '\n\n' : '\n';
+    const inserted = `${prefix}${template}${suffix}`;
+    const colStart = start + prefix.length + 2;
+    const colEnd = colStart + 'Column 1'.length;
+    setResult(val.slice(0, start) + inserted + val.slice(end), colStart, colEnd);
+    return;
+  }
+
   if (action === 'link') {
     const label = selected || 'link text';
     const urlPart = 'https://';
@@ -352,6 +444,7 @@ export function createRichTextToolbar(textarea) {
     { action: 'numbered', label: '1. List', title: 'Numbered list', cls: '' },
     { action: 'indent', label: '⇥', title: 'Indent sub-bullet (Tab)', cls: 'rt-btn--mono' },
     { action: 'outdent', label: '⇤', title: 'Outdent bullet (Shift + Tab)', cls: 'rt-btn--mono' },
+    { action: 'table', label: 'Table', title: 'Insert table', cls: '' },
     { action: 'link', label: 'Link', title: 'Insert link', cls: '' }
   ];
 

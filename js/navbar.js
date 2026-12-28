@@ -621,6 +621,14 @@ class SpliceStudioApp {
       return frag;
     };
 
+    const isTableSep = (ln) => {
+      if (!ln || !ln.includes('|')) return false;
+      const cells = ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+      return cells.length >= 2 && cells.every((c) => /^\s*:?-{2,}:?\s*$/.test(c));
+    };
+
+    const splitRow = (ln) => ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
     const renderRichBlock = (container, rawText) => {
       const lines = String(rawText || '').replace(/\r\n/g, '\n').trim().split('\n');
       let i = 0;
@@ -631,6 +639,48 @@ class SpliceStudioApp {
       while (i < lines.length) {
         const line = lines[i];
         if (!line.trim()) { i += 1; continue; }
+        if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+          const headers = splitRow(line);
+          const aligns = splitRow(lines[i + 1]).map((c) => {
+            const t = c.trim();
+            if (t.startsWith(':') && t.endsWith(':')) return 'center';
+            if (t.endsWith(':')) return 'right';
+            return 'left';
+          });
+          const wrap = document.createElement('div');
+          wrap.className = 'rt-table-wrap';
+          const table = document.createElement('table');
+          table.className = 'rt-table';
+          const thead = document.createElement('thead');
+          const htr = document.createElement('tr');
+          headers.forEach((h, idx) => {
+            const th = document.createElement('th');
+            if (aligns[idx] && aligns[idx] !== 'left') th.className = `rt-align-${aligns[idx]}`;
+            th.appendChild(renderInlineRich(h));
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.appendChild(thead);
+          const tbody = document.createElement('tbody');
+          i += 2;
+          while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+            const cells = splitRow(lines[i]);
+            const tr = document.createElement('tr');
+            const n = Math.max(headers.length, cells.length);
+            for (let c = 0; c < n; c += 1) {
+              const td = document.createElement('td');
+              if (aligns[c] && aligns[c] !== 'left') td.className = `rt-align-${aligns[c]}`;
+              td.appendChild(renderInlineRich(cells[c] || ''));
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+            i += 1;
+          }
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          container.appendChild(wrap);
+          continue;
+        }
         if (/^\s*[-•*◦▪]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
           const stack = [];
           let root = null;
@@ -672,7 +722,13 @@ class SpliceStudioApp {
         const p = document.createElement('p');
         p.className = 'rt-para';
         let first = true;
-        while (i < lines.length && lines[i].trim() && !/^\s*[-•*◦▪]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^\s*[-•*◦▪]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !(lines[i].includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1]))
+        ) {
           if (!first) p.appendChild(document.createElement('br'));
           p.appendChild(renderInlineRich(lines[i]));
           first = false;

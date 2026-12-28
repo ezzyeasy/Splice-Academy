@@ -269,6 +269,65 @@ body::before {
   color: var(--color-violet);
 }
 
+/* Rich-Text Editorial Tables (Responsive Horizontal Scroll on Mobile) */
+.rt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 4px 0;
+  border-radius: 10px;
+  border: 1.5px solid rgba(24, 23, 29, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.rt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: left;
+  min-width: 360px;
+}
+
+.rt-table thead {
+  background: rgba(24, 23, 29, 0.08);
+}
+
+.rt-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-dark);
+  padding: 10px 13px;
+  border-bottom: 1.5px solid rgba(24, 23, 29, 0.18);
+  white-space: nowrap;
+}
+
+.rt-table td {
+  padding: 9px 13px;
+  color: var(--color-ink-dark);
+  border-bottom: 1px dashed rgba(24, 23, 29, 0.13);
+  vertical-align: top;
+}
+
+.rt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rt-table tbody tr:nth-child(even) {
+  background: rgba(24, 23, 29, 0.03);
+}
+
+.rt-align-center {
+  text-align: center;
+}
+
+.rt-align-right {
+  text-align: right;
+}
+
 .tape-strip--cream {
   background: rgba(244, 239, 230, 0.65);
   border-color: rgba(24, 23, 29, 0.12);
