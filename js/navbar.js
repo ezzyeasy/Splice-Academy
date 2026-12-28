@@ -624,37 +624,55 @@ class SpliceStudioApp {
     const renderRichBlock = (container, rawText) => {
       const lines = String(rawText || '').replace(/\r\n/g, '\n').trim().split('\n');
       let i = 0;
+      const getLevel = (ln) => {
+        const m = ln.match(/^([ \t]*)/);
+        return m ? Math.floor(m[1].replace(/\t/g, '  ').length / 2) : 0;
+      };
       while (i < lines.length) {
         const line = lines[i];
         if (!line.trim()) { i += 1; continue; }
-        if (/^\s*[-•*]\s+/.test(line)) {
-          const ul = document.createElement('ul');
-          ul.className = 'rt-list rt-list--ul';
-          while (i < lines.length && /^\s*[-•*]\s+/.test(lines[i])) {
+        if (/^\s*[-•*◦▪]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+          const stack = [];
+          let root = null;
+          while (i < lines.length) {
+            const cur = lines[i];
+            const isUl = /^\s*[-•*◦▪]\s+/.test(cur);
+            const isOl = /^\s*\d+\.\s+/.test(cur);
+            if (!isUl && !isOl) break;
+            const kind = isUl ? 'ul' : 'ol';
+            const lvl = getLevel(cur);
+            const txt = isUl ? cur.replace(/^\s*[-•*◦▪]\s+/, '') : cur.replace(/^\s*\d+\.\s+/, '');
+            while (stack.length > 1 && (stack[stack.length - 1].lvl > lvl || (stack[stack.length - 1].lvl === lvl && stack[stack.length - 1].kind !== kind))) {
+              stack.pop();
+            }
+            if (stack.length === 0) {
+              const el = document.createElement(kind);
+              el.className = `rt-list rt-list--${kind}`;
+              root = el;
+              stack.push({ el, lvl, kind });
+            } else {
+              const top = stack[stack.length - 1];
+              if (lvl > top.lvl) {
+                const sub = document.createElement(kind);
+                sub.className = `rt-list rt-list--${kind} rt-list--nested`;
+                (top.el.lastElementChild || top.el).appendChild(sub);
+                stack.push({ el: sub, lvl, kind });
+              } else if (lvl === top.lvl && top.kind !== kind) {
+                break;
+              }
+            }
             const li = document.createElement('li');
-            li.appendChild(renderInlineRich(lines[i].replace(/^\s*[-•*]\s+/, '')));
-            ul.appendChild(li);
+            li.appendChild(renderInlineRich(txt));
+            stack[stack.length - 1].el.appendChild(li);
             i += 1;
           }
-          container.appendChild(ul);
-          continue;
-        }
-        if (/^\s*\d+\.\s+/.test(line)) {
-          const ol = document.createElement('ol');
-          ol.className = 'rt-list rt-list--ol';
-          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-            const li = document.createElement('li');
-            li.appendChild(renderInlineRich(lines[i].replace(/^\s*\d+\.\s+/, '')));
-            ol.appendChild(li);
-            i += 1;
-          }
-          container.appendChild(ol);
+          if (root) container.appendChild(root);
           continue;
         }
         const p = document.createElement('p');
         p.className = 'rt-para';
         let first = true;
-        while (i < lines.length && lines[i].trim() && !/^\s*[-•*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+        while (i < lines.length && lines[i].trim() && !/^\s*[-•*◦▪]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
           if (!first) p.appendChild(document.createElement('br'));
           p.appendChild(renderInlineRich(lines[i]));
           first = false;

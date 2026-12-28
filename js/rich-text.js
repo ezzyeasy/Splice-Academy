@@ -76,8 +76,79 @@ function renderInlineTokens(text) {
   return frag;
 }
 
+function getIndentLevel(line) {
+  const m = line.match(/^([ \t]*)/);
+  if (!m) return 0;
+  // Treat each tab as 2 spaces, every 2 spaces = 1 level
+  const spaces = m[1].replace(/\t/g, '  ').length;
+  return Math.floor(spaces / 2);
+}
+
 /**
- * Renders multi-line rich text (paragraphs + bullet & numbered lists + inline formatting)
+ * Builds a properly nested <ul> / <ol> DOM tree from consecutive indented list lines.
+ */
+function buildNestedList(lines, startIndex) {
+  const listStack = []; // [{ el, level, kind }]
+  let rootList = null;
+  let i = startIndex;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const isUl = /^\s*[-•*◦▪]\s+/.test(line);
+    const isOl = /^\s*\d+\.\s+/.test(line);
+    if (!isUl && !isOl) break;
+
+    const kind = isUl ? 'ul' : 'ol';
+    const rawLevel = getIndentLevel(line);
+    const content = isUl
+      ? line.replace(/^\s*[-•*◦▪]\s+/, '')
+      : line.replace(/^\s*\d+\.\s+/, '');
+
+    // Pop levels deeper than current line (or mismatched list type at same level)
+    while (
+      listStack.length > 1 &&
+      (listStack[listStack.length - 1].level > rawLevel ||
+        (listStack[listStack.length - 1].level === rawLevel &&
+          listStack[listStack.length - 1].kind !== kind))
+    ) {
+      listStack.pop();
+    }
+
+    if (listStack.length === 0) {
+      const listEl = document.createElement(kind);
+      listEl.className = `rt-list rt-list--${kind}`;
+      rootList = listEl;
+      listStack.push({ el: listEl, level: rawLevel, kind });
+    } else {
+      const top = listStack[listStack.length - 1];
+      if (rawLevel > top.level) {
+        // Nest inside the last <li> of the parent list
+        const lastLi = top.el.lastElementChild;
+        const nestedEl = document.createElement(kind);
+        nestedEl.className = `rt-list rt-list--${kind} rt-list--nested`;
+        if (lastLi) {
+          lastLi.appendChild(nestedEl);
+        } else {
+          top.el.appendChild(nestedEl);
+        }
+        listStack.push({ el: nestedEl, level: rawLevel, kind });
+      } else if (rawLevel === top.level && top.kind !== kind) {
+        // Switching between ul/ol at root level ends this list block
+        break;
+      }
+    }
+
+    const li = document.createElement('li');
+    li.appendChild(renderInlineTokens(content));
+    listStack[listStack.length - 1].el.appendChild(li);
+    i += 1;
+  }
+
+  return { el: rootList, nextIndex: i };
+}
+
+/**
+ * Renders multi-line rich text (paragraphs + nested bullet & numbered lists + inline formatting)
  * safely into a wrapper element.
  */
 export function renderRichTextInto(container, rawText) {
@@ -96,31 +167,11 @@ export function renderRichTextInto(container, rawText) {
       continue;
     }
 
-    // Bullet list (- item or • item)
-    if (/^\s*[-•*]\s+/.test(line)) {
-      const ul = document.createElement('ul');
-      ul.className = 'rt-list rt-list--ul';
-      while (i < lines.length && /^\s*[-•*]\s+/.test(lines[i])) {
-        const li = document.createElement('li');
-        li.appendChild(renderInlineTokens(lines[i].replace(/^\s*[-•*]\s+/, '')));
-        ul.appendChild(li);
-        i += 1;
-      }
-      container.appendChild(ul);
-      continue;
-    }
-
-    // Numbered list (1. item)
-    if (/^\s*\d+\.\s+/.test(line)) {
-      const ol = document.createElement('ol');
-      ol.className = 'rt-list rt-list--ol';
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        const li = document.createElement('li');
-        li.appendChild(renderInlineTokens(lines[i].replace(/^\s*\d+\.\s+/, '')));
-        ol.appendChild(li);
-        i += 1;
-      }
-      container.appendChild(ol);
+    // Bullet or numbered list (supports Tab-indented sub-bullets & nested sub-lists)
+    if (/^\s*[-•*◦▪]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const { el, nextIndex } = buildNestedList(lines, i);
+      if (el) container.appendChild(el);
+      i = nextIndex;
       continue;
     }
 
@@ -131,7 +182,7 @@ export function renderRichTextInto(container, rawText) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^\s*[-•*]\s+/.test(lines[i]) &&
+      !/^\s*[-•*◦▪]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i])
     ) {
       if (!first) p.appendChild(document.createElement('br'));
@@ -206,14 +257,14 @@ export function applyTextareaFormat(textarea, action) {
     const lines = blockText.split('\n');
     const allPrefixed =
       action === 'bullet'
-        ? lines.every((l) => !l.trim() || /^\s*[-•*]\s+/.test(l))
+        ? lines.every((l) => !l.trim() || /^\s*[-•*◦▪]\s+/.test(l))
         : lines.every((l) => !l.trim() || /^\s*\d+\.\s+/.test(l));
 
     let num = 1;
     const transformed = lines
       .map((l) => {
         if (!l.trim()) return l;
-        const stripped = l.replace(/^\s*(?:[-•*]|\d+\.)\s+/, '');
+        const stripped = l.replace(/^\s*(?:[-•*◦▪]|\d+\.)\s+/, '');
         if (allPrefixed) return stripped;
         if (action === 'bullet') return `- ${stripped}`;
         return `${num++}. ${stripped}`;
@@ -225,6 +276,48 @@ export function applyTextareaFormat(textarea, action) {
       lineStart,
       lineStart + transformed.length
     );
+    return;
+  }
+
+  if (action === 'indent' || action === 'outdent') {
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    const nextNl = val.indexOf('\n', end);
+    const lineEnd = nextNl === -1 ? val.length : nextNl;
+    const blockText = val.slice(lineStart, lineEnd);
+    const lines = blockText.split('\n');
+
+    let firstDelta = 0;
+    let totalDelta = 0;
+    const bulletForLevel = (lvl) => (lvl <= 0 ? '-' : lvl === 1 ? '◦' : '▪');
+
+    const transformed = lines
+      .map((line, idx) => {
+        let out = line;
+        if (action === 'indent') {
+          out = `  ${out}`;
+        } else if (out.startsWith('  ')) {
+          out = out.slice(2);
+        } else if (out.startsWith('\t') || out.startsWith(' ')) {
+          out = out.slice(1);
+        }
+
+        // Update bullet symbol to visually match the new nesting depth (- -> ◦ -> ▪)
+        const bm = out.match(/^([ \t]*)([-•*◦▪])(\s+.*)$/);
+        if (bm) {
+          const lvl = Math.floor(bm[1].replace(/\t/g, '  ').length / 2);
+          out = `${bm[1]}${bulletForLevel(lvl)}${bm[3]}`;
+        }
+
+        const delta = out.length - line.length;
+        if (idx === 0) firstDelta = delta;
+        totalDelta += delta;
+        return out;
+      })
+      .join('\n');
+
+    const newStart = Math.max(lineStart, start + firstDelta);
+    const newEnd = Math.max(newStart, end + totalDelta);
+    setResult(val.slice(0, lineStart) + transformed + val.slice(lineEnd), newStart, newEnd);
     return;
   }
 
@@ -257,6 +350,8 @@ export function createRichTextToolbar(textarea) {
     { action: 'code', label: '</>', title: 'Inline code', cls: 'rt-btn--mono' },
     { action: 'bullet', label: '• List', title: 'Bullet list', cls: '' },
     { action: 'numbered', label: '1. List', title: 'Numbered list', cls: '' },
+    { action: 'indent', label: '⇥', title: 'Indent sub-bullet (Tab)', cls: 'rt-btn--mono' },
+    { action: 'outdent', label: '⇤', title: 'Outdent bullet (Shift + Tab)', cls: 'rt-btn--mono' },
     { action: 'link', label: 'Link', title: 'Insert link', cls: '' }
   ];
 
@@ -274,16 +369,70 @@ export function createRichTextToolbar(textarea) {
     bar.appendChild(btn);
   });
 
-  // Keyboard shortcuts inside the textarea (Cmd/Ctrl + B / I)
+  // Keyboard shortcuts inside the textarea:
+  // - Cmd/Ctrl + B / I for bold & italic
+  // - Tab / Shift + Tab to indent/outdent nested bullet points
+  // - Enter to auto-continue bullets & sub-bullets at the same indent level
   textarea.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
       const k = e.key.toLowerCase();
       if (k === 'b') {
         e.preventDefault();
         applyTextareaFormat(textarea, 'bold');
-      } else if (k === 'i') {
+        return;
+      }
+      if (k === 'i') {
         e.preventDefault();
         applyTextareaFormat(textarea, 'italic');
+        return;
+      }
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      applyTextareaFormat(textarea, e.shiftKey ? 'outdent' : 'indent');
+      return;
+    }
+
+    if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const val = textarea.value;
+      const start = textarea.selectionStart ?? val.length;
+      const end = textarea.selectionEnd ?? val.length;
+      if (start !== end) return;
+
+      const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      const currentLine = val.slice(lineStart, start);
+
+      // Match bullet or numbered line
+      const ulMatch = currentLine.match(/^([ \t]*)([-•*◦▪])\s+(.*)$/);
+      const olMatch = currentLine.match(/^([ \t]*)(\d+)\.\s+(.*)$/);
+
+      if (ulMatch || olMatch) {
+        e.preventDefault();
+        const indent = (ulMatch || olMatch)[1];
+        const bodyText = (ulMatch || olMatch)[3];
+
+        // Pressing Enter on an empty bullet exits/outdents cleanly
+        if (!bodyText.trim()) {
+          if (indent.length >= 2) {
+            applyTextareaFormat(textarea, 'outdent');
+          } else {
+            const nextVal = val.slice(0, lineStart) + val.slice(start);
+            textarea.value = nextVal;
+            textarea.setSelectionRange(lineStart, lineStart);
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          return;
+        }
+
+        const nextPrefix = ulMatch
+          ? `\n${indent}${ulMatch[2]} `
+          : `\n${indent}${parseInt(olMatch[2], 10) + 1}. `;
+        const nextVal = val.slice(0, start) + nextPrefix + val.slice(end);
+        const caret = start + nextPrefix.length;
+        textarea.value = nextVal;
+        textarea.setSelectionRange(caret, caret);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
       }
     }
   });

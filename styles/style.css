@@ -213,13 +213,40 @@ body::before {
   list-style-type: disc;
 }
 
+.rt-list--ul .rt-list--ul {
+  list-style-type: circle;
+  margin-top: 6px;
+}
+
+.rt-list--ul .rt-list--ul .rt-list--ul {
+  list-style-type: square;
+}
+
 .rt-list--ol {
   list-style-type: decimal;
+}
+
+.rt-list--ol .rt-list--ol {
+  list-style-type: lower-alpha;
+  margin-top: 6px;
+}
+
+.rt-list--ol .rt-list--ol .rt-list--ol {
+  list-style-type: lower-roman;
+}
+
+.rt-list--nested {
+  margin-top: 6px;
+  padding-left: 20px;
 }
 
 .rt-list li::marker {
   color: var(--color-berry);
   font-weight: 700;
+}
+
+.rt-list--nested li::marker {
+  color: var(--color-salmon);
 }
 
 .rt-inline-code {
