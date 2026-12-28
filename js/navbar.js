@@ -741,7 +741,20 @@ class SpliceStudioApp {
     const renderModularBlocks = (blocks) => {
       blocksContainer.innerHTML = '';
       blocks.forEach((block) => {
-        if (block.type === 'heading' && block.text?.trim()) {
+        if (block.type === 'break') {
+          const safeStyle = ['space', 'line', 'dashed', 'dotted', 'dots', 'splice'].includes(block.style) ? block.style : 'line';
+          const safeSize = ['sm', 'md', 'lg'].includes(block.size) ? block.size : 'md';
+          const brk = document.createElement('div');
+          brk.className = `rt-break rt-break--${safeStyle} rt-break--${safeSize}`;
+          brk.setAttribute('role', safeStyle === 'space' ? 'presentation' : 'separator');
+          if (safeStyle === 'dots' || safeStyle === 'splice') {
+            const orn = document.createElement('span');
+            orn.className = 'rt-break__ornament';
+            orn.textContent = safeStyle === 'dots' ? '•  •  •' : '✂';
+            brk.appendChild(orn);
+          }
+          blocksContainer.appendChild(brk);
+        } else if (block.type === 'heading' && block.text?.trim()) {
           const wrap = document.createElement('div');
           wrap.className = 'reader-block-heading';
           if (block.timecode?.trim()) {

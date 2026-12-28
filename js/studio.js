@@ -31,8 +31,18 @@ const BLOCK_META = {
   code: { label: 'Code Block', cls: 'block-type-tag--code' },
   image: { label: 'Image', cls: 'block-type-tag--image' },
   video: { label: 'Video', cls: 'block-type-tag--video' },
-  callout: { label: 'Tip / Callout', cls: 'block-type-tag--callout' }
+  callout: { label: 'Tip / Callout', cls: 'block-type-tag--callout' },
+  break: { label: 'Break / Divider', cls: 'block-type-tag--break' }
 };
+
+const BREAK_STYLES = [
+  { id: 'space', label: 'Space' },
+  { id: 'line', label: 'Solid Line' },
+  { id: 'dashed', label: 'Dashed' },
+  { id: 'dotted', label: 'Dotted' },
+  { id: 'dots', label: 'Three Dots' },
+  { id: 'splice', label: 'Splice ✂' }
+];
 
 function slugify(str) {
   return String(str || '')
@@ -137,6 +147,8 @@ function createEmptyBlock(type) {
       return { type: 'video', url: '', caption: '' };
     case 'callout':
       return { type: 'callout', text: '' };
+    case 'break':
+      return { type: 'break', style: 'line', size: 'md' };
     default:
       return { type: 'text', text: '' };
   }
@@ -881,6 +893,61 @@ class StudioBlockCMS {
         capInput.addEventListener('input', (e) => { block.caption = e.target.value; });
 
         body.append(urlInput, previewWrap, capInput);
+      } else if (block.type === 'break') {
+        if (!block.style) block.style = 'line';
+        if (!block.size) block.size = 'md';
+
+        const pickerRow = document.createElement('div');
+        pickerRow.className = 'break-picker-row';
+
+        const stylesWrap = document.createElement('div');
+        stylesWrap.className = 'break-style-pills';
+
+        const livePreview = document.createElement('div');
+        livePreview.className = 'break-live-preview';
+
+        const updateBreakPreview = () => {
+          livePreview.innerHTML = '';
+          livePreview.appendChild(createBreakElement(block.style, block.size));
+        };
+
+        BREAK_STYLES.forEach(({ id, label }) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `break-pill${block.style === id ? ' is-active' : ''}`;
+          pill.textContent = label;
+          pill.addEventListener('click', () => {
+            block.style = id;
+            this.isDirty = true;
+            stylesWrap.querySelectorAll('.break-pill').forEach((p) => p.classList.toggle('is-active', p === pill));
+            updateBreakPreview();
+          });
+          stylesWrap.appendChild(pill);
+        });
+
+        const sizeSelect = document.createElement('select');
+        sizeSelect.className = 'meta-pill-select break-size-select';
+        sizeSelect.setAttribute('aria-label', 'Break spacing size');
+        [
+          ['sm', 'Spacing: Small'],
+          ['md', 'Spacing: Medium'],
+          ['lg', 'Spacing: Large']
+        ].forEach(([val, text]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = text;
+          if (block.size === val) opt.selected = true;
+          sizeSelect.appendChild(opt);
+        });
+        sizeSelect.addEventListener('change', (e) => {
+          block.size = e.target.value;
+          this.isDirty = true;
+          updateBreakPreview();
+        });
+
+        pickerRow.append(stylesWrap, sizeSelect);
+        updateBreakPreview();
+        body.append(pickerRow, livePreview);
       }
 
       card.append(bar, body);
@@ -927,6 +994,7 @@ class StudioBlockCMS {
 
     // Clean out completely blank blocks
     const cleanedBlocks = this.blocks.filter((b) => {
+      if (b.type === 'break') return true;
       if (b.type === 'code') return Boolean(b.code?.trim());
       if (b.type === 'image' || b.type === 'video') return Boolean(b.url?.trim());
       return Boolean(b.text?.trim());
@@ -1037,6 +1105,26 @@ class StudioBlockCMS {
   }
 }
 
+function createBreakElement(style = 'line', size = 'md') {
+  const safeStyle = ['space', 'line', 'dashed', 'dotted', 'dots', 'splice'].includes(style) ? style : 'line';
+  const safeSize = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
+  const wrap = document.createElement('div');
+  wrap.className = `rt-break rt-break--${safeStyle} rt-break--${safeSize}`;
+  wrap.setAttribute('role', safeStyle === 'space' ? 'presentation' : 'separator');
+  if (safeStyle === 'dots') {
+    const span = document.createElement('span');
+    span.className = 'rt-break__ornament';
+    span.textContent = '•  •  •';
+    wrap.appendChild(span);
+  } else if (safeStyle === 'splice') {
+    const span = document.createElement('span');
+    span.className = 'rt-break__ornament';
+    span.textContent = '✂';
+    wrap.appendChild(span);
+  }
+  return wrap;
+}
+
 /* ==========================================================================
    SHARED BLOCK RENDERER (Used by CMS Preview & Workspace Saved Note Reader)
    ========================================================================== */
@@ -1044,7 +1132,9 @@ function renderBlocksIntoContainer(container, blocks, { enableCopy = true } = {}
   container.innerHTML = '';
 
   blocks.forEach((block) => {
-    if (block.type === 'heading' && block.text?.trim()) {
+    if (block.type === 'break') {
+      container.appendChild(createBreakElement(block.style, block.size));
+    } else if (block.type === 'heading' && block.text?.trim()) {
       const wrap = document.createElement('div');
       wrap.className = 'nb-heading';
       if (block.timecode?.trim()) {

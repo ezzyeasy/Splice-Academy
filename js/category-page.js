@@ -418,7 +418,20 @@ class CategoryPageApp {
     this.readerBlocks.innerHTML = '';
 
     blocks.forEach((b) => {
-      if (b.type === 'heading' && b.text?.trim()) {
+      if (b.type === 'break') {
+        const safeStyle = ['space', 'line', 'dashed', 'dotted', 'dots', 'splice'].includes(b.style) ? b.style : 'line';
+        const safeSize = ['sm', 'md', 'lg'].includes(b.size) ? b.size : 'md';
+        const brk = document.createElement('div');
+        brk.className = `rt-break rt-break--${safeStyle} rt-break--${safeSize}`;
+        brk.setAttribute('role', safeStyle === 'space' ? 'presentation' : 'separator');
+        if (safeStyle === 'dots' || safeStyle === 'splice') {
+          const orn = document.createElement('span');
+          orn.className = 'rt-break__ornament';
+          orn.textContent = safeStyle === 'dots' ? '•  •  •' : '✂';
+          brk.appendChild(orn);
+        }
+        this.readerBlocks.appendChild(brk);
+      } else if (b.type === 'heading' && b.text?.trim()) {
         const wrap = document.createElement('div');
         wrap.className = 'rb-heading';
         if (b.timecode?.trim()) {
